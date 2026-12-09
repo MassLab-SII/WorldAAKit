@@ -1,0 +1,11 @@
+name: physbench-cosmos3-edge-smoke
+output_dir: ../../outputs
+models:
+  - id: cosmos3-edge
+    endpoint: chat
+    options:
+      checkpoint: $WORLDAAKIT_MODELS/nvidia/Cosmos3-Edge
+      gpus: ${EDGE_GPU:-0}
+benchmarks:
+  - id: physbench
+    options: {limit: 1}

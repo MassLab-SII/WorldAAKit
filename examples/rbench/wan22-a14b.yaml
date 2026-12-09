@@ -1,0 +1,27 @@
+name: rbench-wan22-a14b
+output_dir: ../../outputs/rbench-wan22-a14b
+runs:
+- model:
+    id: wan2.2-i2v-a14b-official
+    endpoint: i2v
+    options:
+      checkpoint: ${WAN22_A14B_CHECKPOINT}
+      environment: ${WAN22_ENV}
+      gpus: 0,1,2,3
+    parameters:
+      size: 1280*720
+      max_area: 921600
+      frames: 81
+      fps: 16
+      steps: 40
+      solver: unipc
+      shift: 5.0
+      guidance:
+      - 3.5
+      - 3.5
+  benchmark:
+    id: rbench-i2v
+    options:
+      data: ${RBENCH_DATA}
+      prompt_setting: detailed
+      export_name: Wan2.2-A14B

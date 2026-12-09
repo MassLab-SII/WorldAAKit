@@ -1,0 +1,20 @@
+name: rbench-lingbot-v2
+output_dir: ../../outputs/rbench-lingbot-v2
+runs:
+- model:
+    id: lingbot-world-v2-causal-fast
+    endpoint: i2v
+    options:
+      checkpoint: ${LINGBOT_V2_CHECKPOINT}
+      repo: ${LINGBOT_V2_REPO}
+      environment: ${LINGBOT_V2_ENV}
+      ffmpeg: ${LINGBOT_FFMPEG}
+      gpus: 0,1,2,3,4,5,6,7
+    parameters:
+      seconds: 5
+  benchmark:
+    id: rbench-i2v
+    options:
+      data: ${RBENCH_DATA}
+      prompt_setting: detailed
+      export_name: LingBot-World-2

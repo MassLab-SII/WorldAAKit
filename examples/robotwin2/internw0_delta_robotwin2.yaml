@@ -1,0 +1,22 @@
+name: internw0-delta-robotwin2
+output_dir: ./results/internw0-delta-robotwin2
+# RoboTwin 2.0: 50 tasks x 100 sealed demo_randomized episodes, seed 0, unseen instructions.
+runs:
+  - model:
+      id: internw0-delta
+      options:
+        checkpoint: ${WORLDAAKIT_MODELS}/InternRobotics/InternW0-Delta-RoboTwin
+        vlm: ${WORLDAAKIT_MODELS}/Alibaba-DAMO-Academy/RynnBrain1.1-2B
+        models: ${WORLDAAKIT_MODELS}   # holds Wan-AI/ and DiffSynth-Studio/
+        timeout_seconds: 3600
+    benchmark:
+      id: robotwin2
+      options:
+        task_config: demo_randomized
+        episodes: 100
+        seed: 0
+        rollout_chunk_size: 1
+        episode_cache_dir: ./results/internw0-delta-robotwin2/episodes
+        # curobo_overlay: ${CUROBO_OVERLAY}   # only for GPUs the pinned cuRobo build lacks kernels for
+        task_timeout_seconds: 259200
+        gpu: 0

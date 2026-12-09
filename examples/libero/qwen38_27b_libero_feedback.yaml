@@ -1,0 +1,29 @@
+name: qwen38-27b-libero-feedback
+output_dir: ./results/qwen38-27b-libero-feedback
+# Local Qwen3.8-27B evaluated on LIBERO through the built-in measured-feedback chat scaffold:
+# 40 tasks x 50 episodes, default seed 0, 5 settle steps, up to 600 native steps.
+runs:
+  - model:
+      id: hf-chat
+      display_name: qwen3.8-27b
+      options:
+        checkpoint: ${QWEN38_27B_CHECKPOINT}
+        enable_thinking: true
+        image_transport: original-png
+    benchmark:
+      id: libero
+      options:
+        libero_root: ${WORLDAAKIT_DATA}/libero-unified
+        libero_config: ${LIBERO_CONFIG}
+        assets_manifest: ${LIBERO_UNIFIED_ASSETS_MANIFEST}
+        runtime_freeze: ${LIBERO_UNIFIED_FREEZE}
+        egl_manifest: ${LIBERO_EGL_MANIFEST}
+        episodes: 50
+        memory: true
+        max_calls: 100
+        max_tokens: 8192
+        image_history_turns: 2
+        gpu: 0
+        mujoco_gl: egl
+        task_timeout_seconds: 302400
+        episode_timeout_seconds: 363600

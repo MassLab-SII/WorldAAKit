@@ -1,0 +1,23 @@
+name: vpp2-robotwin2
+output_dir: ./results/vpp2-robotwin2
+# RoboTwin 2.0: 50 tasks x 100 sealed demo_randomized episodes, seed 0, unseen instructions.
+# VPP2 trained on the 2,500 clean demonstrations (global batch 256, 10,000 updates, cosine schedule).
+runs:
+  - model:
+      id: vpp2
+      options:
+        # Self-trained bundle (vpp2-robotwin-bundle-v1): the download link is added on release.
+        checkpoint: ${WORLDAAKIT_MODELS}/selftrained/vpp2-robotwin-clean2500-step10000
+        wan: ${WORLDAAKIT_MODELS}/Haodong082399/VPP2/checkpoints/Wan2.1-I2V-14B-480P
+        timeout_seconds: 3600
+    benchmark:
+      id: robotwin2
+      options:
+        task_config: demo_randomized
+        episodes: 100
+        seed: 0
+        rollout_chunk_size: 1
+        episode_cache_dir: ./results/vpp2-robotwin2/episodes
+        # curobo_overlay: ${CUROBO_OVERLAY}   # only for GPUs the pinned cuRobo build lacks kernels for
+        task_timeout_seconds: 259200
+        gpu: 0

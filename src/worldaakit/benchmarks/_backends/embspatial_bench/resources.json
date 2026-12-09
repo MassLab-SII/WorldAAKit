@@ -1,0 +1,8 @@
+{
+  "official_repository": "https://github.com/mengfeidu/EmbSpatial-Bench",
+  "public_scope": "作者公开评测集合全部 3,640 题；不把 SFT 训练集混入评测集。",
+  "scoring_protocol": "使用固定版本 lmms-eval 生成答案解析；答案从作者公开的零基选项索引转换为字母，报告总体及 relation / data_source 准确率。",
+  "missing_public_resources": [],
+  "dataset": "https://huggingface.co/datasets/Phineas476/EmbSpatial-Bench",
+  "dataset_revision": "e2733cacf0f20371518c687176e881d79644e61e"
+}

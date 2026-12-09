@@ -1,0 +1,15 @@
+name: robotwin-openwam-example
+output_dir: ./results/robotwin-openwam-example
+runs:
+  - model:
+      id: openwam-alpha-robotwin
+      options:
+        checkpoint: $WORLDAAKIT_MODELS/OpenWAM/OpenWAM-Alpha-Sim-RoboTwin-Full
+    benchmark:
+      id: robotwin2
+      options:
+        tasks: [adjust_bottle]
+        episodes: 1
+        task_config: demo_randomized
+        seed: 0
+        gpu: 0

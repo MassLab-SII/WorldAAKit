@@ -1,0 +1,50 @@
+{
+  "name": "physbench-official-defect-exclusion-v1",
+  "original_count": 10002,
+  "excluded_ids": [
+    996,
+    1011,
+    1012,
+    1016,
+    1023,
+    1031,
+    1093,
+    1104,
+    1162,
+    1163,
+    1164,
+    1165,
+    1166,
+    1167,
+    1168,
+    1401,
+    1594,
+    4913,
+    4920,
+    5292,
+    5684,
+    8403,
+    8456,
+    8500
+  ],
+  "excluded_count": 24,
+  "retained_count": 9978,
+  "retained_splits": {
+    "val": 199,
+    "test": 9779
+  },
+  "retained_modes": {
+    "general": 1903,
+    "image-only": 2073,
+    "image&video": 6002
+  },
+  "official_answer_url": "https://raw.githubusercontent.com/physical-superintelligence-lab/PhysBench/a7eadc4da554e20163303ec0c1e076a35a9f52e2/eval/physbench/test_answer.json",
+  "official_answer_sha256": "229ddf9be156dbb93f23af5fc714addb144a781638dff89a571034c907f12446",
+  "score_scope": "Filtered public subset; not directly comparable with published full-10002 scores.",
+  "exclusion_reasons": {
+    "empty_label": 17,
+    "noncanonical_format": 2,
+    "multiple_labels": 3,
+    "out_of_range": 2
+  }
+}

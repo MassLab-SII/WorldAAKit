@@ -1,0 +1,19 @@
+name: robodojo-openwam-example
+output_dir: ./results/robodojo-openwam-example
+runs:
+  - model:
+      id: openwam-alpha-robodojo
+      options:
+        checkpoint: $WORLDAAKIT_MODELS/OpenWAM/OpenWAM-Alpha-Sim-RoboDojo
+    benchmark:
+      id: robodojo
+      options:
+        accept_isaac_eula: false  # Set true only after accepting the Isaac Sim EULA.
+        tasks: [stack_bowls]
+        episodes: 1
+        seed: 1
+        environment_config: arx_x5
+        action_type: ee
+        num_envs: 1
+        policy_gpu: 0
+        simulator_gpu: 1

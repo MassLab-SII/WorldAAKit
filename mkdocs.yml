@@ -1,0 +1,191 @@
+site_name: WorldAAKit
+site_description: Unified evaluation framework for world models, vision-language models, and embodied policies
+repo_url: https://github.com/MassLab-SII/WorldAAKit
+repo_name: MassLab-SII/WorldAAKit
+edit_uri: edit/main/docs/
+docs_dir: docs
+exclude_docs: |
+  _hooks.py
+site_dir: site
+strict: true
+
+theme:
+  name: material
+  language: en
+  font: false
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+plugins:
+  - search:
+      lang: [en, zh]
+  - i18n:
+      docs_structure: folder
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: zh
+          name: 简体中文
+          build: true
+          site_description: 世界模型、视觉语言模型与具身策略的统一评测框架
+          nav_translations:
+            Home: 首页
+            Getting Started: 快速入门
+            Installation & Environments: 安装与环境选择
+            Quickstart (No GPU): 快速开始：无 GPU 评测
+            First Real Evaluation: 第一次真实评测
+            Model & Judge Environments: 模型与评分环境
+            User Guide: 使用指南
+            Evaluation Workflow: 评测工作流
+            Suites & Configuration: Suite 与配置
+            Phased Evaluation: 生成与评分分阶段运行
+            Remote Model Serving: 远程模型服务
+            Outputs, Caching & Results: 输出、缓存与结果解读
+            Example Configs: 示例配置索引
+            Troubleshooting: 常见问题与排错
+            Evaluation Tracks: 评测领域
+            Choosing Models & Benchmarks: 选择模型与 Benchmark
+            Visual Understanding & QA: 视觉理解与问答
+            Image & Video Generation: 图像与视频生成
+            Robotics & Embodied Policies: 机器人与具身策略
+            Model Guides: 模型指南
+            Overview: 概览
+            Benchmarks: Benchmark 手册
+            Overview & Common Setup: 概览与公共准备
+            T1 World Understanding: T1 世界基础理解
+            PIO (S1/S2 Grounding): PIO（S1/S2 视觉定位）
+            VLABench Static Skill Sequence: VLABench 非交互技能序列
+            T2 World Generation & Prediction: T2 世界生成与未来预测
+            VBench 2.0 (Full T2V): VBench 2.0（T2V 整榜）
+            Physics-IQ (I2V): Physics-IQ（I2V）
+            T3 Interactive World Response: T3 交互式世界响应
+            T4 Action, Planning & Utility: T4 动作推断、规划与应用效用
+            VidMan (CALVIN Execution): VidMan（CALVIN 执行）
+            Framework Self-Check (Mock): 框架自检（Mock）
+            Developer Guide: 开发指南
+            Architecture & Concepts: 架构与核心概念
+            Adding a Model: 接入模型
+            Adding a Benchmark: 接入 Benchmark
+            Development & Docs: 开发与文档维护
+            Reference: 参考
+            CLI Reference: 命令行
+            Python API & Protocols: Python API 与协议
+            Built-in Catalog & Paths: 内置集成与默认路径
+
+hooks:
+  - docs/_hooks.py
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/name:markdown.extensions.toc.slugify_unicode
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation & Environments: installation.md
+      - Quickstart (No GPU): quickstart.md
+      - First Real Evaluation: first-evaluation.md
+      - Model & Judge Environments: environments.md
+  - User Guide:
+      - Evaluation Workflow: workflow.md
+      - Suites & Configuration: configuration.md
+      - Phased Evaluation: phased-evaluation.md
+      - Remote Model Serving: serving.md
+      - Outputs, Caching & Results: results.md
+      - Example Configs: examples.md
+      - Troubleshooting: troubleshooting.md
+  - Evaluation Tracks:
+      - Choosing Models & Benchmarks: benchmarks.md
+      - Visual Understanding & QA: understanding.md
+      - Image & Video Generation: generation.md
+      - Robotics & Embodied Policies: robotics.md
+  - Model Guides:
+      - Overview: models/README.md
+      - Seedance 2.5 API: models/seedance25.md
+      - LingBot-World 2.0: models/lingbot-world-v2.md
+  - Benchmarks:
+      - Overview & Common Setup: benchmarks/README.md
+      - T1 World Understanding:
+          - Video-MME-v2: benchmarks/video-mme-v2.md
+          - PhysBench: benchmarks/physbench.md
+          - CV-Bench: benchmarks/cv-bench.md
+          - EmbSpatial-Bench: benchmarks/embspatial-bench.md
+          - PIO (S1/S2 Grounding): benchmarks/pio.md
+          - CLEVRER: benchmarks/clevrer.md
+          - MMSI-Bench: benchmarks/mmsi-bench.md
+          - VSI-Bench: benchmarks/vsi-bench.md
+          - VLABench Static Skill Sequence: benchmarks/vlabench-static.md
+      - T2 World Generation & Prediction:
+          - VBench 2.0 (Full T2V): benchmarks/vbench2.md
+          - WorldModelBench: benchmarks/worldmodelbench.md
+          - PhyGround: benchmarks/phyground.md
+          - Physics-IQ (I2V): benchmarks/physics-iq.md
+      - T3 Interactive World Response:
+          - StEvo-Bench: benchmarks/stevo.md
+          - WBench: benchmarks/wbench.md
+          - EWMBench: benchmarks/ewmbench.md
+          - DreamGen Bench: benchmarks/dreamgenbench.md
+          - WorldOlympiad: benchmarks/worldolympiad.md
+          - RBench: benchmarks/rbench.md
+          - World-in-World: benchmarks/world-in-world.md
+      - T4 Action, Planning & Utility:
+          - VidMan (CALVIN Execution): benchmarks/vidman-calvin.md
+          - LIBERO: benchmarks/libero.md
+          - RoboTwin 2.0: benchmarks/robotwin2.md
+          - RoboDojo / Sim: benchmarks/robodojo.md
+      - Framework Self-Check (Mock): benchmarks/mock.md
+  - Developer Guide:
+      - Architecture & Concepts: concepts.md
+      - Adding a Model: adding-a-model.md
+      - Adding a Benchmark: adding-a-benchmark.md
+      - Development & Docs: development.md
+  - Reference:
+      - CLI Reference: cli.md
+      - Python API & Protocols: api.md
+      - Built-in Catalog & Paths: catalog.md

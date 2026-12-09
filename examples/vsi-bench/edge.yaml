@@ -1,0 +1,17 @@
+name: vsi-bench-edge
+output_dir: ../../outputs/vsi-bench-edge
+runs:
+  - model:
+      id: cosmos3-edge
+      endpoint: chat
+      options:
+        checkpoint: ${QA_CHECKPOINT}
+        environment: ${QA_ENV}
+        gpus: [0]
+    benchmark:
+      id: vsi-bench
+      options:
+        data: ${WORLDAAKIT_DATA}/vsi-bench
+        sample_ratio: 1.0
+        sample_seed: 2024
+        selection: full

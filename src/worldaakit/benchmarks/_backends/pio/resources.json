@@ -1,0 +1,7 @@
+{
+  "official_repository": "https://github.com/xavihart/PIO",
+  "public_scope": "S1/S2 全部 500 题，214 张不同图片；不包含 S3。",
+  "scoring_protocol": "默认输出归一化 bbox [x1,y1,x2,y2]，本地实现与官方 eval_s1s2.py（d66274a8）一致的 compute_iou_normalized(human_error=0) 评分口径。报告 S1、S2、子类和整体均值。",
+  "missing_public_resources": [],
+  "code_commit": "d66274a8c8a9c821524cd4bedc7bb82c4d7bae8f"
+}

@@ -1,0 +1,33 @@
+name: worldmodelbench-seedance
+output_dir: ../../outputs/worldmodelbench-seedance
+
+runs:
+  - model:
+      id: seedance2.5
+      endpoint: t2v
+      options:
+        concurrency: 5
+      parameters: {}
+    benchmark:
+      id: worldmodelbench-t2v
+      options:
+        judge:
+          model: vila-ewm-qwen2-1.5b
+          options:
+            environment: ${WORLDMODELBENCH_ENV:-worldaakit-worldmodelbench}
+            gpus: ${JUDGE_GPU:-0}
+
+  - model:
+      id: seedance2.5
+      endpoint: i2v
+      options:
+        concurrency: 5
+      parameters: {}
+    benchmark:
+      id: worldmodelbench-i2v
+      options:
+        judge:
+          model: vila-ewm-qwen2-1.5b
+          options:
+            environment: ${WORLDMODELBENCH_ENV:-worldaakit-worldmodelbench}
+            gpus: ${JUDGE_GPU:-0}

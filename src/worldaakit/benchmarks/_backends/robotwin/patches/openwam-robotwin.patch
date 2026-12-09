@@ -1,0 +1,67 @@
+diff --git a/benchmarks/robotwin/eval_policy_wrapper.py b/benchmarks/robotwin/eval_policy_wrapper.py
+--- a/benchmarks/robotwin/eval_policy_wrapper.py
++++ b/benchmarks/robotwin/eval_policy_wrapper.py
+@@ -79,6 +79,25 @@
+     ``script/eval_policy.py`` actually loaded. ``ROBOTWIN_SKIP_VERSION_CHECK=1``
+     disables the git checks (e.g. for a non-git RoboTwin copy).
+     """
++    marker = Path(robotwin_path) / ".worldaakit-source.json"
++    if marker.is_file():
++        view = json.loads(marker.read_text())
++        record = json.loads((Path(view["source"]) / ".worldaakit-source.json").read_text())
++        if record["definition"]["revision"] != VERIFIED_ROBOTWIN_COMMIT:
++            raise RuntimeError("MassWorld source does not match the verified RoboTwin revision")
++        count = 0
++        for name, identity in record["files"].items():
++            if name.split("/", 1)[0] not in _ROBOTWIN_WATCHED_PATHS:
++                continue
++            if "sha256" in identity:
++                path = Path(robotwin_path) / name
++                if not path.is_file() or _file_sha256(str(path)) != identity["sha256"]:
++                    raise RuntimeError(f"Modified pinned RoboTwin source: {name}")
++                count += 1
++        if count == 0:
++            raise RuntimeError("Empty RoboTwin source verification")
++        print(f"[eval_policy_wrapper] verified MassWorld source {VERIFIED_ROBOTWIN_COMMIT}; files={count}")
++        return
+     script_path = os.path.join(robotwin_path, "script", "eval_policy.py")
+     script_sha = _file_sha256(script_path)[:16] if os.path.isfile(script_path) else "missing"
+     if os.environ.get("ROBOTWIN_SKIP_VERSION_CHECK", "") == "1":
+@@ -480,6 +499,12 @@
+                     eligible = bool(task_env.plan_success and task_env.check_success())
+             except Exception as exc:
+                 unstable = getattr(module, "UnStableError", ())
++                # Infrastructure/programming faults must not masquerade as rejected random scenes.
++                fatal = isinstance(exc, (AttributeError, ImportError, PermissionError)) or any(
++                    text in str(exc).lower() for text in ("cuda error", "no kernel image", "out of memory")
++                )
++                if fatal:
++                    raise RuntimeError("RoboTwin infrastructure failure during expert manifest creation") from exc
+                 if not unstable or not isinstance(exc, unstable):
+                     print(
+                         f"[eval_policy_wrapper] expert check skipped seed={now_seed}: {type(exc).__name__}",
+@@ -617,6 +642,7 @@
+                 if success:
+                     task_env.suc += 1
+                 task_env.test_num += 1
++                episode_steps = int(task_env.take_action_cnt)
+                 with domain.activate():
+                     task_env.close_env(clear_cache=((episode + 2) % args["clear_cache_freq"] == 0))
+                     if task_env.render_freq:
+@@ -627,6 +653,7 @@
+                         "seed": seed,
+                         "instruction": entry["instructions"][selected_type],
+                         "success": success,
++                        "steps": episode_steps,
+                     }
+                 )
+                 write_progress(
+@@ -687,8 +714,6 @@
+     if args.total_episodes <= 0:
+         parser.error("--total-episodes must be positive")
+     if args.operation == "run_eval":
+-        if args.host is None or args.port is None:
+-            parser.error("eval requires --host and --port")
+         if (
+             args.episode_start is None
+             or args.episode_start < 0

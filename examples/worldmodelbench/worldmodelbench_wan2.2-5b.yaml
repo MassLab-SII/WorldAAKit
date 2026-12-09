@@ -1,0 +1,61 @@
+# Wan2.2-TI2V-5B on both WorldModelBench tracks; see examples/README.md.
+name: worldmodelbench-wan22
+output_dir: ../../outputs/worldmodelbench-wan22
+
+runs:
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: t2v
+      options:
+        checkpoint: $WORLDAAKIT_MODELS/Wan-AI/Wan2.2-TI2V-5B-Diffusers
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+      # Explicit model defaults override the benchmark's generation suggestions.
+      parameters:
+        width: 1280
+        height: 704
+        frames: 121
+        fps: 24
+        steps: 50
+        guidance: 5.0
+        solver: unipc
+        shift: 5.0
+        negative_prompt: ""
+    benchmark:
+      id: worldmodelbench-t2v
+      options:
+        judge:  # the judge is a model of its own, one replica per GPU in its own environment
+          model: vila-ewm-qwen2-1.5b
+          options:
+            checkpoint: $WORLDAAKIT_MODELS/Efficient-Large-Model/vila-ewm-qwen2-1.5b
+            environment: ${WORLDMODELBENCH_ENV}
+            gpus: ${JUDGE_GPU}
+
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: i2v
+      options:
+        checkpoint: $WORLDAAKIT_MODELS/Wan-AI/Wan2.2-TI2V-5B-Diffusers
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+      parameters:
+        width: null
+        height: null
+        max_area: 901120
+        resize_mode: fit
+        frames: 121
+        fps: 24
+        steps: 50
+        guidance: 5.0
+        solver: unipc
+        shift: 5.0
+        negative_prompt: ""
+    benchmark:
+      id: worldmodelbench-i2v
+      options:
+        judge:
+          model: vila-ewm-qwen2-1.5b
+          options:
+            checkpoint: $WORLDAAKIT_MODELS/Efficient-Large-Model/vila-ewm-qwen2-1.5b
+            environment: ${WORLDMODELBENCH_ENV}
+            gpus: ${JUDGE_GPU}

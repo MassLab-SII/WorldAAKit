@@ -1,0 +1,15 @@
+name: calvin-feedback
+output_dir: ${CALVIN_OUTPUT_ROOT}
+runs:
+  - model:
+      id: ${CALVIN_MODEL}
+      options:
+        base_url: ${CALVIN_API_URL}
+        served_model: ${CALVIN_SERVED_MODEL}
+        api_key_env: CALVIN_API_KEY
+    benchmark:
+      id: vidman-calvin-feedback
+      options:
+        environment: ${CALVIN_PYTHON}
+        limit: 5
+        max_steps: 360

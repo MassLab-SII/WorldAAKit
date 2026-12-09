@@ -1,0 +1,12 @@
+{
+  "metrics": {
+    "exact_match": 0.5
+  },
+  "samples": [],
+  "stages": {
+    "cases": "completed",
+    "evaluate": "completed",
+    "predict": "completed"
+  },
+  "success": true
+}

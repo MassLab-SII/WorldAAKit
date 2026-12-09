@@ -1,0 +1,47 @@
+diff --git a/downstream/solver_base.py b/downstream/solver_base.py
+index 06f539f..99c63a9 100644
+--- a/downstream/solver_base.py
++++ b/downstream/solver_base.py
+@@ -85,6 +85,10 @@ class Solver:
+ 
+     def set_world_model_type(self):
+         if self.args.world_model_type is not None:
++            # An explicit type used to leave world_model_name unset, which broke
++            # send_batch_to_server; name the request after the type unless given.
++            if getattr(self.args, "world_model_name", None) is None:
++                self.args.world_model_name = self.args.world_model_type
+             return
+ 
+         # Auto-detect world model type from experiment ID
+@@ -872,6 +876,12 @@ def build_common_arg_parser(defaults={}):
+         default=defaults.get("world_model_type", None),
+         choices=["action", "text", "camera", "FTtext"],
+     )
++    parser.add_argument(
++        "--world_model_name",
++        type=str,
++        default=defaults.get("world_model_name", None),
++        help="request_model_name sent to the world-model server when --world_model_type is explicit",
++    )
+ 
+     # Infrastructure
+     parser.add_argument("--WM_host", type=str, default=defaults.get("WM_host", "127.0.0.1:6000"))
+diff --git a/downstream/simulator.py b/downstream/simulator.py
+--- a/downstream/simulator.py
++++ b/downstream/simulator.py
+@@ -77,8 +77,13 @@ default_settings = {
+     "sensor_hfov_cubemap": 90.0,
+     "sensor_width": 512,
+     "sensor_height": 512,
+-    "sensor_width_cubemap": 512,
+-    "sensor_height_cubemap": 512,
++    # Habitat's Cube2Equirect stitches onto a 256px grid (get_cubemap_projections
++    # default). 512px faces leave the depth z-factor at 256 and the first frame
++    # dies in obs_transformers: "tensor a (512) must match tensor b (256)".
++    # Every historical A-EQA run (which is the only task enabling surround
++    # sensors) ran with 256px cubemap faces.
++    "sensor_width_cubemap": 256,
++    "sensor_height_cubemap": 256,
+     "sensor_position": 1.0,  # height only
+     "sensor_pitch": np.deg2rad(0),
+     "agent_height": 1.0,

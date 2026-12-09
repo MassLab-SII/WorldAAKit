@@ -1,0 +1,101 @@
+name: rbench-generation
+output_dir: ${RBENCH_OUTPUT_DIR}
+# The 650 official RBench inputs, generated once per input by each model and exported in the
+# official layout (official/rbench in each run directory). Score a run with
+# rbench-scoring.yaml: same model and parameters, plus --score-from this output_dir. One
+# generation per input; the paper averages three, so report the generation count.
+defaults:
+  rbench: &rbench
+    data: ${RBENCH_DATA}
+    prompt_setting: detailed
+  cosmos3: &cosmos3
+    repo: ${COSMOS3_REPO}
+    environment: ${COSMOS3_ENV}
+    wan_vae: ${COSMOS_WAN_VAE_PATH}
+    audio_tokenizer: ${COSMOS_AVAE_DIR}
+    gpus: ${GENERATION_GPUS}
+  cosmos3_parameters: &cosmos3_parameters
+    seed: 42
+    frames: 81
+    fps: 16
+    seconds: 5
+    resolution: "480"
+    aspect_ratio: "16,9"
+runs:
+  - model:
+      id: cosmos3-super-i2v-official
+      endpoint: i2v
+      options:
+        <<: *cosmos3
+        checkpoint: ${COSMOS3_SUPER_CHECKPOINT}
+      parameters: *cosmos3_parameters
+    benchmark:
+      id: rbench-i2v
+      options: {<<: *rbench, export_name: Cosmos3-Super-I2V}
+  - model:
+      id: cosmos3-nano-i2v-official
+      endpoint: i2v
+      options:
+        <<: *cosmos3
+        checkpoint: ${COSMOS3_NANO_CHECKPOINT}
+      parameters: *cosmos3_parameters
+    benchmark:
+      id: rbench-i2v
+      options: {<<: *rbench, export_name: Cosmos3-Nano-I2V}
+  - model:
+      id: cosmos3-edge-i2v-official
+      endpoint: i2v
+      options:
+        <<: *cosmos3
+        checkpoint: ${COSMOS3_EDGE_CHECKPOINT}
+      parameters: *cosmos3_parameters
+    benchmark:
+      id: rbench-i2v
+      options: {<<: *rbench, export_name: Cosmos3-Edge-I2V}
+  # The paper's Wan2.2 A14B setting.
+  - model:
+      id: wan2.2-i2v-a14b-official
+      endpoint: i2v
+      options:
+        checkpoint: ${WAN22_A14B_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: "0,1,2,3"
+      parameters: {seed: 42, size: "1280*720", max_area: 921600, frames: 81, fps: 16, steps: 40, solver: unipc,
+                   shift: 5.0, guidance: [3.5, 3.5]}
+    benchmark:
+      id: rbench-i2v
+      options: {<<: *rbench, export_name: Wan2.2-A14B}
+  # The FL2VA service must already listen at base_url.
+  - model:
+      id: minimax-h3-fl2va
+      endpoint: i2v
+      options:
+        base_url: ${MINIMAX_H3_BASE_URL}
+        checkpoint: ${MINIMAX_H3_CHECKPOINT}
+        environment: ${MINIMAX_H3_ENV}
+      parameters: {seed: 42, seconds: 5}
+    benchmark:
+      id: rbench-i2v
+      options: {<<: *rbench, export_name: MiniMax-H3}
+  - model:
+      id: lingbot-world-v2-causal-fast
+      endpoint: i2v
+      options:
+        checkpoint: ${LINGBOT_V2_CHECKPOINT}
+        repo: ${LINGBOT_V2_REPO}
+        environment: ${LINGBOT_V2_ENV}
+        ffmpeg: ${LINGBOT_FFMPEG}
+        gpus: "0,1,2,3,4,5,6,7"
+      parameters: {seed: 42, seconds: 5}
+    benchmark:
+      id: rbench-i2v
+      options: {<<: *rbench, export_name: LingBot-World-2}
+  # Paid API: the key is read from the environment (SEEDANCE_API_KEY), never from this file.
+  - model:
+      id: seedance2.5
+      endpoint: i2v
+      options: {concurrency: 5}
+      parameters: {seed: 42, duration: 5}
+    benchmark:
+      id: rbench-i2v
+      options: {<<: *rbench, export_name: Seedance-2-5}

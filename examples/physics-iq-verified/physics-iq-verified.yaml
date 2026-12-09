@@ -1,0 +1,38 @@
+name: physics-iq-verified
+output_dir: ../../outputs/physics-iq-verified
+
+# Official inference/scoring code and descriptions ship with WorldAAKit.
+# Set WORLDAAKIT_DATA; override model/runtime variables on the execution machine.
+# Run: bash examples/physics-iq-verified/run.sh
+# WORLDAAKIT_DATA contains physics-iq/physics-IQ-benchmark-verified/.
+# WAN22_CHECKPOINT, WAN22_ENV and PHYSICS_IQ_ENV are directories; GENERATION_GPUS
+# is a comma-separated list (default in run.sh: 0,1,2,3). Use the core Python
+# environment through PYTHON_BIN if it is not the current python.
+# Full run: 198 I2V outputs. Real reference videos are used only by the scorer.
+# Official scoring holds high-resolution reference frames in CPU memory. Use a
+# sufficiently large-memory scoring node, not an 8 GiB notebook; lower n_process
+# to 1 on constrained nodes. Scoring itself does not require a GPU.
+runs:
+  - model:
+      id: wan2.2-i2v-a14b-official
+      endpoint: i2v
+      options:
+        checkpoint: ${WAN22_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+      parameters:
+        seed: -1
+        frames: 81
+        fps: 16
+        steps: 40
+        guidance: 5.0
+        shift: 3.0
+    benchmark:
+      id: physics-iq-verified
+      options:
+        prompt_setting: bpp
+        take: 1
+        environment: ${PHYSICS_IQ_ENV}
+        n_process: 4
+        expected_samples: 396  # Description-table rows, not the number of generated videos.
+        run_name: wan22-bpp-run_01

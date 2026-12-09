@@ -1,0 +1,23 @@
+name: cosmos3-nano-robotwin2
+output_dir: ./results/cosmos3-nano-robotwin2
+# RoboTwin 2.0: 50 tasks x 100 sealed demo_randomized episodes, seed 0, unseen instructions.
+# Cosmos 3 Nano trained with FluxVLA on the 2,500 clean demonstrations, update 9159.
+runs:
+  - model:
+      id: cosmos3-nano-policy
+      options:
+        # Self-trained weights: the download link is added on release.
+        checkpoint: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-nano-robotwin-step9159/training.pt
+        binding: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-nano-robotwin-step9159/binding
+        timeout_seconds: 3600
+    benchmark:
+      id: robotwin2
+      options:
+        task_config: demo_randomized
+        episodes: 100
+        seed: 0
+        rollout_chunk_size: 1
+        episode_cache_dir: ./results/cosmos3-nano-robotwin2/episodes
+        # curobo_overlay: ${CUROBO_OVERLAY}   # only for GPUs the pinned cuRobo build lacks kernels for
+        task_timeout_seconds: 259200
+        gpu: 0

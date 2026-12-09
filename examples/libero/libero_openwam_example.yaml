@@ -1,0 +1,19 @@
+name: libero-openwam-example
+output_dir: ./results/libero-openwam-example
+runs:
+  - model:
+      id: openwam-alpha-libero
+      options:
+        checkpoint: $WORLDAAKIT_MODELS/OpenWAM/OpenWAM-Alpha-Sim-LIBERO
+    benchmark:
+      id: libero
+      options:
+        libero_root: ${WORLDAAKIT_DATA}/libero-unified
+        libero_config: ${LIBERO_CONFIG}
+        assets_manifest: ${LIBERO_UNIFIED_ASSETS_MANIFEST}
+        runtime_freeze: ${LIBERO_UNIFIED_FREEZE}
+        egl_manifest: ${LIBERO_EGL_MANIFEST}
+        tasks: [libero_spatial/0]
+        episodes: 1
+        gpu: 0
+        mujoco_gl: egl

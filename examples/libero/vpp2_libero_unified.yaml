@@ -1,0 +1,24 @@
+name: vpp2-libero-unified
+output_dir: ./results/vpp2-libero-unified
+# Unified LIBERO: 40 tasks x 50 episodes, seed 0, 5 settle steps, at most 600 policy steps.
+# VPP2 answers one action per call and replans every 10 steps inside the model.
+runs:
+  - model:
+      id: vpp2
+      options:
+        checkpoint: ${WORLDAAKIT_MODELS}/Haodong082399/VPP2/checkpoints/libero
+        wan: ${WORLDAAKIT_MODELS}/Haodong082399/VPP2/checkpoints/Wan2.1-I2V-14B-480P
+        timeout_seconds: 3600
+    benchmark:
+      id: libero
+      options:
+        libero_root: ${WORLDAAKIT_DATA}/libero-unified   # LIBERO checkout at 8f1084e
+        libero_config: ${LIBERO_CONFIG}
+        assets_manifest: ${LIBERO_UNIFIED_ASSETS_MANIFEST}
+        runtime_freeze: ${LIBERO_UNIFIED_FREEZE}
+        egl_manifest: ${LIBERO_EGL_MANIFEST}
+        episode_cache_dir: ./results/vpp2-libero-unified/episodes
+        episodes: 50
+        lanes: [{gpu: 1, model: {gpus: "0"}}]   # model on GPU 0, simulator on GPU 1
+        task_timeout_seconds: 172800
+        episode_timeout_seconds: 1800

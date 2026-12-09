@@ -1,0 +1,31 @@
+name: api-libero-feedback-protocol-a
+output_dir: ./results/api-libero-feedback-protocol-a
+# Strict feedback protocol A (whole-JSON replies only) with a hosted OpenAI-compatible VLM:
+# 40 tasks x initial states 0-9. Export the key named by api_key_env (or put it in .env).
+runs:
+  - model:
+      id: openai-chat
+      options:
+        base_url: https://api.example.com/v1
+        model: gpt-6-astra
+        api_key_env: PROVIDER_API_KEY
+        timeout_seconds: 300
+    benchmark:
+      id: libero
+      options:
+        libero_root: ${WORLDAAKIT_DATA}/libero-unified
+        libero_config: ${LIBERO_CONFIG}
+        assets_manifest: ${LIBERO_UNIFIED_ASSETS_MANIFEST}
+        runtime_freeze: ${LIBERO_UNIFIED_FREEZE}
+        egl_manifest: ${LIBERO_EGL_MANIFEST}
+        episodes: 10
+        feedback_protocol: A
+        memory: true
+        reasoning_effort: high
+        max_calls: 100
+        max_tokens: 8192
+        image_history_turns: 2
+        gpu: 0
+        mujoco_gl: egl
+        task_timeout_seconds: 302400
+        episode_timeout_seconds: 363600

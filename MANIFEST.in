@@ -1,0 +1,12 @@
+include LICENSE THIRD-PARTY-NOTICES.md
+include README.md README_zh-CN.md
+include .env.example mkdocs.yml
+recursive-include assets *.png *.svg
+recursive-include docs *.md *.json *.py
+recursive-include examples *.yaml *.yml *.sh *.md *.json *.py
+recursive-include scripts *.py *.sh
+recursive-include tests *.py *.json *.yaml
+include worldaakit_data/README.md worldaakit_models/README.md
+recursive-include src/worldaakit/models *.yaml *.json *.csv *.patch
+recursive-include src/worldaakit/benchmarks *.yaml *.json *.npy *.csv *.txt *.patch
+global-exclude __pycache__ *.py[cod]

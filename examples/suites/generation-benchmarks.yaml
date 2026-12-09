@@ -1,0 +1,68 @@
+name: generation-benchmarks
+output_dir: ../../outputs/generation-benchmarks
+
+runs:
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: t2v
+      options:
+        checkpoint: ${WAN22_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+    benchmark:
+      id: vbench2
+      options:
+        prompt_variant: raw
+        samples_per_prompt: 3
+        diversity_samples_per_prompt: 20
+        seed: 42
+        environment: ${VBENCH2_ENV}
+        gpu: ${JUDGE_GPU}
+
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: t2v
+      options:
+        checkpoint: ${WAN22_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+    benchmark:
+      id: worldmodelbench-t2v
+      options:
+        judge:  # the WorldModelBench judge is a model: VILA-EWM in its own environment
+          model: vila-ewm-qwen2-1.5b
+          options: {checkpoint: "${VILA_WMB_JUDGE}", environment: "${WORLDMODELBENCH_ENV}", gpus: "${JUDGE_GPU}"}
+
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: i2v
+      options:
+        checkpoint: ${WAN22_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+    benchmark:
+      id: worldmodelbench-i2v
+      options:
+        judge:  # the WorldModelBench judge is a model: VILA-EWM in its own environment
+          model: vila-ewm-qwen2-1.5b
+          options: {checkpoint: "${VILA_WMB_JUDGE}", environment: "${WORLDMODELBENCH_ENV}", gpus: "${JUDGE_GPU}"}
+
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: i2v
+      options:
+        checkpoint: ${WAN22_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+    benchmark:
+      id: phyground
+      options:
+        judge:  # PhyJudge-9B: the base model plus the released LoRA, merged and served by vLLM
+          model: phyjudge-9b
+          options:
+            checkpoint: ${QWEN35_9B_CHECKPOINT}
+            lora: ${PHYJUDGE_9B_LORA}
+            environment: ${PHYGROUND_ENV:-worldaakit-core}
+            gpus: ${JUDGE_GPU}
+            enable_thinking: false
+        max_tokens: 1024

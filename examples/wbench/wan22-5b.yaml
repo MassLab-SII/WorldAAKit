@@ -1,0 +1,43 @@
+name: wbench
+output_dir: ../../outputs/wbench
+
+runs:
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: i2v
+      options:
+        cache_dir: ../../tmp/cache
+        checkpoint: ${WAN22_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+    benchmark:
+      id: wbench
+      options:
+        cache_dir: ../../tmp/cache
+        weights: ${WBENCH_WEIGHTS}
+        data: ${WBENCH_DATA}
+        vlm_judge:
+          model: openai-chat
+          endpoint: chat
+          options:
+            model: ${VLM_MODEL_NAME}
+            base_url: ${VLM_API_URL}
+            api_key_env: VLM_API_KEY
+            max_retries: 5
+            # Instant-mode setting for vLLM/SGLang; match the actual service API.
+            extra_body:
+              chat_template_kwargs:
+                thinking: false
+            # The self-hosted service must support video_url as well as image_url.
+            # Confirm native video support in the deployment before running WBench.
+            cache_dir: ../../tmp/cache
+        visual_judge:
+          model: pavrm-qwen3vl-a3b
+          options:
+            checkpoint: ${WBENCH_PAVRM}
+            environment: ${WBENCH_VP_ENV}
+            gpus: ${PAVRM_GPUS}
+            gpus_per_worker: 1  # Increase to place one replica across multiple allocated GPUs.
+            cache_dir: ../../tmp/cache
+        environment: ${WBENCH_ENV}
+        gpus: ${JUDGE_GPUS}

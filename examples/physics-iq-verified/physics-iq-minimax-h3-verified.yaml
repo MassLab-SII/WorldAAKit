@@ -1,0 +1,23 @@
+name: physics-iq-minimax-h3-verified
+output_dir: ../../outputs/physics-iq-minimax-h3-verified
+runs:
+  - model:
+      id: minimax-h3-fl2va
+      endpoint: i2v
+      options:
+        base_url: ${MINIMAX_BASE_URL}
+        checkpoint: ${MINIMAX_CHECKPOINT}
+        environment: ${MINIMAX_H3_ENV}
+        ffmpeg: ${VIDEO_FFMPEG}
+        ffprobe: ${VIDEO_FFPROBE}
+      parameters:
+        seed: 42
+        seconds: 5
+    benchmark:
+      id: physics-iq-verified
+      options:
+        environment: ${PHYSICS_IQ_ENV}
+        prompt_setting: bpp
+        take: 1
+        n_process: 1
+        run_name: minimax-h3-massworld-bpp

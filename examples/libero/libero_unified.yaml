@@ -1,0 +1,96 @@
+name: libero-unified
+output_dir: ./results/libero-unified
+# The seven policies of the unified LIBERO leaderboard in one suite, each with the settings of its
+# own <model>_libero_unified.yaml: 40 tasks x 50 episodes, seed 0, 5 settle steps, at most 600
+# policy steps. Cosmos 3 executes each 16-step action chunk before the next query. Models use
+# GPU 0 (Super: GPUs 0 and 1); the simulator uses its own GPU.
+defaults:
+  unified: &unified
+    libero_root: ${WORLDAAKIT_DATA}/libero-unified   # LIBERO checkout at 8f1084e
+    libero_config: ${LIBERO_CONFIG}
+    assets_manifest: ${LIBERO_UNIFIED_ASSETS_MANIFEST}
+    runtime_freeze: ${LIBERO_UNIFIED_FREEZE}
+    egl_manifest: ${LIBERO_EGL_MANIFEST}
+    episode_cache_dir: ./results/libero-unified/episodes
+    episodes: 50
+    task_timeout_seconds: 86400
+    episode_timeout_seconds: 1800
+runs:
+  - model:
+      id: pi05
+      options:
+        checkpoint: ${WORLDAAKIT_MODELS}/pi05_libero
+        tokenizer_cache: ${WORLDAAKIT_MODELS}/openpi-cache
+    benchmark:
+      id: libero
+      options: {<<: *unified, lanes: [{gpu: 1, model: {gpus: "0"}}]}
+  - model:
+      id: openwam-alpha-libero
+      options:
+        checkpoint: ${WORLDAAKIT_MODELS}/OpenWAM/OpenWAM-Alpha-Sim-LIBERO
+    benchmark:
+      id: libero
+      options: {<<: *unified, lanes: [{gpu: 1, model: {gpus: "0"}}]}
+  - model:
+      id: cosmos3-nano-policy
+      options:
+        binding: ${WORLDAAKIT_MODELS}/fwd4xl/cosmos3-nano-policy-liberoall-5k/binding/binding.json
+        framework_source: ${COSMOS3_FRAMEWORK}   # cosmos-framework at f44bc47
+    benchmark:
+      id: libero
+      options:
+        <<: *unified
+        replan_steps: 16
+        lanes: [{gpu: 1, model: {gpus: "0"}}]
+  - model:
+      id: cosmos3-edge-policy
+      options:
+        release: cosmos3-edge-selftrained-liberoall-iter5000-ema
+        # Self-trained weights: the download link is added on release.
+        binding: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-edge-libero-iter5000-ema/binding.json
+        framework_source: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-edge-libero-iter5000-ema/framework
+        timeout_seconds: 3600
+    benchmark:
+      id: libero
+      options:
+        <<: *unified
+        replan_steps: 16
+        lanes: [{gpu: 1, model: {gpus: "0"}}]
+  - model:
+      id: cosmos3-super-policy
+      options:
+        # Self-trained weights: the download link is added on release.
+        binding: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-super-libero-iter5000-ema/binding.json
+        framework_source: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-super-libero-iter5000-ema/framework
+        timeout_seconds: 3600
+    benchmark:
+      id: libero
+      options:
+        <<: *unified
+        replan_steps: 16
+        lanes: [{gpu: 2, model: {gpus: "0,1"}}]
+  - model:
+      id: vpp2
+      options:
+        checkpoint: ${WORLDAAKIT_MODELS}/Haodong082399/VPP2/checkpoints/libero
+        wan: ${WORLDAAKIT_MODELS}/Haodong082399/VPP2/checkpoints/Wan2.1-I2V-14B-480P
+        timeout_seconds: 3600
+    benchmark:
+      id: libero
+      options:
+        <<: *unified
+        lanes: [{gpu: 1, model: {gpus: "0"}}]
+        task_timeout_seconds: 172800
+  - model:
+      id: internw0-delta
+      options:
+        checkpoint: ${WORLDAAKIT_MODELS}/InternRobotics/InternW0-Delta-Libero
+        vlm: ${WORLDAAKIT_MODELS}/Alibaba-DAMO-Academy/RynnBrain1.1-2B
+        models: ${WORLDAAKIT_MODELS}   # holds Wan-AI/ and DiffSynth-Studio/
+        timeout_seconds: 3600
+    benchmark:
+      id: libero
+      options:
+        <<: *unified
+        lanes: [{gpu: 1, model: {gpus: "0"}}]
+        task_timeout_seconds: 172800

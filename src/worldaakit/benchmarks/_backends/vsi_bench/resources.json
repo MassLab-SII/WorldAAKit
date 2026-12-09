@@ -1,0 +1,9 @@
+{
+  "official_repository": "https://github.com/vision-x-nyu/thinking-in-space",
+  "public_scope": "公开 full 5,130 题、288 个场景视频；debiased 2,362 和 pruned 2,768 是 full 的互补子集，不额外相加。",
+  "scoring_protocol": "复用已有官方兼容 scorer：数值题默认按 NVIDIA 源码口径的 10 点 MRA 阈值（0.50–0.95，inclusive，真值为 0 时用绝对误差）评分，官方代码 11 点口径可通过 vsi_score_protocol 选择；多选题准确率；方向难度平均后组成 8 任务宏平均。",
+  "missing_public_resources": [],
+  "dataset": "https://huggingface.co/datasets/nyu-visionx/VSI-Bench",
+  "dataset_revision": "bdcadb3fea447621a828a24911801faba3587c12",
+  "code_commit": "51e089c3ae69b9435e9489058610f5b3964c56a8"
+}

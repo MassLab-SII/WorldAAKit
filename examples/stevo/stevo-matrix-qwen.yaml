@@ -1,0 +1,28 @@
+name: stevo-matrix-qwen
+output_dir: ${STEVO_OUTPUT_DIR}
+runs:
+  - model:
+      id: matrix-game-3.5-base
+      endpoint: camera
+      options:
+        runtime_root: ${MATRIX_RUNTIME}
+        checkpoint: ${MATRIX_CHECKPOINT}
+        wan_dir: ${MATRIX_WAN_DIR}
+        da3_dir: ${MATRIX_DA3_DIR}
+        environment: ${MATRIX_ENV}
+      parameters:
+        num_blocks: 3
+        caption_mode: true
+    benchmark:
+      id: stevo-camera
+      options:
+        data: ${STEVO_DATA}
+        ensemble_size: 3
+        judge:
+          model: qwen-native-video-api
+          options:
+            model: ${STEVO_JUDGE_API_MODEL}
+            expected_checkpoint: ${STEVO_JUDGE_CHECKPOINT}
+            base_url: ${STEVO_JUDGE_API_URL}
+            fps: 1.0
+            concurrency: 4

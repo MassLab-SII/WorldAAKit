@@ -1,0 +1,20 @@
+name: openwam-robotwin2-clean2random
+output_dir: ./results/openwam-robotwin2-clean2random
+# RoboTwin 2.0: 50 tasks x 100 sealed demo_randomized episodes, seed 0, unseen instructions.
+runs:
+  - model:
+      id: openwam-alpha-robotwin
+      options:
+        checkpoint: ${WORLDAAKIT_MODELS}/OpenWAM/OpenWAM-Alpha-Sim-RoboTwin-Clean2Random
+        checkpoint_file: checkpoint_step_10740.safetensors
+    benchmark:
+      id: robotwin2
+      options:
+        task_config: demo_randomized
+        episodes: 100
+        seed: 0
+        rollout_chunk_size: 1
+        episode_cache_dir: ./results/openwam-robotwin2-clean2random/episodes
+        # curobo_overlay: ${CUROBO_OVERLAY}   # only for GPUs the pinned cuRobo build lacks kernels for
+        task_timeout_seconds: 86400
+        gpu: 0

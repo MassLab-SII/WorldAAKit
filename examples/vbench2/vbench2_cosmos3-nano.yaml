@@ -1,0 +1,20 @@
+name: vbench2-cosmos3-nano
+output_dir: ../../outputs/vbench2/cosmos3-nano
+models:
+  - id: cosmos3-nano
+    endpoint: t2v
+    options:
+      environment: ${COSMOS_ENV:-worldaakit-cosmos3}
+      gpus: ${GENERATION_GPUS:-0,1,2,3,4,5,6,7}
+      cpu_offload: true
+      flow_shift: 10.0
+    parameters: {width: 1280, height: 720, frames: 189, fps: 24, steps: 35, guidance: 6.0, add_resolution_template: true, add_duration_template: true}
+benchmarks:
+  - id: vbench2
+    options:
+      prompt_variant: raw
+      samples_per_prompt: 3
+      diversity_samples_per_prompt: 20
+      seed: 42
+      environment: ${VBENCH2_ENV:-worldaakit-vbench2}
+      gpu: ${JUDGE_GPU:-0,1,2,3,4,5,6,7}

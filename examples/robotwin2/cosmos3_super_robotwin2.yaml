@@ -1,0 +1,25 @@
+name: cosmos3-super-robotwin2
+output_dir: ./results/cosmos3-super-robotwin2
+# RoboTwin 2.0: 50 tasks x 100 sealed demo_randomized episodes, seed 0, unseen instructions.
+# Cosmos 3 Super trained on the 2,500 clean demonstrations, update 9159 (cosmos-framework f44bc47).
+# Super runs two model ranks on GPUs 0 and 1; the simulator uses GPU 2.
+runs:
+  - model:
+      id: cosmos3-super-policy
+      options:
+        # Self-trained weights: the download link is added on release.
+        checkpoint: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-super-robotwin-step9159/model
+        binding: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-super-robotwin-step9159/binding
+        tokenizer: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-super-robotwin-step9159/tokenizer
+        timeout_seconds: 3600
+    benchmark:
+      id: robotwin2
+      options:
+        task_config: demo_randomized
+        episodes: 100
+        seed: 0
+        rollout_chunk_size: 1
+        episode_cache_dir: ./results/cosmos3-super-robotwin2/episodes
+        # curobo_overlay: ${CUROBO_OVERLAY}   # only for GPUs the pinned cuRobo build lacks kernels for
+        task_timeout_seconds: 259200
+        lanes: [{gpu: 2, model: {gpus: "0,1"}}]

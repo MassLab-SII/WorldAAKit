@@ -1,0 +1,27 @@
+name: cosmos3-super-selftrained-libero-unified
+output_dir: ./results/cosmos3-super-selftrained-libero-unified
+# Unified LIBERO: 40 tasks x 50 episodes, seed 0, 5 settle steps, at most 600 policy steps.
+# Cosmos 3 executes each 16-step action chunk before the next query (replan_steps: 16).
+# Super runs two model ranks on GPUs 0 and 1; the simulator uses GPU 2.
+runs:
+  - model:
+      id: cosmos3-super-policy
+      options:
+        # Self-trained weights: the download link is added on release.
+        binding: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-super-libero-iter5000-ema/binding.json
+        framework_source: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-super-libero-iter5000-ema/framework
+        timeout_seconds: 3600
+    benchmark:
+      id: libero
+      options:
+        libero_root: ${WORLDAAKIT_DATA}/libero-unified   # LIBERO checkout at 8f1084e
+        libero_config: ${LIBERO_CONFIG}
+        assets_manifest: ${LIBERO_UNIFIED_ASSETS_MANIFEST}
+        runtime_freeze: ${LIBERO_UNIFIED_FREEZE}
+        egl_manifest: ${LIBERO_EGL_MANIFEST}
+        episode_cache_dir: ./results/cosmos3-super-selftrained-libero-unified/episodes
+        episodes: 50
+        replan_steps: 16
+        lanes: [{gpu: 2, model: {gpus: "0,1"}}]
+        task_timeout_seconds: 86400
+        episode_timeout_seconds: 1800

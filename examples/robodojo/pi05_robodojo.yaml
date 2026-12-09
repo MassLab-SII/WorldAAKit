@@ -1,0 +1,26 @@
+name: pi05-robodojo
+output_dir: ./results/pi05-robodojo
+# RoboDojo c3af1ac with Hugging Face assets 1127bda: 42 logical tasks, 2,100 native episodes,
+# official seed-1 layouts, arx_x5. Set accept_isaac_eula: true only after accepting the
+# NVIDIA Isaac Sim EULA.
+runs:
+  - model:
+      id: pi05
+      options:
+        checkpoint: ${WORLDAAKIT_MODELS}/cjgogo/RoboDojo-pi05-checkpoints/checkpoints/sim-10task/15000
+        tokenizer_cache: ${WORLDAAKIT_MODELS}/openpi-cache
+        timeout_seconds: 1800
+        # python_extras: ${XPOLICYLAB_EXTRAS}   # only if the policy environment lacks framework packages
+    benchmark:
+      id: robodojo
+      options:
+        accept_isaac_eula: false
+        environment_config: arx_x5
+        episodes: native
+        seed: 1
+        num_envs: 10
+        attempts: 2
+        # vulkan_compat: ${ISAAC_VULKAN_COMPAT}   # only where the driver lacks Isaac Sim 5.1's Vulkan setup
+        task_timeout_seconds: 86400
+        policy_gpu: 0
+        simulator_gpu: 1

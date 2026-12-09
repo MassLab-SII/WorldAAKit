@@ -1,0 +1,32 @@
+name: ewmbench
+output_dir: ../../outputs/ewmbench
+
+runs:
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: i2v
+      options:
+        cache_dir: ../../tmp/cache
+        checkpoint: ${WAN22_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+    benchmark:
+      id: ewmbench
+      options:
+        cache_dir: ../../tmp/cache
+        data: ${EWMBENCH_DATA}
+        dinov2: ${EWMBENCH_DINOV2}
+        clip_vit_b32: ${EWMBENCH_CLIP_VIT_B32}
+        clip_vit_b16: ${EWMBENCH_CLIP_VIT_B16}
+        caption_judge:
+          model: qwen2.5-vl-7b
+          endpoint: frames
+          options:
+            checkpoint: ${QWEN25_VL_JUDGE}
+            dtype: bfloat16
+            environment: ${QWEN25_ENV}
+            gpus: ${QWEN25_GPUS}
+            cache_dir: ../../tmp/cache
+        yolo_world: ${EWMBENCH_YOLO_WORLD}
+        environment: ${EWMBENCH_ENV}
+        gpus: ${JUDGE_GPUS}

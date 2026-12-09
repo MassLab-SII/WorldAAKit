@@ -1,0 +1,29 @@
+# Matrix 3.5 camera-conditioned one-episode diagnostic; judge identity is explicit.
+name: world-in-world-matrix-aeqa-smoke
+output_dir: ${WIW_OUTPUT_ROOT}/matrix-aeqa
+runs:
+  - model:
+      id: matrix-game-3.5-base
+      endpoint: camera
+      options:
+        runtime_root: ${WIW_MATRIX_RUNTIME}
+        checkpoint: ${WIW_MATRIX_CHECKPOINT}
+        wan_dir: ${WIW_MATRIX_WAN_DIR}
+        da3_dir: ${WIW_MATRIX_DA3_DIR}
+        environment: ${WIW_MATRIX_ENV}
+        gpus: ${WIW_MODEL_GPUS}
+      parameters: {seed: 3407, steps: 25, cfg_scale: 5.0}
+    benchmark:
+      id: matrix-world-in-world-aeqa
+      options:
+        data: ${WIW_DATA_ROOT}
+        habitat_source_root: ${WIW_HABITAT_SOURCE_ROOT}
+        environment: ${WIW_HABITAT_ENV}
+        gpu: ${WIW_SIM_GPU}
+        vllm_hosts: ["${WIW_VLLM_HOST}"]
+        grounding_sam2_host: ${WIW_GROUNDING_SAM2_HOST}
+        evaluator_service: vllm
+        evaluator_host: ${WIW_JUDGE_HOST}
+        evaluator_model: Qwen/Qwen2.5-VL-72B-Instruct-AWQ
+        workers: 1
+        limit: 4

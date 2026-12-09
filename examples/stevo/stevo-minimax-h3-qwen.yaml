@@ -1,0 +1,29 @@
+name: stevo-minimax-h3-qwen
+output_dir: ${STEVO_OUTPUT_DIR}/minimax-h3
+runs:
+- model:
+    id: minimax-h3-fl2va
+    endpoint: i2v
+    options:
+      checkpoint: ${MINIMAX_CHECKPOINT}
+      environment: ${MINIMAX_H3_ENV}
+      base_url: ${MINIMAX_BASE_URL}
+      ffmpeg: ${VIDEO_FFMPEG}
+      ffprobe: ${VIDEO_FFPROBE}
+    parameters:
+      seconds: 5
+  benchmark:
+    id: stevo-i2v
+    options:
+      data: ${STEVO_DATA}
+      ensemble_size: 3
+      camera_controlled: false
+      judge:
+        model: qwen-native-video-api
+        options:
+          base_url: ${STEVO_JUDGE_API_URL}
+          model: ${STEVO_JUDGE_API_MODEL}
+          expected_checkpoint: ${STEVO_JUDGE_CHECKPOINT}
+          fps: 1.0
+          max_pixels: 200704
+          concurrency: 4

@@ -1,0 +1,24 @@
+# Four-episode Cosmos3 Super I2V Smoke/Subset; see README.md.
+name: world-in-world-ar-cosmos3-example
+output_dir: ${WIW_OUTPUT_ROOT}/ar
+runs:
+  - model:
+      id: cosmos3-super-image2video
+      endpoint: i2v
+      options:
+        checkpoint: ${WIW_COSMOS_CHECKPOINT}
+        environment: ${WIW_COSMOS_ENV}
+        gpus: ${WIW_MODEL_GPUS}
+        flow_shift: 5.0
+      parameters: {seed: 42, frames: 81, fps: 24, height: 480, width: 832, steps: 10, guidance: 6.0, negative_prompt: "blurry, distorted, low quality, static with no motion, flicker", add_resolution_template: false, add_duration_template: false}
+    benchmark:
+      id: cosmos-world-in-world-ar
+      options:
+        data: ${WIW_DATA_ROOT}
+        habitat_source_root: ${WIW_HABITAT_SOURCE_ROOT}
+        environment: ${WIW_HABITAT_ENV}
+        gpu: ${WIW_SIM_GPU}
+        vllm_hosts: ["${WIW_VLLM_HOST}"]
+        sam2_host: ${WIW_SAM2_HOST}
+        workers: 1
+        limit: 4

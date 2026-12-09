@@ -1,0 +1,72 @@
+diff --git a/fluxvla/models/backbones/vlms/__init__.py b/fluxvla/models/backbones/vlms/__init__.py
+index 1238c02..226ed85 100644
+--- a/fluxvla/models/backbones/vlms/__init__.py
++++ b/fluxvla/models/backbones/vlms/__init__.py
+@@ -14,10 +14,17 @@
+ 
+ from fluxvla.engines.utils.heterogeneous_runtime import \
+     import_heterogeneous_runtime_symbols
+-from .eagle import EagleBackbone, EagleInferenceBackbone  # noqa: F401, F403
+ from .outputs import VLMBackboneOutput  # noqa: F401
+ from .outputs import normalize_vlm_backbone_output  # noqa: F401
+ 
++# Eagle requires FlashAttention even when another policy uses native SDPA.
++# Keep that optional policy's dependency boundary local to its registration.
++import_heterogeneous_runtime_symbols(
++    __name__, globals(),
++    {'eagle': ['EagleBackbone', 'EagleInferenceBackbone']},
++    runtime_missing_names=['flash_attn'],
++)
++
+ import_heterogeneous_runtime_symbols(
+     __name__,
+     globals(),
+diff --git a/fluxvla/models/heads/__init__.py b/fluxvla/models/heads/__init__.py
+index 00f1abd..767f9f6 100644
+--- a/fluxvla/models/heads/__init__.py
++++ b/fluxvla/models/heads/__init__.py
+@@ -23,10 +23,16 @@ import_heterogeneous_runtime_symbols(
+     globals(),
+     {
+         'dit4dit_action_head': ['DiT4DiTActionHead'],
+-        'flow_matching_inference_head': ['FlowMatchingInferenceHead'],
+         'groot_n17_action_head': ['GrootN17ActionHead'],
+         'xvla_head': ['XVLAFlowMatchingHead'],
+         'dreamzero_head': ['DreamZeroHead'],
+         'fastwam_head': ['FastWAMHead', 'FastWAMJointHead', 'FastWAMIDMHead'],
+     },
+ )
++
++# Optional compiled kernels belong to this inference-only policy.
++import_heterogeneous_runtime_symbols(
++    __name__, globals(),
++    {'flow_matching_inference_head': ['FlowMatchingInferenceHead']},
++    runtime_missing_names=['fluxvla.ops.cuda.gemma_rotary_embedding'],
++)
+diff --git a/fluxvla/models/vlas/__init__.py b/fluxvla/models/vlas/__init__.py
+index 22233ec..9a6b2da 100644
+--- a/fluxvla/models/vlas/__init__.py
++++ b/fluxvla/models/vlas/__init__.py
+@@ -26,8 +26,6 @@ import_heterogeneous_runtime_symbols(
+         'groot_n17_vla': ['GrootN17VLA'],
+         'pi0_flowmatching': ['PI0FlowMatching'],
+         'pi05_flowmatching': ['PI05FlowMatching'],
+-        'pi05_flowmatching_inference': ['PI05FlowMatchingInference'],
+-        'pi05_flowmatching_inference_rtc': ['PI05FlowMatchingRTCInference'],
+         'sarm_reward_model': ['SARMRewardModel'],
+         'smolvla_flowmatching': ['SmolVLAFlowMatching'],
+         'x_vla': ['X_VLA'],
+@@ -38,3 +36,13 @@ import_heterogeneous_runtime_symbols(
+         'minimax_vla': ['MiniMaxLiberoVLA', 'MiniMaxRobocasaVLA'],
+     },
+ )
++
++# These accelerated inference variants require separately compiled kernels.
++import_heterogeneous_runtime_symbols(
++    __name__, globals(),
++    {
++        'pi05_flowmatching_inference': ['PI05FlowMatchingInference'],
++        'pi05_flowmatching_inference_rtc': ['PI05FlowMatchingRTCInference'],
++    },
++    runtime_missing_names=['fluxvla.ops.cuda.gemma_rotary_embedding'],
++)

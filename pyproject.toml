@@ -1,0 +1,128 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "worldaakit"
+version = "0.1.0"
+description = "Simple, extensible evaluation for world models"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0 AND MIT AND BSD-3-Clause AND CC-BY-4.0 AND LicenseRef-OpenMDW-1.1"
+license-files = [
+  "LICENSE",
+  "THIRD-PARTY-NOTICES.md",
+]
+authors = [{ name = "WorldAAKit Contributors" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+  "huggingface-hub>=0.25",
+  "jsonschema>=4.20",
+  "PyYAML>=6.0",
+  "python-dotenv>=1.0",
+  "av>=12",
+  "Pillow>=10",
+  "pandas>=2",
+  "pyarrow>=15",
+  "numpy>=1.26",
+  "opencv-python-headless>=4.9",
+  "networkx>=3",
+  "matplotlib>=3.8",
+  "requests>=2.31",
+]
+
+[project.urls]
+Homepage = "https://worldaa.sii.sh.cn/"
+Repository = "https://github.com/MassLab-SII/WorldAAKit"
+Documentation = "https://github.com/MassLab-SII/WorldAAKit/tree/main/docs"
+Issues = "https://github.com/MassLab-SII/WorldAAKit/issues"
+
+[project.optional-dependencies]
+dev = ["ruff>=0.12"]
+test = [
+  "pytest>=8.0",
+  "pytest-xdist>=3.5",
+  "setuptools>=77",
+  "wheel",
+  "tomli>=1; python_version < '3.11'",
+]
+stevo = ["numpy>=1.26", "Pillow>=10"]
+docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5,<10", "mkdocs-static-i18n>=1.2,<2", "jieba>=0.42.1,<1"]
+physics-iq = ["joblib>=1.0", "tqdm"]
+# Local Hugging Face models and judges in the main environment. Torch stays unpinned so a CUDA
+# build installed first is kept; Transformers 4.57 adds Qwen3-VL. See docs/en/installation.md.
+hf = [
+  "torch",
+  "torchvision",
+  "diffusers>=0.40.0",
+  "ftfy",
+  "transformers>=4.57.0",
+  "accelerate",
+  "Pillow>=10",
+  "tqdm",
+  "scipy",
+  "imageio[ffmpeg]",
+]
+vllm = ["vllm>=0.17.0"]
+# Install a CUDA-compatible FlashAttention 2 or 3 separately; see docs/en/environments.md.
+wan = [
+  "torch>=2.4.0",
+  "torchvision>=0.19.0",
+  "diffusers>=0.31.0",
+  "transformers>=4.49.0,<=4.51.3",
+  "accelerate>=1.1.1",
+  "numpy>=1.23.5,<2",
+  "einops",
+  "Pillow>=10",
+  "easydict",
+  "ftfy",
+  "regex",
+  "imageio[ffmpeg]",
+  "tqdm",
+]
+
+[project.scripts]
+worldaakit = "worldaakit.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+worldaakit = [
+  # data files ship next to the model or benchmark that owns them
+  "models/**/*.yaml",
+  "models/**/*.json",
+  "models/**/*.csv",
+  "benchmarks/**/*.yaml",
+  "benchmarks/**/*.json",
+  "benchmarks/**/*.npy",
+  "benchmarks/**/*.csv",
+  "benchmarks/**/*.txt",
+  "benchmarks/**/*.patch",
+  "models/**/*.patch",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+testpaths = ["tests/core", "tests/models", "tests/benchmarks"]
+pythonpath = ["src", "tests", "tests/fixtures"]
+markers = [
+  "integration: CPU integration tests requiring optional heavy dependencies (torch, jax, ffmpeg, etc.)",
+  "gpu: Hardware GPU smoke and integration tests (opt-in)",
+  "external: Tests requiring pinned external upstream checkouts or live API credentials",
+]
+
+[tool.ruff]
+# Vendored upstream code keeps its original bytes; lint only WorldAAKit's own code.
+extend-exclude = [
+  "src/worldaakit/**/_vendor",
+  "src/worldaakit/benchmarks/_backends/physics_iq/_evaluator",
+]

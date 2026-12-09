@@ -1,0 +1,16 @@
+name: rbench-seedance25
+output_dir: ../../outputs/rbench-seedance25
+runs:
+- model:
+    id: seedance2.5
+    endpoint: i2v
+    options:
+      concurrency: 5
+    parameters:
+      duration: 5
+  benchmark:
+    id: rbench-i2v
+    options:
+      data: ${RBENCH_DATA}
+      prompt_setting: detailed
+      export_name: Seedance-2-5

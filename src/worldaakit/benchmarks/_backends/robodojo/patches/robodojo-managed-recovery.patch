@@ -1,0 +1,54 @@
+--- a/src/eval_client/main.py
++++ b/src/eval_client/main.py
+@@ -221,6 +221,8 @@
+     failure cannot put us in an infinite loop. The bash retry loop in
+     eval_policy.sh provides a second layer of bounded restarts.
+     """
++    if os.environ.get("WORLDAAKIT_ROBODOJO_MANAGED"):
++        _exit_for_shell_restart(env, fatal_msg)
+     restart_count = int(os.environ.get("ROBODOJO_FATAL_RESTART_COUNT", "0")) + 1
+     try:
+         env.persist_resume_manifest(restart_count=restart_count)
+@@ -350,12 +352,19 @@
+     run_id = os.environ["ROBODOJO_RUN_ID"]
+     resume_state = _load_resume_manifest(eval_cfg, run_id)
+     env = create_eval_env(env_cfg, simulation_app, resume_state=resume_state)
++    managed = None
++    if os.environ.get("WORLDAAKIT_ROBODOJO_MANAGED"):
++        import runpy
++        helper = runpy.run_path(os.environ["WORLDAAKIT_ROBODOJO_MANAGED"])["ManagedRoboDojo"]
++        managed = helper(os.environ["WORLDAAKIT_ROBODOJO_BOUNDARY"])
++        managed.restore(env, resume_state)
+     eval_time = env.success_nums + env.fail_nums
+     if eval_time >= eval_num:
+         # Already complete on resume - nothing left to do.
+         env.env_seeds = None
+     else:
+-        env.env_seeds = env.seed_manager.get_seeds(max_count=eval_num - eval_time)
++        env.env_seeds = (managed.next_seeds(env, resume_state, eval_num - eval_time) if managed is not None
++                         else env.seed_manager.get_seeds(max_count=eval_num - eval_time))
+     while env.env_seeds is not None:
+         retry_round = False
+         if enable_monitor:
+@@ -427,6 +436,10 @@
+                 f"refill from queue={replacements}; new batch={env.env_seeds}; "
+                 f"real_remaining={real_remaining}"
+             )
++            if managed is not None and real_remaining:
++                managed.boundary(env, complete=False, pending_seeds=new_batch)
++                managed.shutdown(lambda: _close_model_client(env), simulation_app.close)
++                return
+             env.close()
+             if real_remaining == 0:
+                 print("[PhysX] no real seeds remaining in this batch, advancing.")
+@@ -439,6 +452,10 @@
+ 
+         print(f"Success nums: {env.success_nums}, Fail nums: {env.fail_nums}, Unstable nums: {env.unstable_nums}")
+         eval_time = env.success_nums + env.fail_nums
++        if managed is not None:
++            managed.boundary(env, complete=eval_time >= eval_num)
++            managed.shutdown(lambda: _close_model_client(env), simulation_app.close)
++            return
+         if eval_time >= eval_num:
+             break
+ 

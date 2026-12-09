@@ -1,0 +1,9 @@
+{
+  "official_repository": "https://github.com/physical-superintelligence-lab/PhysBench",
+  "public_scope": "公开有效子集 9,978 题：val 199、test 9,779。",
+  "scoring_protocol": "复用已有官方兼容答案解析和评分模块；报告准确率及 domain / subtype / ability / mode 分类。",
+  "missing_public_resources": [],
+  "dataset": "https://huggingface.co/datasets/USC-PSI-Lab/PhysBench",
+  "dataset_revision": "478fd93da8ec8d6f5252b9586b1fa10f335c5a95",
+  "code_commit": "a7eadc4da554e20163303ec0c1e076a35a9f52e2"
+}

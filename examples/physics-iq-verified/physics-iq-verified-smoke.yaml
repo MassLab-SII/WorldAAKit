@@ -1,0 +1,30 @@
+name: physics-iq-verified-smoke
+output_dir: ../../outputs/physics-iq-verified
+
+runs:
+  - model:
+      id: wan2.2-i2v-a14b-official
+      endpoint: i2v
+      options:
+        checkpoint: ${WAN22_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+      parameters:
+        seed: 42
+        size: 480*832
+        frames: 81
+        fps: 16
+        steps: 40
+        guidance: 5.0
+        shift: 3.0
+    benchmark:
+      id: physics-iq-verified
+      options:
+        prompt_setting: bpp
+        take: 1
+        allow_partial: true
+        environment: ${PHYSICS_IQ_ENV}
+        n_process: 4
+        expected_samples: 396
+        limit: 1
+        run_name: massworld-smoke

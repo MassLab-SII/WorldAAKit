@@ -1,0 +1,16 @@
+name: vbench2-seedance25
+output_dir: ../../outputs/vbench2/seedance25
+models:
+  - id: seedance2.5
+    endpoint: t2v
+    options:
+      concurrency: 5
+benchmarks:
+  - id: vbench2
+    options:
+      prompt_variant: raw
+      samples_per_prompt: 1
+      diversity_samples_per_prompt: 20
+      seed: 42
+      environment: ${VBENCH2_ENV:-worldaakit-vbench2}
+      gpu: ${JUDGE_GPU:-0,1,2,3,4,5,6,7}

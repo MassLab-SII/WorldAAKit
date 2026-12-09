@@ -1,0 +1,12 @@
+# First register a compatible CALVIN policy, then replace this model ID.
+# --test selects the first eight chains from the fixed 1000-chain population.
+name: vidman-calvin
+output_dir: ./results/vidman-calvin
+models:
+  - id: your-calvin-policy
+benchmarks:
+  - id: vidman-calvin
+    options:
+      environment: worldaakit-calvin
+      shard_size: 10
+      max_steps: 360

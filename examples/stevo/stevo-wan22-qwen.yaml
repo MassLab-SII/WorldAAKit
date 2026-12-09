@@ -1,0 +1,33 @@
+name: stevo-wan22-qwen
+output_dir: ${STEVO_OUTPUT_DIR}
+runs:
+  - model:
+      id: wan2.2-i2v-a14b-official
+      endpoint: i2v
+      options:
+        checkpoint: ${WAN_CHECKPOINT}
+        environment: ${WAN_ENV}
+        gpus: ${WAN_GPUS}
+        offload_model: true
+      parameters:
+        size: '1280*720'
+        frames: 81
+        fps: 16
+        steps: 40
+        shift: 5.0
+        guidance: [3.5, 3.5]
+        seed: 42
+    benchmark:
+      id: stevo-i2v
+      options:
+        data: ${STEVO_DATA}
+        ensemble_size: 3
+        camera_controlled: false
+        judge:
+          model: qwen-native-video-api
+          options:
+            model: ${STEVO_JUDGE_API_MODEL}
+            expected_checkpoint: ${STEVO_JUDGE_CHECKPOINT}
+            base_url: ${STEVO_JUDGE_API_URL}
+            fps: 1.0
+            concurrency: 4

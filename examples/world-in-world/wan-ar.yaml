@@ -1,0 +1,24 @@
+# Historical Wan2.2 official TI2V-5B protocol; subset only, not a leaderboard result.
+name: world-in-world-wan-ar-subset4
+output_dir: ${WIW_OUTPUT_ROOT}/wan-ar-subset4
+runs:
+  - model:
+      id: wan2.2-ti2v-5b-official
+      endpoint: i2v
+      options:
+        checkpoint: ${WIW_WAN_CHECKPOINT}
+        environment: ${WIW_WAN_ENV}
+        gpus: ${WIW_MODEL_GPUS}
+        convert_model_dtype: true
+      parameters: {seed: 42, frames: 81, steps: 10, guidance: 6.0, shift: 5.0, fps: 24, width: 832, height: 480, image_preprocess: native}
+    benchmark:
+      id: wan-world-in-world-ar
+      options:
+        data: ${WIW_DATA_ROOT}
+        habitat_source_root: ${WIW_HABITAT_SOURCE_ROOT}
+        environment: ${WIW_HABITAT_ENV}
+        gpu: ${WIW_SIM_GPU}
+        vllm_hosts: ["${WIW_VLLM_HOST}"]
+        sam2_host: ${WIW_SAM2_HOST}
+        workers: 1
+        limit: 4

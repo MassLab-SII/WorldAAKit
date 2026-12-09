@@ -1,0 +1,21 @@
+name: physics-iq-seedance25-verified
+output_dir: ../../outputs/physics-iq-seedance25-verified
+runs:
+  - model:
+      id: seedance2.5
+      endpoint: i2v
+      # Physics-IQ scores the first 5 s and rejects shorter videos.
+      parameters:
+        duration: 5
+        seed: -1
+        resolution: 720p
+        ratio: adaptive
+        watermark: false
+    benchmark:
+      id: physics-iq-verified
+      options:
+        environment: ${PHYSICS_IQ_ENV}
+        prompt_setting: bpp
+        take: 1
+        n_process: 1
+        run_name: seedance25-base-bpp

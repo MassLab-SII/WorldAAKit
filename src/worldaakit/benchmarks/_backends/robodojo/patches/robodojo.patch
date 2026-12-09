@@ -1,0 +1,95 @@
+diff --git a/env/planner_manager/curobo_planner.py b/env/planner_manager/curobo_planner.py
+index 311c075..572f7ab 100644
+--- a/env/planner_manager/curobo_planner.py
++++ b/env/planner_manager/curobo_planner.py
+@@ -1,3 +1,4 @@
++import os
+ from copy import deepcopy
+ 
+ from curobo.batch_motion_planner import BatchMotionPlanner, MotionPlannerCfg
+@@ -16,7 +17,7 @@ import torch
+ import transforms3d as t3d
+ import yaml
+ 
+-from env.global_configs import BATCH_NUM
++from env.global_configs import ASSETS_PATH, BATCH_NUM
+ from utils.transformer import calculate_target_pose
+ 
+ _curobo_runtime.cuda_graph_reset = True
+@@ -43,6 +44,17 @@ class CuroboPlanner:
+         # translate from baselink to arm's base
+         with open(self.yml_path) as f:
+             yml_data = yaml.safe_load(f)
++        # RoboDojo publishes the x5 CuRobo YAML with paths rooted at the
++        # benchmark checkout (``${ASSETS_PATH}/Assets/...``).  ``safe_load``
++        # deliberately preserves that token, while the v2 CuRobo loader does
++        # not interpolate it.  Resolve it here without changing the official
++        # asset file; ``ASSETS_PATH`` itself already points to ``.../Assets``.
++        asset_prefix = os.path.dirname(os.path.abspath(ASSETS_PATH))
++        kinematics = yml_data.get("robot_cfg", {}).get("kinematics", {})
++        for field in ("asset_root_path", "urdf_path"):
++            value = kinematics.get(field)
++            if isinstance(value, str):
++                kinematics[field] = value.replace("${ASSETS_PATH}", asset_prefix)
+         self.frame_bias = yml_data["planner"]["frame_bias"]
+ 
+         self.robot_cfg, self.scene_model = self._build_robot_and_scene_cfg(yml_data, table_height)
+diff --git a/src/eval_client/eval_env.py b/src/eval_client/eval_env.py
+index 182e91d..f42c0d4 100644
+--- a/src/eval_client/eval_env.py
++++ b/src/eval_client/eval_env.py
+@@ -185,12 +185,22 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
+             evaluation_id = self.deploy_cfg.get("evaluation_id", self.run_id)
+             trial_id = self.deploy_cfg.get("trial_id", f"{self.task_name}-{self.run_id}")
+             action_case_id = self.deploy_cfg.get("action_case_id", f"{self.task_name}_case")
++            request_timeout_s = float(
++                os.environ.get(
++                    "ROBODOJO_WS_REQUEST_TIMEOUT_S",
++                    self.deploy_cfg.get("request_timeout_s", 120.0),
++                )
++            )
++            if request_timeout_s <= 0:
++                raise ValueError("request_timeout_s must be positive")
++            print(f"[EvalEnv] websocket request timeout={request_timeout_s:.0f}s")
+             self.model_client = WsModelClient(
+                 url=policy_server_url,
+                 evaluation_id=evaluation_id,
+                 trial_id=trial_id,
+                 action_case_id=action_case_id,
+                 repeat_index=self.deploy_cfg.get("repeat_index"),
++                request_timeout_s=request_timeout_s,
+                 ws_ping_interval_s=self.deploy_cfg.get("ws_ping_interval_s", 20.0),
+                 ws_ping_timeout_s=self.deploy_cfg.get("ws_ping_timeout_s", 20.0),
+             )
+diff --git a/src/eval_client/main.py b/src/eval_client/main.py
+index 199b75b..d7c217e 100644
+--- a/src/eval_client/main.py
++++ b/src/eval_client/main.py
+@@ -136,6 +136,17 @@ BENCHMARK_PATH = os.path.join(ROOT_DIR, "task", BENCHMARK)
+ 
+ 
+ def _eval_batch_from_deploy(policy_name):
++    override = os.environ.get("ROBODOJO_EVAL_BATCH")
++    if override is not None and override.strip():
++        normalized = override.strip().lower()
++        if normalized not in {"true", "false"}:
++            raise ValueError(
++                "ROBODOJO_EVAL_BATCH must be true or false, "
++                f"got: {override!r}"
++            )
++        enabled = normalized == "true"
++        print(f"[main] eval_batch override from ROBODOJO_EVAL_BATCH={normalized}")
++        return enabled
+     deploy_yml_path = os.path.join(ROOT_DIR, "XPolicyLab", "policy", policy_name, "deploy.yml")
+     deploy_yml = load_yaml(deploy_yml_path) if os.path.isfile(deploy_yml_path) else {}
+     return bool(deploy_yml.get("eval_batch", False))
+@@ -441,6 +452,9 @@ def main():
+     _delete_resume_manifest(env)
+     _close_model_client(env)
++    record_imports = getattr(sys, "_worldaakit_record_imports", None)
++    if record_imports is not None:
++        record_imports("before_native_shutdown")
+     env.close()
+     simulation_app.close()
+ 
+ 

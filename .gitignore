@@ -1,0 +1,82 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+build/
+dist/
+eggs/
+.eggs/
+wheels/
+*.egg-info/
+*.egg
+*.whl
+
+# Virtual environments & local config
+.venv/
+venv/
+ENV/
+.env
+.env.*
+!.env.example
+
+# Testing, linting & type checking
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.hypothesis/
+
+# Documentation
+site/
+
+# Evaluation outputs, logs & temporary files
+outputs/
+output/
+runs/
+results/
+work_dirs/
+tmp/
+*.log
+nohup.out
+wandb/
+swanlog/
+.cache/
+
+# Local datasets & model checkpoints
+/worldaakit_data/*
+!/worldaakit_data/README.md
+/worldaakit_models/*
+!/worldaakit_models/README.md
+/data/
+/checkpoints/
+/models/
+/benchmark_data/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Node / frontend tooling
+node_modules/
+
+# IDEs & editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db

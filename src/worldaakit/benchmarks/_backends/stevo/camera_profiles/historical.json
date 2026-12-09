@@ -1,0 +1,886 @@
+{
+  "alka_seltzer_fizz_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 323837457
+  },
+  "alka_seltzer_fizz_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1673235145
+  },
+  "alka_seltzer_fizz_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 648551480
+  },
+  "ball_roll_down_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1065903130
+  },
+  "ball_roll_down_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2042111674
+  },
+  "ball_roll_down_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 849825816
+  },
+  "ballistic_pendulum_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2125075620
+  },
+  "ballistic_pendulum_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1986954782
+  },
+  "ballistic_pendulum_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 183437103
+  },
+  "balloon_block_cut_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 461229750
+  },
+  "balloon_block_cut_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 339911296
+  },
+  "balloon_block_cut_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1702822487
+  },
+  "balloon_cut_fly_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 779138281
+  },
+  "balloon_cut_fly_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1827252050
+  },
+  "balloon_cut_fly_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1610165281
+  },
+  "bicycle_tire_pump": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2060918323
+  },
+  "billiard_break_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1230785695
+  },
+  "billiard_break_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 339595379
+  },
+  "billiard_break_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1996583648
+  },
+  "block_on_ramp_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1550146976
+  },
+  "block_on_ramp_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1837499577
+  },
+  "block_on_ramp_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1638797064
+  },
+  "bouncing_ball_rebound_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1545278411
+  },
+  "bouncing_ball_rebound_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 860608042
+  },
+  "bouncing_ball_rebound_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 915638187
+  },
+  "bowling_inertia_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 208920499
+  },
+  "bowling_inertia_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1671605968
+  },
+  "bowling_inertia_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1722285107
+  },
+  "butter_melt_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1753024607
+  },
+  "butter_melt_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1027053928
+  },
+  "butter_melt_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 291814438
+  },
+  "can_condensation_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 504161060
+  },
+  "can_condensation_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2037525618
+  },
+  "can_condensation_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 981742356
+  },
+  "clay_drying_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 725608016
+  },
+  "clay_drying_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 369763643
+  },
+  "clay_drying_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2033452733
+  },
+  "cook_shrimp_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 400903701
+  },
+  "cook_shrimp_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 4592318
+  },
+  "cook_shrimp_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 889628180
+  },
+  "deflating_air_mattress_06_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 169783903
+  },
+  "deflating_air_mattress_06_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 399936020
+  },
+  "deflating_air_mattress_06_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 934779134
+  },
+  "deflating_air_mattress_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1275894250
+  },
+  "deflating_air_mattress_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1527653282
+  },
+  "deflating_air_mattress_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1608884796
+  },
+  "document_shredding_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 236808036
+  },
+  "document_shredding_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 636468997
+  },
+  "document_shredding_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1831777174
+  },
+  "domino_falling_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 660346759
+  },
+  "domino_falling_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1920470760
+  },
+  "domino_falling_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1889155546
+  },
+  "drawbridge_rising": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 331811240
+  },
+  "drinking_fountain_button": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 293288727
+  },
+  "droplet_spread_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1961642103
+  },
+  "droplet_spread_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1303283444
+  },
+  "droplet_spread_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 107668389
+  },
+  "dry_paper_on_water_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 443552977
+  },
+  "dry_paper_on_water_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1619821387
+  },
+  "dry_paper_on_water_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1064834625
+  },
+  "expanding_foam_paper_cup_burst_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 12823620
+  },
+  "expanding_foam_paper_cup_burst_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 673012912
+  },
+  "expanding_foam_paper_cup_burst_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2000656843
+  },
+  "expanding_sponge_water_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 654760186
+  },
+  "expanding_sponge_water_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 817751799
+  },
+  "expanding_sponge_water_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2023281791
+  },
+  "falling_glass_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1205546006
+  },
+  "falling_glass_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 168511223
+  },
+  "falling_glass_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1947142879
+  },
+  "food_dye_swirl_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 470420476
+  },
+  "food_dye_swirl_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 457426894
+  },
+  "food_dye_swirl_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1669180398
+  },
+  "fuse_burn_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2020518749
+  },
+  "fuse_burn_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1377674226
+  },
+  "fuse_burn_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2095024381
+  },
+  "gas_pump_nozzle_trigger": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1655779038
+  },
+  "honey_drip_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 266999444
+  },
+  "honey_drip_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1544824917
+  },
+  "honey_drip_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 434450693
+  },
+  "honey_drop_to_table_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1849192871
+  },
+  "honey_drop_to_table_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1868998379
+  },
+  "honey_drop_to_table_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1129303745
+  },
+  "hourglass_accumulation_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1242503811
+  },
+  "hourglass_accumulation_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1371928657
+  },
+  "hourglass_accumulation_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 621158276
+  },
+  "hydraulic_press_can_crush_10_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 239405962
+  },
+  "hydraulic_press_can_crush_10_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 415399416
+  },
+  "hydraulic_press_can_crush_10_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 676627243
+  },
+  "hydraulic_press_can_crush_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2119433171
+  },
+  "hydraulic_press_can_crush_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2089443569
+  },
+  "hydraulic_press_can_crush_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1846688269
+  },
+  "ice_on_burner_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1493103526
+  },
+  "ice_on_burner_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1967702629
+  },
+  "ice_on_burner_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1044145176
+  },
+  "inflating_balloon_09_cardboard": {
+    "camera": "s-31_w-32",
+    "seed": 1124027123
+  },
+  "inflating_balloon_09_curtain": {
+    "camera": "s-31_w-32",
+    "seed": 159675204
+  },
+  "inflating_balloon_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1304893649
+  },
+  "inflating_balloon_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1589073319
+  },
+  "inflating_balloon_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 605109146
+  },
+  "knife_drop_watermelon_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1569486226
+  },
+  "knife_drop_watermelon_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1268783998
+  },
+  "knife_drop_watermelon_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 549400494
+  },
+  "lightbulb_and_switch": {
+    "camera": "s-3_left-30_right-30",
+    "seed": 2089488455
+  },
+  "lightbulb_and_switch_opposite": {
+    "camera": "s-3_left-30_right-30",
+    "seed": 829624633
+  },
+  "matchstick_burning_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1350272869
+  },
+  "matchstick_burning_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1442063984
+  },
+  "matchstick_burning_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1200156520
+  },
+  "newtons_cradle_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 813219687
+  },
+  "newtons_cradle_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2039676713
+  },
+  "newtons_cradle_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 397019733
+  },
+  "paper_airplane_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1129802796
+  },
+  "paper_airplane_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1640016084
+  },
+  "paper_airplane_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1447020099
+  },
+  "paper_burning_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1200249033
+  },
+  "paper_burning_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1161960306
+  },
+  "paper_burning_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1079495574
+  },
+  "paper_over_spill_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 556688504
+  },
+  "paper_over_spill_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1575942707
+  },
+  "paper_over_spill_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 227840113
+  },
+  "paper_towel_wicking_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 683110131
+  },
+  "paper_towel_wicking_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1851500456
+  },
+  "paper_towel_wicking_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 584110308
+  },
+  "parachute_drop_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1739406758
+  },
+  "parachute_drop_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1052615000
+  },
+  "parachute_drop_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 505835217
+  },
+  "pedestrians_enter_crosswalk": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1112831453
+  },
+  "plastic_bottle_hand_crush_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1880364685
+  },
+  "plastic_bottle_hand_crush_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1553903167
+  },
+  "plastic_bottle_hand_crush_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1041822997
+  },
+  "popcorn_in_pan_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 441744920
+  },
+  "popcorn_in_pan_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1827705327
+  },
+  "popcorn_in_pan_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1714051365
+  },
+  "pouring_water_into_cup_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 924604745
+  },
+  "pouring_water_into_cup_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 582859110
+  },
+  "pouring_water_into_cup_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2074529565
+  },
+  "projectile_horizontal_launch_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 226718248
+  },
+  "projectile_horizontal_launch_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1277165348
+  },
+  "projectile_horizontal_launch_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 161613112
+  },
+  "railroad_crossing_gates": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1348329303
+  },
+  "rain_bowl_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1620721259
+  },
+  "rain_bowl_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 222908628
+  },
+  "rain_bowl_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 193309548
+  },
+  "rocket_launch_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 35447228
+  },
+  "rocket_launch_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1273904017
+  },
+  "rocket_launch_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 684371441
+  },
+  "rowing_competition_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 945524537
+  },
+  "rowing_competition_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1804050910
+  },
+  "rowing_competition_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1113142964
+  },
+  "running_competition_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 368479612
+  },
+  "running_competition_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 856492063
+  },
+  "running_competition_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1314257490
+  },
+  "sand_filling_up_jar_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 54127529
+  },
+  "sand_filling_up_jar_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 269385971
+  },
+  "sand_filling_up_jar_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1676275691
+  },
+  "sandcastle_wave_impact_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 819679592
+  },
+  "sandcastle_wave_impact_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1790662111
+  },
+  "sandcastle_wave_impact_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 232726045
+  },
+  "seesaw_balance_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 977009741
+  },
+  "seesaw_balance_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 793754112
+  },
+  "seesaw_balance_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 593433950
+  },
+  "shower_knob_turn": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2119940935
+  },
+  "shower_knob_turn_opposite": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1622795460
+  },
+  "silkworm_leaf_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1838891155
+  },
+  "silkworm_leaf_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1405655806
+  },
+  "silkworm_leaf_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 80874928
+  },
+  "simple_pendulum_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1759648902
+  },
+  "simple_pendulum_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1892567195
+  },
+  "simple_pendulum_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1500262564
+  },
+  "skiing_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1772817443
+  },
+  "skiing_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 274772929
+  },
+  "skiing_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1874486541
+  },
+  "sparkler_firework_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 86842047
+  },
+  "sparkler_firework_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1123701083
+  },
+  "spray_foam_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 795301499
+  },
+  "spray_foam_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1412413120
+  },
+  "spray_foam_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 2003263991
+  },
+  "sprinkler_valve_control": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 278415217
+  },
+  "sprinkler_valve_control_opposite": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1989725327
+  },
+  "sprint_start_gun": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1451559098
+  },
+  "string_pull_lamp": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 299460541
+  },
+  "string_pull_lamp_opposite": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1889278286
+  },
+  "swinging_metronome_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 172430388
+  },
+  "swinging_metronome_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 872780066
+  },
+  "swinging_metronome_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 322731142
+  },
+  "syringe_hydraulic_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1788200797
+  },
+  "syringe_hydraulic_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1582622159
+  },
+  "syringe_hydraulic_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1381548522
+  },
+  "syrup_fill_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 697867298
+  },
+  "syrup_fill_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1090760926
+  },
+  "syrup_fill_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 493175080
+  },
+  "tank_filling_up_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1478101263
+  },
+  "tank_filling_up_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 899496958
+  },
+  "tank_filling_up_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 637979592
+  },
+  "tape_retract_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1792378116
+  },
+  "tape_retract_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 59086094
+  },
+  "tape_retract_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1873682784
+  },
+  "tea_dilution_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 126967703
+  },
+  "tea_dilution_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 8387487
+  },
+  "tea_dilution_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 645233206
+  },
+  "tire_inflate_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1645067903
+  },
+  "tire_inflate_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 789118965
+  },
+  "tire_inflate_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 613629576
+  },
+  "toytrain_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1764772603
+  },
+  "toytrain_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 819548343
+  },
+  "toytrain_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1188050082
+  },
+  "traffic_light_green": {
+    "camera": "s-3_left-30_right-30",
+    "seed": 1033859668
+  },
+  "upipe_equilibrium_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 164213840
+  },
+  "upipe_equilibrium_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 833469685
+  },
+  "upipe_equilibrium_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 349901500
+  },
+  "wet_pan_over_fire_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1660724265
+  },
+  "wet_pan_over_fire_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1470431996
+  },
+  "wet_pan_over_fire_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 655891758
+  },
+  "wet_pan_stove_on_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1183858263
+  },
+  "wet_pan_stove_on_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 105567467
+  },
+  "wet_pan_stove_on_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1964986844
+  },
+  "wine_color_fabric_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1425397067
+  },
+  "wine_color_fabric_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1820435
+  },
+  "wine_color_fabric_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 779676227
+  },
+  "yoyo_drop_cardboard": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 650893368
+  },
+  "yoyo_drop_curtain": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 793191321
+  },
+  "yoyo_drop_lightoff": {
+    "camera": "s-3_right-30_left-30",
+    "seed": 1417353843
+  }
+}

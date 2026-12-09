@@ -1,0 +1,35 @@
+name: stevo-vpp2-qwen
+output_dir: ${STEVO_OUTPUT_DIR}/vpp2-stage1
+runs:
+- model:
+    id: vpp2-stage1-49f
+    endpoint: i2v
+    options:
+      checkpoint: ${VPP2_CHECKPOINT}
+      repo: ${VPP2_REPO}
+      wan_model_dir: ${VPP2_WAN_MODEL_DIR}
+      environment: ${VPP2_ENV}
+      gpus: ${VPP2_GPUS}
+    parameters:
+      frames: 49
+      fps: 6
+      steps: 30
+      guidance: 4.0
+      shift: 3.0
+      max_area: 99841
+      seed: 42
+  benchmark:
+    id: stevo-i2v
+    options:
+      data: ${STEVO_DATA}
+      ensemble_size: 3
+      camera_controlled: false
+      judge:
+        model: qwen-native-video-api
+        options:
+          base_url: ${STEVO_JUDGE_API_URL}
+          model: ${STEVO_JUDGE_API_MODEL}
+          expected_checkpoint: ${STEVO_JUDGE_CHECKPOINT}
+          fps: 1.0
+          max_pixels: 200704
+          concurrency: 4

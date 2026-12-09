@@ -1,0 +1,43 @@
+# Physics-IQ Verified: frozen expanded BPP, seed 0.
+name: physics-iq-cosmos3-super-verified
+output_dir: ../../outputs/physics-iq-cosmos3-super-verified
+runs:
+- model:
+    id: cosmos3-super-i2v-official
+    endpoint: i2v
+    options:
+      checkpoint: ${COSMOS3_CHECKPOINT}
+      repo: ${COSMOS3_REPO}
+      environment: ${COSMOS3_ENV}
+      wan_vae: ${COSMOS_WAN_VAE_PATH}
+      audio_tokenizer: ${COSMOS_AVAE_DIR}
+      gpus: ${GENERATION_GPUS}
+      parallelism_preset: latency
+      context_parallel_size: 4
+      ffmpeg: ${VIDEO_FFMPEG}
+      ffprobe: ${VIDEO_FFPROBE}
+    parameters:
+      seed: 0
+      frames: 121
+      fps: 24
+      resolution: '720'
+      aspect_ratio: 16,9
+      steps: 50
+      guidance: 3.0
+      shift: 4.75
+      sigma_max: 80.0
+      discard_first_frame: true
+      guidance_interval:
+      - 0.0
+      - 1000.0
+  benchmark:
+    id: physics-iq-verified
+    options:
+      environment: ${PHYSICS_IQ_ENV}
+      prompt_setting: frozen_expanded
+      take: 1
+      n_process: 1
+      run_name: cosmos3-super-frozen-expanded-seed0
+      prompt_file: ${WORLDAAKIT_DATA}/physics-iq/prompts/nvidia-i2v-prompts.json
+      prompt_sha256: e9ee348b3f8fb6cf072ddec7f2afae20df278f2e6819d85b287781c325a5ff25
+      use_asset_negative_prompt: true

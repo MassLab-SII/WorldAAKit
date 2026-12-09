@@ -1,0 +1,39 @@
+# PhyGround requires first-frame I2V; see examples/README.md.
+name: phyground-wan22
+output_dir: ../../outputs/phyground-wan22
+
+runs:
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: i2v
+      options:
+        checkpoint: $WORLDAAKIT_MODELS/Wan-AI/Wan2.2-TI2V-5B-Diffusers
+        environment: ${WAN22_ENV:-worldaakit-core}
+        gpus: ${GENERATION_GPUS}
+      # Use Wan's native defaults, including its input-aspect-ratio sizing.
+      parameters:
+        width: null
+        height: null
+        max_area: 901120
+        resize_mode: fit
+        frames: 121
+        fps: 24
+        steps: 50
+        guidance: 5.0
+        solver: unipc
+        shift: 5.0
+        negative_prompt: ""
+    benchmark:
+      id: phyground
+      options:
+        judge:  # PhyJudge-9B: Qwen3.5-9B plus the released LoRA, merged into `merged` and served by vLLM
+          model: phyjudge-9b
+          options:
+            checkpoint: $WORLDAAKIT_MODELS/Qwen/Qwen3.5-9B
+            lora: $WORLDAAKIT_MODELS/NU-World-Model-Embodied-AI/phyjudge-9B
+            merged: $WORLDAAKIT_MODELS/NU-World-Model-Embodied-AI/phyjudge-9B-merged
+            environment: ${PHYGROUND_ENV:-worldaakit-core}
+            gpus: ${JUDGE_GPU}
+            enable_thinking: false
+        prompt_config: subq+human.yaml
+        max_tokens: 1024

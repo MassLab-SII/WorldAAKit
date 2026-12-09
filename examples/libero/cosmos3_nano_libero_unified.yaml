@@ -1,0 +1,24 @@
+name: cosmos3-nano-libero-unified
+output_dir: ./results/cosmos3-nano-libero-unified
+# Unified LIBERO: 40 tasks x 50 episodes, seed 0, 5 settle steps, at most 600 policy steps.
+# Cosmos 3 executes each 16-step action chunk before the next query (replan_steps: 16).
+runs:
+  - model:
+      id: cosmos3-nano-policy
+      options:
+        binding: ${WORLDAAKIT_MODELS}/fwd4xl/cosmos3-nano-policy-liberoall-5k/binding/binding.json
+        framework_source: ${COSMOS3_FRAMEWORK}   # cosmos-framework at f44bc47
+    benchmark:
+      id: libero
+      options:
+        libero_root: ${WORLDAAKIT_DATA}/libero-unified   # LIBERO checkout at 8f1084e
+        libero_config: ${LIBERO_CONFIG}
+        assets_manifest: ${LIBERO_UNIFIED_ASSETS_MANIFEST}
+        runtime_freeze: ${LIBERO_UNIFIED_FREEZE}
+        egl_manifest: ${LIBERO_EGL_MANIFEST}
+        episode_cache_dir: ./results/cosmos3-nano-libero-unified/episodes
+        episodes: 50
+        replan_steps: 16
+        lanes: [{gpu: 1, model: {gpus: "0"}}]   # model on GPU 0, simulator on GPU 1
+        task_timeout_seconds: 86400
+        episode_timeout_seconds: 1800

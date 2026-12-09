@@ -1,0 +1,228 @@
+{
+  "repo": "fwd4xl/cosmos3-nano-policy-liberoall-5k",
+  "revision": "64798337c642c53f9e22332554ae92f76a86cf04",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 1585,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "bf0b769820d75ad8297fcd9558568cbea40fdf8a"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1155,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "cc59024a8cd46b68982e1ec7e524d02bc39aff31"
+    },
+    {
+      "path": "chat_template.json",
+      "bytes": 5499,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+    },
+    {
+      "path": "checkpoint.json",
+      "bytes": 769,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "840433e9037a3d7ed0c24d39b2502a837ae8e881"
+    },
+    {
+      "path": "config.json",
+      "bytes": 9093,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "d7099104b312db7962241478ff72ce5ff13ed701"
+    },
+    {
+      "path": "generation_config.json",
+      "bytes": 269,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "e116347d7ef42621c7a5957f82c015c38d939c1f"
+    },
+    {
+      "path": "merges.txt",
+      "bytes": 1671839,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "bytes": 112969,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "4b7cfafc35c28f7780edbaf130b3de73cf73e66a"
+    },
+    {
+      "path": "model_index.json",
+      "bytes": 502,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "70fa3d8d54e4a7c102fd86fba2ba28ffa9ed4f21"
+    },
+    {
+      "path": "preprocessor_config.json",
+      "bytes": 390,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+    },
+    {
+      "path": "scheduler/scheduler_config.json",
+      "bytes": 884,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "80746dbc47e01add4930a7de1318035c78e3b445"
+    },
+    {
+      "path": "sound_tokenizer/config.json",
+      "bytes": 1310,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "88842cb6d7115f0c0a90ddc20ed5e933e672ba74"
+    },
+    {
+      "path": "sound_tokenizer/diffusion_pytorch_model.safetensors",
+      "bytes": 1892409600,
+      "hash_algorithm": "sha256",
+      "expected_hash": "9d4c61cde38acfb0cad9048a140c3533750277a8462b19dc08450d9fe1ad9879"
+    },
+    {
+      "path": "text_tokenizer/added_tokens.json",
+      "bytes": 707,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "b54f9135e44c1e81047e8d05cb027af8bc039eed"
+    },
+    {
+      "path": "text_tokenizer/chat_template.jinja",
+      "bytes": 5292,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "124386803f142761528f710e77ae483f5f8c4fc4"
+    },
+    {
+      "path": "text_tokenizer/merges.txt",
+      "bytes": 1671853,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+    },
+    {
+      "path": "text_tokenizer/special_tokens_map.json",
+      "bytes": 613,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "ac23c0aaa2434523c494330aeb79c58395378103"
+    },
+    {
+      "path": "text_tokenizer/tokenizer.json",
+      "bytes": 11422654,
+      "hash_algorithm": "sha256",
+      "expected_hash": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    {
+      "path": "text_tokenizer/tokenizer_config.json",
+      "bytes": 5404,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "1d4fba2de0e94e8f97e08927cfb7d084160c2880"
+    },
+    {
+      "path": "text_tokenizer/vocab.json",
+      "bytes": 2776833,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "4783fe10ac3adce15ac8f358ef5462739852c569"
+    },
+    {
+      "path": "tokenizer.json",
+      "bytes": 7032403,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "c6cc1014128b19d1fc46b1d30a23e3b1d35db421"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "bytes": 10868,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "d3d3763207692c78780f4bf42d4dadf49a5c8012"
+    },
+    {
+      "path": "transformer/config.json",
+      "bytes": 1334,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "dc07737213b2e709418783a8a78b715fa0a5716b"
+    },
+    {
+      "path": "transformer/diffusion_pytorch_model-00001-of-00007.safetensors",
+      "bytes": 4902257280,
+      "hash_algorithm": "sha256",
+      "expected_hash": "1f9ae895f71d40e70e2aacc0fd18c0cfacb8ecc6c64865f9253ae525598ee988"
+    },
+    {
+      "path": "transformer/diffusion_pytorch_model-00002-of-00007.safetensors",
+      "bytes": 4999863656,
+      "hash_algorithm": "sha256",
+      "expected_hash": "3e2e734efdfdceb8bfc0b51cf1c8d576bce248c3d8c05eb5f00a6e6febeb0708"
+    },
+    {
+      "path": "transformer/diffusion_pytorch_model-00003-of-00007.safetensors",
+      "bytes": 4932719448,
+      "hash_algorithm": "sha256",
+      "expected_hash": "d11168efc09ef344421b91d2d29bc3f263e2454eb2eb6ca0d7c71bdd31930f6d"
+    },
+    {
+      "path": "transformer/diffusion_pytorch_model-00004-of-00007.safetensors",
+      "bytes": 4983084656,
+      "hash_algorithm": "sha256",
+      "expected_hash": "41def8822a37cb035849b892fbd1be5724bd72bfc370e0209415ef0204a81b78"
+    },
+    {
+      "path": "transformer/diffusion_pytorch_model-00005-of-00007.safetensors",
+      "bytes": 4949498576,
+      "hash_algorithm": "sha256",
+      "expected_hash": "9d68486ff5e29bcbcdf2647fb132773242198b807fafd6a40a94333a9788b8ed"
+    },
+    {
+      "path": "transformer/diffusion_pytorch_model-00006-of-00007.safetensors",
+      "bytes": 4261644464,
+      "hash_algorithm": "sha256",
+      "expected_hash": "1bf041263aaf2d56e040a46e24322ad1a3b8c3bf5dbf2f28f31e2d5343cfe207"
+    },
+    {
+      "path": "transformer/diffusion_pytorch_model-00007-of-00007.safetensors",
+      "bytes": 1318361208,
+      "hash_algorithm": "sha256",
+      "expected_hash": "a53805c399a16db1395eb5057eaec2d1ff3a22aa730d58c4d79dcffb831d37be"
+    },
+    {
+      "path": "transformer/diffusion_pytorch_model.safetensors.index.json",
+      "bytes": 78854,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "345e95ec0f8233be7b2bfdb9ac8237d98712c6fb"
+    },
+    {
+      "path": "vae/config.json",
+      "bytes": 1750,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "d2345338012a1f3efb4b430f9848240ff2154100"
+    },
+    {
+      "path": "vae/diffusion_pytorch_model.safetensors",
+      "bytes": 1409400600,
+      "hash_algorithm": "sha256",
+      "expected_hash": "230496cb59ff85bc9c040487737c4062480cb61c71e697b197b4c30142f2a0da"
+    },
+    {
+      "path": "video_preprocessor_config.json",
+      "bytes": 385,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+    },
+    {
+      "path": "vision_encoder/config.json",
+      "bytes": 509,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "08c95951590de0c4e5d6eb2df355a45173b2d0e3"
+    },
+    {
+      "path": "vision_encoder/model.safetensors",
+      "bytes": 1152811416,
+      "hash_algorithm": "sha256",
+      "expected_hash": "b0c0f719fcf5f2cdadb676701477c236020713657976592ad046583707a6a95a"
+    },
+    {
+      "path": "vocab.json",
+      "bytes": 2776833,
+      "hash_algorithm": "git-sha1",
+      "expected_hash": "4783fe10ac3adce15ac8f358ef5462739852c569"
+    }
+  ]
+}

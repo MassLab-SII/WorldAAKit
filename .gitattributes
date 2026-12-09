@@ -1,0 +1,3 @@
+# Unified patches preserve upstream blank context lines.
+src/worldaakit/benchmarks/_backends/*/patches/*.patch -whitespace
+src/worldaakit/models/_backends/cosmos3_policy/patches/*.patch -whitespace

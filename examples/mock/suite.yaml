@@ -1,0 +1,10 @@
+name: mock-suite
+output_dir: ../../outputs
+
+models:
+  - id: mock
+
+benchmarks:
+  - id: mock
+    options:
+      dataset: ./mock_samples.json

@@ -1,0 +1,18 @@
+name: world-in-world-ar-cosmos3-edge-smoke
+output_dir: ../../outputs
+models:
+  - id: cosmos3-edge
+    endpoint: i2v
+    options:
+      checkpoint: $WORLDAAKIT_MODELS/nvidia/Cosmos3-Edge
+      environment: ${COSMOS_ENV:-worldaakit-cosmos3}
+      gpus: ${EDGE_GPU:-0}
+    parameters: {frames: 81, fps: 16, height: 480, width: 832, steps: 20, guidance: 6.0}
+benchmarks:
+  - id: world-in-world-ar
+    options:
+      limit: 1
+      environment: ${WIW_HABITAT_ENV:-worldaakit-world-in-world}
+      gpu: ${WIW_HABITAT_GPU:-0}
+      vllm_hosts: ["${WIW_VLLM_HOST:-127.0.0.1:8000}"]
+      sam2_host: ${WIW_SAM2_HOST:-127.0.0.1:6001}

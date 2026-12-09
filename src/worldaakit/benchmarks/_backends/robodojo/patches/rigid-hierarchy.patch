@@ -1,0 +1,35 @@
+--- a/env/scene_manager/objects/rigid.py
++++ b/env/scene_manager/objects/rigid.py
+@@ -9,10 +9,22 @@
+ import numpy as np
+ from omegaconf import DictConfig
+ import omni.usd
+-from pxr import Gf, Sdf, Usd, UsdGeom
++from pxr import Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics
+ import torch
+ 
+ from env.scene_manager.layout_manager import LayoutManager
++
++
++def normalize_rigid_body(root):
++    """A RigidObject owns one body; descendant colliders belong to its outer body."""
++    changed = []
++    for child in Usd.PrimRange(root):
++        if child == root or not child.HasAPI(UsdPhysics.RigidBodyAPI):
++            continue
++        child.RemoveAPI(UsdPhysics.RigidBodyAPI)
++        child.RemoveAPI(PhysxSchema.PhysxRigidBodyAPI)
++        changed.append(str(child.GetPath()))
++    return changed
+ 
+ 
+ class RigidObject(SingleRigidPrim, SingleGeometryPrim):
+@@ -42,6 +54,8 @@
+             )
+             raise RuntimeError(error_message)
+ 
++        normalize_rigid_body(prim)
++
+         """Initialize a rigid body object with geometry and physics properties."""
+         self.stage = prim.GetStage()
+         self._prim_path = prim_path

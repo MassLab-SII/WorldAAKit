@@ -1,0 +1,27 @@
+# Wan2.2 I2V-A14B x World-in-World A-EQA: single-episode end-to-end smoke config
+# (model -> benchmark -> solver -> evaluator). Diagnostic subset only.
+name: world-in-world-wan22-a14b-aeqa-smoke1
+output_dir: ${WIW_OUTPUT_ROOT}/wan22-a14b-aeqa-smoke1
+runs:
+  - model:
+      id: wan2.2-i2v-a14b-official
+      endpoint: i2v
+      options:
+        checkpoint: ${WIW_WAN_A14B_CHECKPOINT}
+        environment: ${WIW_WAN_A14B_ENV}
+        gpus: ${WIW_MODEL_GPUS_A14B}
+      parameters: {seed: 42, frames: 81, steps: 40, guidance: [3.5, 3.5], shift: 5.0, size: "480*832"}
+    benchmark:
+      id: wan-world-in-world-aeqa
+      options:
+        data: ${WIW_DATA_ROOT}
+        habitat_source_root: ${WIW_HABITAT_SOURCE_ROOT}
+        environment: ${WIW_HABITAT_ENV}
+        gpu: ${WIW_SIM_GPU}
+        vllm_hosts: ["${WIW_VLLM_HOST}"]
+        grounding_sam2_host: ${WIW_GROUNDING_SAM2_HOST}
+        evaluator_service: vllm
+        evaluator_host: ${WIW_JUDGE_HOST}
+        evaluator_model: Qwen/Qwen2.5-VL-72B-Instruct-AWQ
+        workers: 1
+        limit: 1

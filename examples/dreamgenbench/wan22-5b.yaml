@@ -1,0 +1,32 @@
+name: dreamgenbench
+output_dir: ../../outputs/dreamgenbench
+
+runs:
+  - model:
+      id: wan2.2-ti2v-5b
+      endpoint: i2v
+      options:
+        cache_dir: ../../tmp/cache
+        checkpoint: ${WAN22_CHECKPOINT}
+        environment: ${WAN22_ENV}
+        gpus: ${GENERATION_GPUS}
+    benchmark:
+      id: dreamgenbench
+      options:
+        cache_dir: ../../tmp/cache
+        data: ${EVAL175_DATA}
+        judge:
+          model: qwen2.5-vl-7b
+          options:
+            checkpoint: ${QWEN25_VL_JUDGE}
+            environment: ${QWEN25_ENV}
+            gpus: ${QWEN25_GPUS}
+            cache_dir: ../../tmp/cache
+        physics_judge:
+          model: videocon-physics
+          options:
+            checkpoint: ${VIDEOCON_PHYSICS_CHECKPOINT}
+            environment: ${VIDEOPHY_ENV}
+            gpus: ${VIDEOCON_GPUS}
+            cache_dir: ../../tmp/cache
+        environment: ${DREAMGEN_ENV}

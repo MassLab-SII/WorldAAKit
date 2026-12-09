@@ -1,0 +1,30 @@
+name: stevo-seedance25-qwen
+output_dir: ${STEVO_OUTPUT_DIR}/seedance25
+runs:
+- model:
+    id: seedance2.5
+    endpoint: i2v
+    options:
+      base_url: ${SEEDANCE_BASE_URL}
+    parameters:
+      resolution: 720p
+      ratio: adaptive
+      duration: 5
+      seed: -1
+      generate_audio: true
+      watermark: false
+  benchmark:
+    id: stevo-i2v
+    options:
+      data: ${STEVO_DATA}
+      ensemble_size: 3
+      camera_controlled: false
+      judge:
+        model: qwen-native-video-api
+        options:
+          base_url: ${STEVO_JUDGE_API_URL}
+          model: ${STEVO_JUDGE_API_MODEL}
+          expected_checkpoint: ${STEVO_JUDGE_CHECKPOINT}
+          fps: 1.0
+          max_pixels: 200704
+          concurrency: 4

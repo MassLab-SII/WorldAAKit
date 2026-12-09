@@ -1,0 +1,34 @@
+name: worldolympiad
+output_dir: ../../outputs/worldolympiad
+
+runs:
+  - model:
+      # Supply an installed adapter implementing generation.worldolympiad.chunked_rollout.
+      # Add that model's own weight/runtime options here; no default generator is bundled.
+      id: ${WORLDOLYMPIAD_MODEL}
+      endpoint: ${WORLDOLYMPIAD_ENDPOINT}
+      options:
+        cache_dir: ../../tmp/cache
+        gpus: ${GENERATION_GPUS}
+    benchmark:
+      id: worldolympiad
+      options:
+        cache_dir: ../../tmp/cache
+        data: ${WORLDOLYMPIAD_DATA}
+        judge:
+          model: qwen3-vl-8b-native
+          options:
+            checkpoint: ${QWEN3_VL_JUDGE}
+            environment: ${WORLDOLYMPIAD_ENV}
+            gpus: ${WORLDOLYMPIAD_QWEN_GPUS}
+            cache_dir: ../../tmp/cache
+        sam3: ${SAM3_CHECKPOINT}
+        da3: ${DA3_CHECKPOINT}
+        clip: ${WORLDOLYMPIAD_CLIP}
+        sam3_gpus: ${WORLDOLYMPIAD_SAM3_GPUS}
+        sam3_ports: ${WORLDOLYMPIAD_SAM3_PORTS}
+        reward_3d_gpus: ${WORLDOLYMPIAD_REWARD_3D_GPUS}
+        reward_3d_ports: ${WORLDOLYMPIAD_REWARD_3D_PORTS}
+        gpu_slots: ${WORLDOLYMPIAD_GPU_SLOTS}
+        run_clip_interaction: true
+        environment: ${WORLDOLYMPIAD_ENV}

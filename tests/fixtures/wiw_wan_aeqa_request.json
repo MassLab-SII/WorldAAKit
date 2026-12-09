@@ -1,0 +1,12 @@
+{
+  "source": "World-in-World A-EQA Wan2.2 TI2V-5B reference request (scene BFRyYbPCCPE, question f2e82760-5c3c-41b1-88b6-85921b9e7b32)",
+  "question_id": "f2e82760-5c3c-41b1-88b6-85921b9e7b32",
+  "scene_id": "BFRyYbPCCPE",
+  "question": "What is the white object on the wall above the TV?",
+  "action_ids": [4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  "prompt": "Question to answer through embodied exploration: What is the white object on the wall above the TV? Predict future first-person views for this exact candidate camera-motion sequence: stop, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m, then forward 0.2m. Preserve scene identity and geometry; do not answer the question in the generated video.",
+  "first_frame_sha256": "8fadbca48f5fd3a666e63ebac633ae56354d3fab716c754b7f503bf245b77507",
+  "first_frame_size": [480, 480],
+  "checkpoint_revision": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e",
+  "generation": {"width": 832, "height": 480, "frames": 81, "steps": 10, "guidance": 6, "shift": 5, "seed": 42, "solver_frames": 14}
+}

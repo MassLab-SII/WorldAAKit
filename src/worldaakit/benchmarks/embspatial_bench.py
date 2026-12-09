@@ -1,0 +1,19 @@
+from worldaakit.options import Option
+from ._shared.manifest_qa import ManifestQA
+
+
+class EmbspatialBench(ManifestQA):
+    massworld_entry = "EmbSpatial-Bench"
+    tags = ("T1",)
+    id = "embspatial-bench"
+    name = "embspatial-bench"
+    options = {
+        "data": Option(path=True, default="$WORLDAAKIT_DATA/embspatial-bench"),
+        "choice_score_protocol": Option(str, default="explicit_final_choice_v2", scope="evaluate"),
+    }
+
+    @staticmethod
+    def score(questions, answers, predictions, options):
+        from ._backends.embspatial_bench.scoring import score
+
+        return score(questions, answers, predictions, options)

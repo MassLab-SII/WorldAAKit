@@ -1,0 +1,23 @@
+name: physics-iq-lingbot-v2-verified
+output_dir: ../../outputs/physics-iq-lingbot-v2-verified
+runs:
+  - model:
+      id: lingbot-world-v2-causal-fast
+      endpoint: i2v
+      options:
+        checkpoint: ${LINGBOT_CHECKPOINT}
+        repo: ${LINGBOT_REPO}
+        environment: ${LINGBOT_ENV}
+        ffmpeg: ${VIDEO_FFMPEG}
+        gpus: ${GENERATION_GPUS}
+      parameters:
+        seconds: 5
+    benchmark:
+      id: physics-iq-verified
+      options:
+        environment: ${PHYSICS_IQ_ENV}
+        prompt_setting: bpp
+        seed_start: 42
+        take: 1
+        n_process: 1
+        run_name: lingbot-world-v2-static-camera-bpp

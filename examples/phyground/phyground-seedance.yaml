@@ -1,0 +1,19 @@
+name: phyground-seedance
+output_dir: ../../outputs/phyground-seedance
+
+runs:
+  - model:
+      id: seedance2.5
+      endpoint: i2v
+      options:
+        concurrency: 5
+      parameters: {}
+    benchmark:
+      id: phyground
+      options:
+        judge:
+          model: phyjudge-9b
+          options:
+            merged: $WORLDAAKIT_MODELS/NU-World-Model-Embodied-AI/phyjudge-9B-merged
+            environment: ${PHYGROUND_ENV:-worldaakit-core}
+            gpus: ${JUDGE_GPU:-0}

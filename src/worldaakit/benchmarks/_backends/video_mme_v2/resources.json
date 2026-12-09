@@ -1,0 +1,9 @@
+{
+  "official_repository": "https://github.com/MME-Benchmarks/Video-MME-v2",
+  "public_scope": "公开 test：3,200 题、800 个原始视频，每个视频 4 题。字幕文件 800 份。",
+  "scoring_protocol": "复用已有官方兼容 scorer，报告问题准确率、non-linear score、consistency、coherence 及原始分组指标；保留官方评分脚本。",
+  "missing_public_resources": [],
+  "dataset": "https://huggingface.co/datasets/MME-Benchmarks/Video-MME-v2",
+  "dataset_revision": "31ca5db7bc5ccfc3033a1075efc7858e783c6203",
+  "code_commit": "28fc3bcfbd4d162594c8e4bad866b694d9b035aa"
+}

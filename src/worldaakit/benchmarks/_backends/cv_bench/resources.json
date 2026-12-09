@@ -1,0 +1,8 @@
+{
+  "official_repository": "https://github.com/cambrian-mllm/cambrian",
+  "public_scope": "公开 test 全部 2,638 题：2D 1,438、3D 1,200。",
+  "scoring_protocol": "使用固定版本 lmms-eval 的生成答案解析规则；同时报告全题准确率、分类准确率，以及官方 source 加权总分 (ADE20K+COCO)/4 + Omni3D/2。",
+  "missing_public_resources": [],
+  "dataset": "https://huggingface.co/datasets/nyu-visionx/CV-Bench",
+  "dataset_revision": "bc284db50d036958861cb60cdd7b77612052ce0d"
+}

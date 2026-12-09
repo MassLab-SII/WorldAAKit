@@ -1,0 +1,2138 @@
+{
+  "calvin-feedback-responses x vidman-calvin-feedback": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "cosmos3-edge x clevrer": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x cv-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x embspatial-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x libero": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x mmsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x physbench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x pio": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x vbench2": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x video-mme-v2": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x vlabench-static": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x vsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-edge x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge x worldmodelbench-t2v": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-i2v-official x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-edge-policy x libero": {
+    "endpoint": "robot.libero.osc_pose",
+    "status": "runnable"
+  },
+  "cosmos3-edge-policy x robodojo": {
+    "endpoint": "robot.robodojo.joint",
+    "status": "runnable"
+  },
+  "cosmos3-edge-policy x robotwin2": {
+    "endpoint": "robot.robotwin.joint",
+    "status": "runnable"
+  },
+  "cosmos3-nano x clevrer": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x cv-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x embspatial-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x libero": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x mmsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x physbench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x pio": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x vbench2": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x video-mme-v2": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x vlabench-static": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x vsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-nano x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano x worldmodelbench-t2v": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-i2v-official x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-nano-policy x libero": {
+    "endpoint": "robot.libero.osc_pose",
+    "status": "runnable"
+  },
+  "cosmos3-nano-policy x robodojo": {
+    "endpoint": "robot.robodojo.joint",
+    "status": "runnable"
+  },
+  "cosmos3-nano-policy x robotwin2": {
+    "endpoint": "robot.robotwin.joint",
+    "status": "runnable"
+  },
+  "cosmos3-super x clevrer": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x cv-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x embspatial-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x libero": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x mmsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x physbench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x pio": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x vbench2": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x video-mme-v2": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x vlabench-static": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x vsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "cosmos3-super x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super x worldmodelbench-t2v": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-i2v-official x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-image2video x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "cosmos3-super-policy x libero": {
+    "endpoint": "robot.libero.osc_pose",
+    "status": "runnable"
+  },
+  "cosmos3-super-policy x robodojo": {
+    "endpoint": "robot.robodojo.joint",
+    "status": "runnable"
+  },
+  "cosmos3-super-policy x robotwin2": {
+    "endpoint": "robot.robotwin.joint",
+    "status": "runnable"
+  },
+  "hf-chat x clevrer": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hf-chat x cv-bench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hf-chat x embspatial-bench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hf-chat x libero": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hf-chat x mmsi-bench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hf-chat x physbench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hf-chat x pio": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hf-chat x video-mme-v2": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hf-chat x vlabench-static": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hf-chat x vsi-bench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x clevrer": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x cv-bench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x embspatial-bench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x libero": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x mmsi-bench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x physbench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x pio": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x video-mme-v2": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x vlabench-static": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "hy-embodied-vlm-1.0-a3b x vsi-bench": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "internw0-delta x libero": {
+    "endpoint": "robot.libero.osc_pose_joints",
+    "status": "runnable"
+  },
+  "internw0-delta x robodojo": {
+    "endpoint": "robot.robodojo.joint",
+    "status": "runnable"
+  },
+  "internw0-delta x robotwin2": {
+    "endpoint": "robot.robotwin.joint",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-14b-causal-pretrain x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x stevo-camera": {
+    "endpoint": "camera",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "lingbot-world-v2-causal-fast x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "matrix-game-3.5-base x matrix-world-in-world-aeqa": {
+    "endpoint": "camera",
+    "status": "runnable"
+  },
+  "matrix-game-3.5-base x matrix-world-in-world-ar": {
+    "endpoint": "camera",
+    "status": "runnable"
+  },
+  "matrix-game-3.5-base x matrix-world-in-world-ignav": {
+    "endpoint": "camera",
+    "status": "runnable"
+  },
+  "matrix-game-3.5-base x matrix-world-in-world-manipulation": {
+    "endpoint": "camera",
+    "status": "runnable"
+  },
+  "matrix-game-3.5-base x stevo-camera": {
+    "endpoint": "camera",
+    "status": "runnable"
+  },
+  "minimax-h3 x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x vbench2": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3 x worldmodelbench-t2v": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "minimax-h3-fl2va x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "mock x mock": {
+    "endpoint": "default",
+    "status": "runnable"
+  },
+  "openai-chat x cv-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "openai-chat x embspatial-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "openai-chat x libero": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "openai-chat x mmsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "openai-chat x pio": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "openai-chat x robodojo": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "openai-chat x vlabench-static": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "openwam-alpha-libero x libero": {
+    "endpoint": "policy",
+    "status": "runnable"
+  },
+  "openwam-alpha-robodojo x robodojo": {
+    "endpoint": "policy",
+    "status": "runnable"
+  },
+  "openwam-alpha-robotwin x robotwin2": {
+    "endpoint": "policy",
+    "status": "runnable"
+  },
+  "pi05 x libero": {
+    "endpoint": "robot.libero.osc_pose",
+    "status": "runnable"
+  },
+  "pi05 x robodojo": {
+    "endpoint": "robot.robodojo.joint",
+    "status": "runnable"
+  },
+  "pi05 x robotwin2": {
+    "endpoint": "robot.robotwin.joint",
+    "status": "runnable"
+  },
+  "recorded-i2v x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "recorded-i2v x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x vbench2": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "seedance2.5 x worldmodelbench-t2v": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "vpp2 x libero": {
+    "endpoint": "robot.libero.osc_pose",
+    "status": "runnable"
+  },
+  "vpp2 x robodojo": {
+    "endpoint": "robot.robodojo.eef",
+    "status": "runnable"
+  },
+  "vpp2 x robotwin2": {
+    "endpoint": "robot.robotwin.joint",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "vpp2-stage1-49f x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-i2v-a14b-official x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-t2v-a14b x vbench2": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "wan2.2-t2v-a14b x worldmodelbench-t2v": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x vbench2": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b x worldmodelbench-t2v": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x vbench2": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "wan2.2-ti2v-5b-official x worldmodelbench-t2v": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  }
+}

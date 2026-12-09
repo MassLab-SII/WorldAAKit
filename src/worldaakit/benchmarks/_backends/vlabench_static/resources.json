@@ -1,0 +1,6 @@
+{
+  "dataset": "https://huggingface.co/datasets/VLABench/vlm_evaluation_v1.0",
+  "dataset_revision": "b432f0c69ec0731935ff49a916d460936a000624",
+  "official_repository": "https://github.com/OpenMOSS/VLABench",
+  "code_commit": "cf588fe60c0c7282174fe979f5913170cfe69017"
+}

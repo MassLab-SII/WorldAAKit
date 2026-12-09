@@ -1,0 +1,28 @@
+# Four-pair RLBench Smoke/Subset; the pinned RLBenchEnv applies selected_episodes.
+name: world-in-world-manipulation-cosmos3-example
+output_dir: ${WIW_OUTPUT_ROOT}/manipulation
+runs:
+  - model:
+      id: cosmos3-super-image2video
+      endpoint: i2v
+      options:
+        checkpoint: ${WIW_COSMOS_CHECKPOINT}
+        environment: ${WIW_COSMOS_ENV}
+        gpus: ${WIW_MODEL_GPUS}
+        flow_shift: 5.0
+      parameters: {seed: 42, frames: 81, fps: 24, height: 480, width: 832, steps: 10, guidance: 6.0, negative_prompt: "blurry, distorted, low quality, static with no motion, flicker", add_resolution_template: false, add_duration_template: false}
+    benchmark:
+      id: cosmos-world-in-world-manipulation
+      options:
+        data: ${WIW_DATA_ROOT}
+        manip_data: ${WIW_MANIP_DATA_ROOT}
+        environment: ${WIW_MANIP_ENV}
+        vllm_hosts: ["${WIW_VLLM_HOST}"]
+        model_name: Qwen/Qwen2.5-VL-72B-Instruct-AWQ
+        simulator_root: ${WIW_COPPELIASIM_ROOT}
+        solver_env: vlm-igenex
+        wm_condition_mode: zero_shot_text
+        eval_sets: [push_buttons]
+        selected_episodes:
+          push_buttons: [[0, 0], [1, 0], [2, 0], [3, 0]]
+        workers: 1

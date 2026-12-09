@@ -1,0 +1,30 @@
+# Single-task generation smoke check: 4 sampling steps; run with --skip-score.
+name: stevo-wan22-generate-smoke
+output_dir: ${STEVO_OUTPUT_DIR}
+runs:
+- model:
+    id: wan2.2-i2v-a14b-official
+    endpoint: i2v
+    options:
+      checkpoint: ${WAN_CHECKPOINT}
+      environment: ${WAN_ENV}
+      gpus: ${WAN_GPUS}
+      offload_model: true
+    parameters:
+      size: 480*832
+      frames: 81
+      fps: 16
+      steps: 4
+      shift: 5.0
+      guidance:
+      - 3.5
+      - 3.5
+      seed: 42
+  benchmark:
+    id: stevo-i2v
+    options:
+      data: ${STEVO_DATA}
+      ensemble_size: 3
+      camera_controlled: false
+      task_ids:
+      - ball_roll_down_curtain

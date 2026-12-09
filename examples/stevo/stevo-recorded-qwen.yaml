@@ -1,0 +1,23 @@
+name: stevo-recorded-qwen
+output_dir: ${STEVO_OUTPUT_DIR}
+runs:
+  - model:
+      id: recorded-i2v
+      endpoint: i2v
+      options:
+        source: ${STEVO_RECORDED_DIR}
+        source_model: ${STEVO_SOURCE_MODEL}
+    benchmark:
+      id: stevo-i2v
+      options:
+        data: ${STEVO_DATA}
+        ensemble_size: 3
+        camera_controlled: false
+        judge:
+          model: qwen-native-video-api
+          options:
+            model: ${STEVO_JUDGE_API_MODEL}
+            expected_checkpoint: ${STEVO_JUDGE_CHECKPOINT}
+            base_url: ${STEVO_JUDGE_API_URL}
+            fps: 1.0
+            concurrency: 4

@@ -1,0 +1,30 @@
+# Linux x86_64, Python 3.10. A prebuilt FlashAttention wheel permits CPU-node setup.
+# Isolated from worldaakit-core's newer Transformers/Diffusers requirements.
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu124
+      - torch==2.5.1+cu124
+      - torchvision==0.20.1+cu124
+      - torchaudio==2.5.1+cu124
+      - flash-attn @ https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1%2Bcu12torch2.5cxx11abiFALSE-cp310-cp310-linux_x86_64.whl
+      - numpy==1.26.4
+      - transformers==4.51.3
+      - diffusers==0.35.1
+      - accelerate==1.2.1
+      - opencv-python==4.10.0.84
+      - einops==0.8.1
+      - scipy==1.15.3
+      - sentencepiece==0.2.0
+      - protobuf>=3.20.3,<6
+      - safetensors>=0.4.3
+      - imageio[ffmpeg]
+      - imageio-ffmpeg
+      - easydict
+      - ftfy
+      - tqdm
+      - jsonschema>=4.20
+      - PyYAML>=6.0

@@ -1,0 +1,27 @@
+name: rbench-cosmos3-super
+output_dir: ../../outputs/rbench-cosmos3-super
+runs:
+- model:
+    id: cosmos3-super-i2v-official
+    endpoint: i2v
+    options:
+      repo: ${COSMOS3_REPO}
+      environment: ${COSMOS3_ENV}
+      wan_vae: ${COSMOS_WAN_VAE_PATH}
+      audio_tokenizer: ${COSMOS_AVAE_DIR}
+      gpus: ${GENERATION_GPUS}
+      checkpoint: ${COSMOS3_SUPER_CHECKPOINT}
+    parameters:
+      steps: 35
+      guidance: 6.0
+      frames: 81
+      fps: 16
+      seconds: 5
+      resolution: '480'
+      aspect_ratio: 16,9
+  benchmark:
+    id: rbench-i2v
+    options:
+      data: ${RBENCH_DATA}
+      prompt_setting: detailed
+      export_name: Cosmos3-Super-I2V

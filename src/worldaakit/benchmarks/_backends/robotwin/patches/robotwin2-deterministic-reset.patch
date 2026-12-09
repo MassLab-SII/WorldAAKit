@@ -1,0 +1,18 @@
+diff --git a/envs/_base_task.py b/envs/_base_task.py
+--- a/envs/_base_task.py
++++ b/envs/_base_task.py
+@@ -314,9 +314,13 @@
+             texture_id=self.table_texture,
+         )
+ 
+-    def get_cluttered_table(self, cluttered_numbers=10, xlim=[-0.59, 0.59], ylim=[-0.34, 0.34], zlim=[0.741]):
++    def get_cluttered_table(self, cluttered_numbers=10, xlim=None, ylim=None, zlim=None):
+         self.record_cluttered_objects = []  # record cluttered objects
+ 
++        # Bounds belong to this reset, not to the process-wide default arguments.
++        xlim = list(xlim) if xlim is not None else [-0.59, 0.59]
++        ylim = list(ylim) if ylim is not None else [-0.34, 0.34]
++        zlim = list(zlim) if zlim is not None else [0.741]
+         xlim[0] += self.table_xy_bias[0]
+         xlim[1] += self.table_xy_bias[0]
+         ylim[0] += self.table_xy_bias[1]

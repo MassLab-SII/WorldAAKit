@@ -1,0 +1,9 @@
+{
+  "official_repository": "https://github.com/InternRobotics/MMSI-Bench",
+  "public_scope": "公开 test 全部 1,000 题；2,550 个图片位置、1,987 张不同图片。",
+  "scoring_protocol": "复用已核对的作者仓库答案抽取正则，报告总准确率及原始 question_type / difficulty 分类准确率。",
+  "missing_public_resources": [],
+  "dataset": "https://huggingface.co/datasets/RunsenXu/MMSI-Bench",
+  "dataset_revision": "ec7c92bfaf7728fcca1d61e3e224e190af309436",
+  "code_commit": "13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac"
+}

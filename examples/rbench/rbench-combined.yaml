@@ -1,0 +1,22 @@
+name: rbench-combined
+output_dir: ${RBENCH_SCORE_OUTPUT_DIR}
+# The official penalized aggregation of a judged run and a motion run of the same videos
+# (rbench-scoring.yaml): RBENCH_QWEN_RESULTS and RBENCH_MOTION_RESULTS are their run
+# directories' official/rbench. The judged tables are adopted, not judged again; tables or
+# motion results of other videos, prompts, scripts or judge settings are refused.
+runs:
+  - model:
+      id: recorded-i2v
+      endpoint: i2v
+      options:
+        source: ${RBENCH_VIDEOS}
+        source_model: ${RBENCH_EXPORT_NAME}
+    benchmark:
+      id: rbench-qwen-combined
+      options:
+        data: ${RBENCH_DATA}
+        prompt_setting: detailed
+        export_name: ${RBENCH_EXPORT_NAME}
+        environment: ${RBENCH_VLM_ENV}
+        results_sources: ${RBENCH_QWEN_RESULTS}
+        motion_results: ${RBENCH_MOTION_RESULTS}

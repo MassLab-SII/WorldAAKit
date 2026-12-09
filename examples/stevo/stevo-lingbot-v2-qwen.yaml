@@ -1,0 +1,33 @@
+name: stevo-lingbot-v2-qwen
+output_dir: ${STEVO_OUTPUT_DIR}/lingbot-v2
+runs:
+- model:
+    id: lingbot-world-v2-causal-fast
+    endpoint: camera
+    options:
+      checkpoint: ${LINGBOT_CHECKPOINT}
+      repo: ${LINGBOT_REPO}
+      environment: ${LINGBOT_ENV}
+      gpus: ${LINGBOT_GPUS}
+      ffmpeg: ${VIDEO_FFMPEG}
+    parameters:
+      frames: 253
+      fps: 16
+  benchmark:
+    id: stevo-camera
+    options:
+      data: ${STEVO_DATA}
+      ensemble_size: 3
+      camera_controlled: false
+      judge:
+        model: qwen-native-video-api
+        options:
+          base_url: ${STEVO_JUDGE_API_URL}
+          model: ${STEVO_JUDGE_API_MODEL}
+          expected_checkpoint: ${STEVO_JUDGE_CHECKPOINT}
+          fps: 1.0
+          max_pixels: 200704
+          concurrency: 4
+      prompt_field: video_WM
+      camera_motion: fixed
+      fallback_prompt: false

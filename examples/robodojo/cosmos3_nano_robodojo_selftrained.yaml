@@ -1,0 +1,28 @@
+name: cosmos3-nano-robodojo-selftrained
+output_dir: ./results/cosmos3-nano-robodojo-selftrained
+# RoboDojo c3af1ac with Hugging Face assets 1127bda: 42 logical tasks, 2,100 native episodes,
+# official seed-1 layouts, arx_x5. Set accept_isaac_eula: true only after accepting the
+# NVIDIA Isaac Sim EULA.
+# Cosmos 3 Nano trained with FluxVLA on the official RoboDojo training split (35 tasks,
+# 3,500 episodes; global batch 256, 10,000 updates, 500 warm-up updates, linear decay).
+runs:
+  - model:
+      id: cosmos3-nano-policy
+      options:
+        # Self-trained weights: the download link is added on release.
+        checkpoint: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-nano-robodojo-10000/model.pt
+        binding: ${WORLDAAKIT_MODELS}/selftrained/cosmos3-nano-robodojo-10000/binding
+        timeout_seconds: 3600
+    benchmark:
+      id: robodojo
+      options:
+        accept_isaac_eula: false
+        environment_config: arx_x5
+        episodes: native
+        seed: 1
+        num_envs: 10
+        attempts: 2
+        # vulkan_compat: ${ISAAC_VULKAN_COMPAT}   # only where the driver lacks Isaac Sim 5.1's Vulkan setup
+        task_timeout_seconds: 86400
+        lanes: [{gpu: 0, model: {gpus: "0"}}]   # policy on GPU 0
+        simulator_gpu_offset: 1                  # simulator on GPU 1

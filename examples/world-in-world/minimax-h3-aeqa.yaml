@@ -1,0 +1,28 @@
+# MiniMax-H3 i2v; four-episode smoke subset with an explicitly identified local judge.
+name: world-in-world-minimax-h3-aeqa-subset2
+output_dir: ${WIW_OUTPUT_ROOT}/minimax-h3-aeqa-subset2
+runs:
+  - model:
+      id: minimax-h3
+      endpoint: i2v
+      options:
+        checkpoint: ${WIW_MINIMAX_H3_CHECKPOINT}
+        environment: ${WIW_MINIMAX_H3_ENV}
+        gpus: ${WIW_MODEL_GPUS_H3}
+        gpus_per_worker: 2
+        cpu_offload: true
+      parameters: {seed: 42, frames: 124, fps: 24, steps: 50}
+    benchmark:
+      id: world-in-world-aeqa
+      options:
+        data: ${WIW_DATA_ROOT}
+        habitat_source_root: ${WIW_HABITAT_SOURCE_ROOT}
+        environment: ${WIW_HABITAT_ENV}
+        gpu: ${WIW_SIM_GPU}
+        vllm_hosts: ["${WIW_VLLM_HOST}"]
+        grounding_sam2_host: ${WIW_GROUNDING_SAM2_HOST}
+        evaluator_service: vllm
+        evaluator_host: ${WIW_JUDGE_HOST}
+        evaluator_model: Qwen/Qwen2.5-VL-72B-Instruct-AWQ
+        workers: 1
+        limit: 2
