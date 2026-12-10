@@ -143,6 +143,24 @@ All of these are model-server deployment settings—never benchmark options, and
 On RoboDojo, each call returns a 32-step absolute joint action chunk per active environment (XPolicyLab joint layout, no clipping, no gripper flip). On RoboTwin, each call executes one step from a 32-step action chunk, discarding remaining steps on instruction change or episode reset, while carrying the sampling stream across episodes.
 Checkpoints, configs, and normalization stats are options: FluxVLA takes `checkpoint`, `binding`, and `statistics`, while `cosmos-framework` takes `checkpoint` (distributed checkpoint directory), `binding` (`native-config.yaml` and `normalization.json`), `tokenizer`, and optional `checksums` for per-shard verification of 2-GPU BF16 weights. Sources are fetched at pinned revisions by `setup`: FluxVLA `cd9206a` with one patch (three registries import optional FlashAttention/custom-kernel policies only when installed), and `cosmos-framework` `f44bc47` unmodified. Use `flux_source` and `framework_source` to override them to local source trees.
 
+#### Binding Contents on RoboDojo and RoboTwin
+
+`binding` is a directory. These files come from the run that produced the checkpoint; this repository only reads them. (For LIBERO the binding is a prepared `binding.json`, see [Self-Trained Cosmos3 Edge / Super](#self-trained-cosmos3-edge-super).)
+
+| Model and benchmark | Backend | `checkpoint` | `binding` | Other options |
+|---|---|---|---|---|
+| Edge and Nano on RoboDojo | FluxVLA | A state-dict file (`model.pt` or `.safetensors`), loaded strictly: every tensor comes from it | A released FluxVLA run directory, or a directory with `model-config.json` and `eval-config.json` | `statistics`: `dataset_statistics.json`, by default the run directory's, otherwise the one beside the checkpoint |
+| Nano on RoboTwin | FluxVLA | A FluxVLA training checkpoint (`training.pt`); only its `model` entry is read | `model-config.json`, `dataset-config.json`, `normalization.json` | none |
+| Edge on RoboTwin; Super on RoboTwin and RoboDojo | cosmos-framework | The distributed checkpoint directory | `native-config.yaml`, `normalization.json` | `tokenizer` (required), `checksums` (optional), `domain_id` |
+
+- **Released FluxVLA run directory.** It needs no other file: the framework reads its `config.json` (the `inference_model` and `eval` sections, which must describe a 32-step, 14-D release) and its `tokenizer/`. The public `limxdynamics/FluxVLAEngine` Nano run used by [cosmos3_nano_robodojo_fluxvla.yaml](../../examples/robodojo/cosmos3_nano_robodojo_fluxvla.yaml) is one.
+- **`model-config.json` and `eval-config.json`.** The inference model config and the `eval` section (`dataset.transforms` and `denormalize_action`) of the training run's `config.json`. Pretrained paths in the model config are ignored, so no base model is needed. Nothing rewrites the tokenizer transform here, so its `model_path` must already point at your tokenizer directory.
+- **`dataset-config.json`.** The RoboTwin training dataset config. Only its `ProcessCosmos3Prompt` and `NormalizeStatesAndActions` transforms are read, and caption dropout is forced to 0.
+- **`normalization.json`.** For RoboTwin the key `robotwin_all` holds the joint state and action statistics. For RoboDojo on cosmos-framework the key `robodojo_arx_x5` holds `action`, the quantile statistics.
+- **`native-config.yaml`.** The cosmos-framework config the checkpoint was trained with, used as the inference config. EMA weights are not swapped in at load time, so export the weights you want evaluated into the checkpoint.
+- **`tokenizer`.** The tokenizer directory the model was trained with.
+- **`checksums`.** An optional integrity check of the two-GPU BF16 load, as JSON `{"checksums": {"net.<parameter>": {"rank_chunks": [[a, b], ...], "full": [a, b]}}}`. For each shard, `a` is the sum and `b` the position-weighted sum modulo 2^61 − 1 of the 16-bit patterns, with positions taken modulo 1,000,003 and offset by one; see `verify_weights` in `_backends/cosmos3_policy/world2.py`. A mismatch stops the load.
+
 ## Evidence and Resume
 
 Each task executes as a stage, storing `manifest.json`, `service.json`, `policy_imports.json`, and `simulator_imports.json` (actual module origins imported by policy and simulator) in `tasks/<task>/<attempt>/`. Normalized outputs live in `native/episode_results.jsonl` and `native/summary.json`, while raw outputs are content-addressed artifacts. Missing or duplicate episodes, mismatched splits, or summary/detail discrepancies fail the task.

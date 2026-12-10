@@ -140,7 +140,7 @@ All self-trained models were trained on the official RoboTwin 2.0 clean demonstr
 | Cosmos 3 Edge / Super | Direct fine-tuning of generation backbone and action module via cosmos-framework `f44bc47`, linear schedule with 500-step warm-up (10,000-step horizon), evaluated using non-EMA weights at update 9,159 |
 | Cosmos 3 Nano | Trained with FluxVLA, 500-step warm-up followed by linear decay (10,000-step horizon), evaluated at update 9,159 |
 
-`${WORLDAAKIT_MODELS}/selftrained/<name>/` in the configs is a placeholder path, and download links will be added when the weights are released. Cosmos 3 Edge and Super also require cosmos-framework `f44bc47` source code, and Nano requires FluxVLA `cd9206a` source code (with a patch that lazily imports optional dependencies). Both are fetched by `setup`, and `framework_source` / `flux_source` can point to local source trees instead. Super runs across two GPUs.
+`${WORLDAAKIT_MODELS}/selftrained/<name>/` in the configs is a placeholder path, and download links will be added when the weights are released. The files each `binding` directory must contain are listed under [Cosmos 3 Action Policies](../robotics.md#cosmos-3-action-policies). Cosmos 3 Edge and Super also require cosmos-framework `f44bc47` source code, and Nano requires FluxVLA `cd9206a` source code (with a patch that lazily imports optional dependencies). Both are fetched by `setup`, and `framework_source` / `flux_source` can point to local source trees instead. Super runs across two GPUs.
 
 ### Runtime Options
 

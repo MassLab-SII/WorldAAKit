@@ -202,7 +202,7 @@ worldaakit suite run --config examples/robodojo/openwam_robodojo.yaml --prefligh
 | Cosmos 3 Super | 基础权重 `nvidia/Cosmos3-Super` `f543c56`，直接微调生成通路与动作模块，global batch 256，10,000 次更新，AdamW 学习率 5e-5（动作模块 ×5），500 次 warm-up 后线性衰减到 0，评测 BF16 非 EMA 权重 |
 | Cosmos 3 Nano | FluxVLA 训练，global batch 256，10,000 次更新，500 次 warm-up 后线性衰减 |
 
-配置中的 `${WORLDAAKIT_MODELS}/selftrained/<名称>/` 是占位目录，权重发布时补充下载链接。`setup` 获取模型源码：FluxVLA 的三组用
+配置中的 `${WORLDAAKIT_MODELS}/selftrained/<名称>/` 是占位目录，权重发布时补充下载链接。各 `binding` 目录须包含的文件见[Cosmos 3 动作策略](../robotics.md#cosmos-3-动作策略)。`setup` 获取模型源码：FluxVLA 的三组用
 FluxVLA `cd9206a`（附带的补丁让未安装依赖的可选策略延迟导入），Super 用 cosmos-framework `f44bc47`。设 `flux_source`、
 `framework_source` 可改用本地源码树。Super 用两张卡运行模型。
 

@@ -208,6 +208,24 @@ RoboTwin 每次调用执行 32 步动作段中的一步，指令变化或 episod
 （三个注册表只在依赖存在时导入需要 FlashAttention 或自编译内核的可选策略），cosmos-framework `f44bc47` 不改动。
 `flux_source`、`framework_source` 可改指本地源码树。
 
+#### RoboDojo 与 RoboTwin 上的 binding 内容
+
+`binding` 是一个目录，里面的文件来自产出 checkpoint 的那次训练；本仓库只读取它们。（LIBERO 的 binding 是准备好的 `binding.json`，见[自训练 Cosmos3 Edge / Super](#自训练-cosmos3-edge-super)。）
+
+| 模型与 benchmark | 后端 | `checkpoint` | `binding` | 其他选项 |
+|---|---|---|---|---|
+| Edge、Nano 在 RoboDojo | FluxVLA | state-dict 文件（`model.pt` 或 `.safetensors`），严格加载，所有张量都取自它 | 发布的 FluxVLA 运行目录，或含 `model-config.json` 与 `eval-config.json` 的目录 | `statistics`：`dataset_statistics.json`，默认取运行目录里的，否则取 checkpoint 旁边的 |
+| Nano 在 RoboTwin | FluxVLA | FluxVLA 训练 checkpoint（`training.pt`），只读其中的 `model` 条目 | `model-config.json`、`dataset-config.json`、`normalization.json` | 无 |
+| Edge 在 RoboTwin；Super 在 RoboTwin 与 RoboDojo | cosmos-framework | 分布式检查点目录 | `native-config.yaml`、`normalization.json` | `tokenizer`（必填）、`checksums`（可选）、`domain_id` |
+
+- **发布的 FluxVLA 运行目录。** 不需要别的文件：框架读取其中的 `config.json`（`inference_model` 与 `eval` 两节，须描述 32 步、14 维的发布版本）和 `tokenizer/`。[cosmos3_nano_robodojo_fluxvla.yaml](../../examples/robodojo/cosmos3_nano_robodojo_fluxvla.yaml) 用的公开 `limxdynamics/FluxVLAEngine` Nano 运行目录就是一例。
+- **`model-config.json` 与 `eval-config.json`。** 训练运行 `config.json` 里的推理模型配置，以及 `eval` 节（`dataset.transforms` 与 `denormalize_action`）。模型配置里的预训练路径会被忽略，所以不需要基座模型。这里不会改写 tokenizer 变换，其 `model_path` 必须已经指向你的 tokenizer 目录。
+- **`dataset-config.json`。** RoboTwin 训练数据集配置。只读其中的 `ProcessCosmos3Prompt` 与 `NormalizeStatesAndActions` 两个变换，caption dropout 强制为 0。
+- **`normalization.json`。** RoboTwin 用键 `robotwin_all`，存关节状态与动作的统计量；RoboDojo 在 cosmos-framework 上用键 `robodojo_arx_x5`，其中 `action` 是分位数统计量。
+- **`native-config.yaml`。** checkpoint 训练所用的 cosmos-framework 配置，作为推理配置使用。加载时不会换入 EMA 权重，所以要把想评估的权重导出到 checkpoint 里。
+- **`tokenizer`。** 模型训练所用的 tokenizer 目录。
+- **`checksums`。** 可选，对两卡 BF16 加载做完整性核对，JSON 形如 `{"checksums": {"net.<参数名>": {"rank_chunks": [[a, b], ...], "full": [a, b]}}}`。对每个分片，`a` 是 16 位比特模式之和，`b` 是按位置加权之和（对 2^61 − 1 取模，位置对 1,000,003 取模后加 1）；见 `_backends/cosmos3_policy/world2.py` 里的 `verify_weights`。不一致会终止加载。
+
 ## 证据与续跑
 
 每个任务一个阶段，attempt 目录 `tasks/<task>/<attempt>/` 保存 `manifest.json`、`service.json`、

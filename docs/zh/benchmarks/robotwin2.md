@@ -142,7 +142,7 @@ worldaakit suite run --config examples/robotwin2/openwam_robotwin2_full.yaml --p
 | Cosmos 3 Edge / Super | cosmos-framework `f44bc47` 直接微调生成通路与动作模块，500 次 warm-up 的线性调度（周期 10,000），评测第 9,159 次更新的非 EMA 权重 |
 | Cosmos 3 Nano | FluxVLA 训练，500 次 warm-up 后线性衰减（周期 10,000），评测第 9,159 次更新 |
 
-配置中的 `${WORLDAAKIT_MODELS}/selftrained/<名称>/` 是占位目录，权重发布时补充下载链接。Cosmos 3 Edge 与 Super 另需
+配置中的 `${WORLDAAKIT_MODELS}/selftrained/<名称>/` 是占位目录，权重发布时补充下载链接。各 `binding` 目录须包含的文件见[Cosmos 3 动作策略](../robotics.md#cosmos-3-动作策略)。Cosmos 3 Edge 与 Super 另需
 cosmos-framework `f44bc47` 源码，Nano 需 FluxVLA `cd9206a` 源码（附带延迟导入可选依赖的补丁），均由 `setup` 获取，
 `framework_source`、`flux_source` 可改用本地源码树。Super 用两张卡运行模型。
 
