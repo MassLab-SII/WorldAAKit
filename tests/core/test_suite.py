@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import yaml
 
-from worldaakit.cli import main
+from worldaakit.cli import main, unset_variable
 from worldaakit.registry import Registry
 from worldaakit.suite import SuiteRunner, load_suite
 
@@ -84,6 +84,20 @@ class SuiteTest(unittest.TestCase):
                     self.assertEqual(result["summary"], {"total": len(benches), "applicable": completed,
                                                          "skipped": 1, "completed": completed, "failed": 0})
                     self.assertEqual(result["success"], bool(completed))
+
+    def test_a_missing_file_named_by_an_unset_variable_points_at_the_variable(self):
+        missing = FileNotFoundError(2, "No such file or directory", "/work/${WEK_TEST_UNSET}/manifest.json")
+        with patch.dict(os.environ, {"WEK_TEST_UNSET": ""}):
+            os.environ.pop("WEK_TEST_UNSET")
+            self.assertEqual(unset_variable(missing), "WEK_TEST_UNSET")
+            self.assertIsNone(unset_variable(FileNotFoundError(2, "No such file", "/work/manifest.json")))
+            self.assertIsNone(unset_variable(ValueError("/work/${WEK_TEST_UNSET}")))
+            with patch("worldaakit.cli.load_suite", side_effect=missing), \
+                    patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                self.assertEqual(main(["suite", "plan", "--config", "suite.yaml"]), 2)
+            self.assertIn("the path names ${WEK_TEST_UNSET}, which is not set", stderr.getvalue())
+        with patch.dict(os.environ, {"WEK_TEST_UNSET": "/set"}):
+            self.assertIsNone(unset_variable(missing))
 
     def test_environment_defaults_in_explicit_runs_and_matrices(self):
         for layout in ("runs", "matrix"):

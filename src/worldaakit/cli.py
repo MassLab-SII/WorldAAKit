@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
+import re
 import sys
 from typing import Any
 
@@ -24,6 +26,16 @@ def _assignments(values: list[str] | None) -> dict[str, Any]:
             raise ValueError(f"expected KEY=VALUE, got {value!r}")
         result[key.strip()] = yaml.safe_load(raw)
     return result
+
+
+def unset_variable(error):
+    """The unset environment variable that a missing file's path still names, if any."""
+    if isinstance(error, OSError):
+        for text in (error.filename, error.filename2):
+            for name in re.findall(r"\$\{?([A-Za-z_]\w*)", str(text or "")):
+                if name not in os.environ:
+                    return name
+    return None
 
 
 def protocol_label(name, flags):
@@ -397,6 +409,9 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     except Exception as error:
         print(f"worldaakit: {type(error).__name__}: {error}", file=sys.stderr)
+        if (name := unset_variable(error)) is not None:
+            print(f"worldaakit: the path names ${{{name}}}, which is not set; "
+                  f"export {name}, or write the path out in the config", file=sys.stderr)
         return 2
 
 
