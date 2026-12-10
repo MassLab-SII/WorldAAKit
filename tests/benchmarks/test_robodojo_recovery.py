@@ -267,6 +267,15 @@ class RoboDojoHarnessTest(unittest.TestCase):
             (work / fix.EVAL_ENV).write_text('unexpected upstream')
             with self.assertRaisesRegex(ValueError, 'render fix'):
                 observation_render_fix(source, work)
+            # c3af1ac already renders for capture in its own form: the fix leaves it as it is.
+            upstream = {str(fix.OBS_MANAGER): fix.COLLECT_FREQ + '    def render_for_capture(self):\n' + fix.GET_OBS_DEF,
+                        str(fix.EVAL_ENV): '                if idx % 5 == 0:\n'
+                                           '                    self.obs_manager.render_for_capture()\n'
+                                           '            self.obs_manager.render_for_capture()\n'
+                                           '            data = self.obs_manager.get_obs(env_idx_list=env_idx_list)\n'}
+            source, work = pinned(root / 'source2', upstream), pinned(root / 'work2', upstream)
+            for record in observation_render_fix(source, work)['files'].values():
+                self.assertEqual(record['before'], record['after'])
 
 
 class EmptyBoundaryTests(unittest.TestCase):

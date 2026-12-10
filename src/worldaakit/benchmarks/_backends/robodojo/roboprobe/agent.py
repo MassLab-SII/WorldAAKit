@@ -9,6 +9,7 @@ request and answer is recorded next to the episode's trace.
 """
 import base64
 import binascii
+from contextlib import contextmanager
 from dataclasses import replace
 import hashlib
 import json
@@ -94,6 +95,11 @@ class ChannelToolClient:
                 raise ValueError("the answering model or its system fingerprint changed within the episode")
             self.responder = responder
             message = answer["message"]
+            if "content" not in message and not message.get("tool_calls"):
+                # A hosted model that answers with reasoning only leaves ``content`` out. The scaffold reads
+                # an empty assistant reply and runs its bounded repair; the record keeps what the provider sent.
+                message = {**message, "content": ""}
+                record["empty_reply_normalized"] = True
             record["reasoning_observed"] = bool(message.get("reasoning_content") or message.get("reasoning"))
             # Reasoning visibility is telemetry, not an extra condition imposed on the native scaffold.
             if not answer.get("usage"):
@@ -112,6 +118,35 @@ class ChannelToolClient:
     def provider_status(self):
         return {"provider": "lane_chat_model", "requests": self.calls, "transport_retries": 0,
                 "model": self.channel.model}
+
+
+@contextmanager
+def success_is_terminal(task_env):
+    """End the episode once the task publishes ``success``.
+
+    Some RoboDojo tasks set ``success`` before the generic ``is_episode_end`` helper observes it, and
+    the scaffold would otherwise issue one more chat request on a finished episode.
+    """
+    original = task_env.is_episode_end
+
+    def is_episode_end():
+        if original():
+            return True
+        success = getattr(task_env, "success", None)
+        if success is None:
+            return False
+        if isinstance(success, (list, tuple)):
+            return any(bool(value) for value in success)
+        try:
+            return bool(success[0])
+        except (IndexError, TypeError, KeyError):
+            return bool(success)
+
+    task_env.is_episode_end = is_episode_end
+    try:
+        yield
+    finally:
+        task_env.is_episode_end = original
 
 
 def eval_one_episode(task_env, model_client, config_path):
@@ -162,4 +197,5 @@ def eval_one_episode(task_env, model_client, config_path):
             policy_class = bounded_policy(EefAgentPolicy, step_scale=0.5 if slow else 1.0)
         return policy_class(action_spec=replace(action_spec, docs=eef_docs_from_joint_docs(action_spec.docs)),
                             env=env, planner=planner, client=client)
-    return joint.eval_one_episode(task_env, model_client, policy_factory=factory)
+    with success_is_terminal(task_env):
+        return joint.eval_one_episode(task_env, model_client, policy_factory=factory)

@@ -342,6 +342,64 @@ class RoboProbeProfileTest(unittest.TestCase):
         self.assertEqual(audit["status"], "received")
         self.assertNotIn("reasoning_content", answer["choices"][0]["message"])
 
+    def reply_through_client(self, message):
+        class Lane:
+            def __init__(self, directory):
+                self.model = {"id": "openai-chat"}
+                self.provenance = {"model": "openai-chat", "response_model": "MiniMax-M3.1-Flash", "response_id": "r1",
+                                   "finish_reason": "stop", "system_fingerprint": None}
+                self.directory = Path(directory)
+                self.directory.mkdir(parents=True)
+
+            def invoke(self, inputs, parameters):
+                return {"message": message, "usage": {"total_tokens": 3}}
+
+        with (tempfile.TemporaryDirectory() as directory,
+              patch("worldaakit.api.channel.connect", side_effect=lambda url, directory: Lane(directory))):
+            client = agent.ChannelToolClient("http://127.0.0.1:9/t", Path(directory) / "trace")
+            answer = client.complete([{"role": "user", "content": "inspect"}], [])
+            audit = json.loads((client.output / "response-0000.json").read_text())
+        return answer["choices"][0]["message"], audit
+
+    def test_a_reasoning_only_reply_reaches_the_scaffold_as_an_empty_message_and_the_audit_keeps_the_original(self):
+        sent = {"role": "assistant", "reasoning_content": "thinking"}
+        message, audit = self.reply_through_client(sent)
+        self.assertEqual(message, {"role": "assistant", "reasoning_content": "thinking", "content": ""})
+        self.assertEqual(audit["message"], sent)
+        self.assertIs(audit["empty_reply_normalized"], True)
+        self.assertIs(audit["reasoning_observed"], True)
+
+    def test_a_tool_call_without_content_is_not_rewritten(self):
+        sent = {"role": "assistant", "tool_calls": [
+            {"id": "call-1", "type": "function", "function": {"name": "move_eef", "arguments": "{}"}}]}
+        message, audit = self.reply_through_client(sent)
+        self.assertEqual(message, sent)
+        self.assertNotIn("empty_reply_normalized", audit)
+
+    def test_native_success_ends_the_episode_and_the_task_is_restored_afterwards(self):
+        class Task:
+            ended, success = False, None
+
+            def is_episode_end(self):
+                return self.ended
+
+        task = Task()
+        original = task.is_episode_end
+        with agent.success_is_terminal(task):
+            self.assertIs(task.is_episode_end(), False)   # no success published yet
+            task.success = [False]
+            self.assertIs(task.is_episode_end(), False)
+            task.success = [True]
+            self.assertIs(task.is_episode_end(), True)
+            task.success = np.array([True])
+            self.assertIs(task.is_episode_end(), True)
+            task.success, task.ended = np.array([False]), True
+            self.assertIs(task.is_episode_end(), True)    # the native end is never masked
+        self.assertEqual(task.is_episode_end, original)
+        with self.assertRaises(RuntimeError), agent.success_is_terminal(task):
+            raise RuntimeError("episode failed")
+        self.assertEqual(task.is_episode_end, original)
+
     def test_an_image_that_would_not_round_trip_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             broken = [{"role": "user", "content": [{"type": "image_url", "image_url": {

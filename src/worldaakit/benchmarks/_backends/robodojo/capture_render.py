@@ -77,6 +77,9 @@ def patch_obs_manager(path: Path) -> bool:
 
 def patch_eval_env(path: Path) -> bool:
     text = path.read_text()
+    # Upstream renders for capture in its own form (c3af1ac waits for the camera buffers): nothing to apply.
+    if "self.obs_manager.render_for_capture()" in text and not any(single in text for single, _ in CALL_SITES):
+        return False
     patched = False
     for single_render, double_render in CALL_SITES:
         if double_render in text:

@@ -150,7 +150,7 @@ Super 由框架的 `torchrun` 模型会话启动两个进程，各进程都执�
     决定逐环境还是批量，`policy_rng` 可恢复时采样流跨环境 reset 延续。
   - `robodojo-roboprobe`：固定版本的 RoboProbe EEF scaffold（智能体、工具与规划器，经清单逐字节核对）在仿真进程运行，
     一个原生环境、关节轨道、每次采样前渲染两次（RoboDojo e363e26）。它的每次补全是对 lane 模型的一次 `CHAT` 调用，结果同时
-    记录模型身份与 scaffold 身份。可见reasoning字段仅作记录，不作为额外通过门槛，不补造或改写缺失字段，工具解析与成败仍由原生scaffold决定。模型侧的 provider 设置（如 `extra_body` 中的 `chat_template_kwargs`、`request_profile`、`max_retries: 0`）是模型选项。
+    记录模型身份与 scaffold 身份。可见reasoning字段仅作记录，不作为额外通过门槛，不补造回复缺失的字段，唯一例外：既无 `content` 也无工具调用（只有推理）的回复，会作为空的 assistant 消息交给 scaffold，由它的有限修复处理，响应记录保留原始回复并标注 `empty_reply_normalized`。工具解析与成败仍由原生scaffold决定，原生任务一发布 `success` 回合即结束。模型侧的 provider 设置（如 `extra_body` 中的 `chat_template_kwargs`、`request_profile`、`max_retries: 0`）是模型选项。
   两个 profile 的 `rigidhierarchy1` 版本在 `RigidObject` 创建外层刚体前，移除其子节点重复的
   `RigidBodyAPI` 和 `PhysxRigidBodyAPI`，让子碰撞体归属外层刚体。修正仅作用于单刚体对象加载器，
   保留原始资产文件、碰撞几何、变换和已写入属性，articulation 加载器保持原实现。
