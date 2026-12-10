@@ -55,6 +55,7 @@ The model environment is determined by the model: `pi05` uses `worldaakit-openpi
 `vpp2` uses `worldaakit-vpp2`, installed from the [pinned VPP2 commit](https://github.com/roboterax/video-prediction-policy-2/tree/ed398648fac3a0d7fb1e1eb9179db9d71cf326de).
 `internw0-delta` uses `worldaakit-internw0-delta`, installed from the [pinned InternW0-Delta commit](https://github.com/InternRobotics/InternW0-Delta/tree/90801baa3bdc7829c1e4989edfe3d0fb2410ea6a).
 If either environment lacks base framework dependencies, set the `python_extras` option to a directory containing only those packages without modifying the original environment.
+Pinned package lists for the simulation and policy environments are in [`environments/robotics`](../../../environments/robotics/README.md).
 For complete dependencies and manifest formats, see [Minimal Runnable Examples](../robotics.md#minimal-runnable-examples) and [Unified LIBERO](../robotics.md#unified-libero).
 
 ### Model Environment for π0.5

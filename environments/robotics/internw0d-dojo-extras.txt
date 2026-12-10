@@ -1,0 +1,8 @@
+# python_extras overlay `internw0d-dojo-extras`, used with internw0d-dojo.
+# Install with `pip install --target <dir> --no-deps -r <this file>` and pass <dir> as the model
+# option `python_extras`; it is prepended to PYTHONPATH, so these versions take precedence.
+attrs==26.1.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==2026.9.1

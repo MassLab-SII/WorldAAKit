@@ -237,9 +237,11 @@ Install upstream dependencies in each isolated environment and run `python -m pi
 
 | Example | Model Environment | Benchmark Environment |
 |---|---|---|
-| LIBERO | `worldaakit-openwam` ([OpenWAM](https://github.com/OpenWAM-Official/OpenWAM/tree/1204dde1b9e9c232131fc99a3f2c6b78330e7f64#installation)) | `worldaakit-libero` ([LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO/tree/8f1084e3132a39270c3a13ebe37270a43ece2a01), MuJoCo, robosuite, EGL) |
+| LIBERO | `worldaakit-openwam` ([OpenWAM](https://github.com/OpenWAM-Official/OpenWAM/tree/1204dde1b9e9c232131fc99a3f2c6b78330e7f64#installation)) | `worldaakit-libero-unified` ([LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO/tree/8f1084e3132a39270c3a13ebe37270a43ece2a01), MuJoCo, robosuite, EGL) |
 | RoboTwin | `worldaakit-openwam` (same as above) | `worldaakit-robotwin2` ([RoboTwin](https://github.com/RoboTwin-Platform/RoboTwin/tree/0aeea2d669c0f8516f4d5785f0aa33ba812c14b4), SAPIEN, CuRobo) |
 | RoboDojo | `worldaakit-openwam-robodojo` ([XPolicyLab](https://github.com/XPolicyLab/XPolicyLab/tree/4a9e3afd73b86a48c5db076f5cf9dbfbef1a180e) `policy/OpenWAM`) | `worldaakit-robodojo` ([RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo/tree/c3af1ac6ad7302c0c09d17f4b050fd3a5c68c921), Isaac Sim 5.1, IsaacLab, CuRobo) |
+
+Pinned package lists for these and the other robotics environments are in [`environments/robotics`](../../environments/robotics/README.md).
 
 ### Running the Minimal Examples
 

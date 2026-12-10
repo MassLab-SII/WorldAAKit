@@ -42,7 +42,7 @@ done
 | `vpp2` | `worldaakit-vpp2` | [VPP2 固定版](https://github.com/roboterax/video-prediction-policy-2/tree/ed398648fac3a0d7fb1e1eb9179db9d71cf326de) |
 | `internw0-delta` | `worldaakit-internw0-delta` | [InternW0-Delta 固定版](https://github.com/InternRobotics/InternW0-Delta/tree/90801baa3bdc7829c1e4989edfe3d0fb2410ea6a) |
 
-各环境均用自身 Python 安装 `-e .`。
+各环境均用自身 Python 安装 `-e .`。仿真环境与策略环境的固定包清单见 [`environments/robotics`](../../../environments/robotics/README_zh-CN.md)。
 
 ## 模型下载
 

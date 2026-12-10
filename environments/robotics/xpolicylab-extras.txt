@@ -1,0 +1,7 @@
+# python_extras overlay `xpolicylab-extras`, used with openpi-pi05 and robot-policies.
+# Install with `pip install --target <dir> --no-deps -r <this file>` and pass <dir> as the model
+# option `python_extras`; it is prepended to PYTHONPATH, so these versions take precedence.
+iniconfig==2.0.0
+msgpack-numpy==0.4.8
+pluggy==1.5.0
+pytest==8.3.5

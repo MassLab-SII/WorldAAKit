@@ -34,6 +34,7 @@ Keep `worldaakit_data/robodojo/Assets/`. Pinned tasks and source code are prepar
 ## Environment Setup
 
 Simulation uses `worldaakit-robodojo`: install Isaac Sim 5.1, the pinned IsaacLab/cuRobo submodules, and this repository following [pinned RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo/tree/c3af1ac6ad7302c0c09d17f4b050fd3a5c68c921). An RTX-capable GPU is required for rendering.
+Pinned package lists for the simulation and policy environments are in [`environments/robotics`](../../../environments/robotics/README.md).
 Set `accept_isaac_eula=true` only after accepting the Isaac Sim EULA. Flags in examples denote the operator's confirmation.
 
 The simulation side uses RoboDojo's companion [XPolicyLab `5d0be14`](https://github.com/XPolicyLab/XPolicyLab/tree/5d0be1499634d3176258c8f2e31f5fe816497b0a).

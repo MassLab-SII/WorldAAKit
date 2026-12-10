@@ -55,6 +55,7 @@ git -C "$WORLDAAKIT_DATA/libero-unified" checkout 8f1084e3132a39270c3a13ebe37270
 `vpp2` 用 `worldaakit-vpp2`，按 [VPP2 固定版](https://github.com/roboterax/video-prediction-policy-2/tree/ed398648fac3a0d7fb1e1eb9179db9d71cf326de) 安装。
 `internw0-delta` 用 `worldaakit-internw0-delta`，按 [InternW0-Delta 固定版](https://github.com/InternRobotics/InternW0-Delta/tree/90801baa3bdc7829c1e4989edfe3d0fb2410ea6a) 安装。
 这两个环境缺框架基础依赖时，可用 `python_extras` 选项指向一个只装这些包的目录，不改动原环境。
+仿真环境与策略环境的固定包清单见 [`environments/robotics`](../../../environments/robotics/README_zh-CN.md)。
 完整依赖与清单格式见[机器人最小样例](../robotics.md#最小运行样例)及[统一 LIBERO](../robotics.md#统一-libero)。
 
 ### π0.5 的模型环境

@@ -43,7 +43,7 @@ Simulation uses `worldaakit-robotwin2` ([pinned RoboTwin](https://github.com/Rob
 | `vpp2` | `worldaakit-vpp2` | [Pinned VPP2](https://github.com/roboterax/video-prediction-policy-2/tree/ed398648fac3a0d7fb1e1eb9179db9d71cf326de) |
 | `internw0-delta` | `worldaakit-internw0-delta` | [Pinned InternW0-Delta](https://github.com/InternRobotics/InternW0-Delta/tree/90801baa3bdc7829c1e4989edfe3d0fb2410ea6a) |
 
-Install `-e .` into each environment using its own Python interpreter.
+Install `-e .` into each environment using its own Python interpreter. Pinned package lists for the simulation and policy environments are in [`environments/robotics`](../../../environments/robotics/README.md).
 
 ## Model Downloads
 

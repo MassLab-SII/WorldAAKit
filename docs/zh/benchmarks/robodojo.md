@@ -37,6 +37,7 @@ hf download RoboDojo-Benchmark/RoboDojo --include "Assets/**" --repo-type datase
 仿真用 `worldaakit-robodojo`，按
 [固定版 RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo/tree/c3af1ac6ad7302c0c09d17f4b050fd3a5c68c921)
 安装 Isaac Sim 5.1、固定 IsaacLab/cuRobo 子模块与本项目。需要支持 RTX 渲染的 GPU。
+仿真环境与策略环境的固定包清单见 [`environments/robotics`](../../../environments/robotics/README_zh-CN.md)。
 接受 Isaac Sim EULA 后才设置 `accept_isaac_eula=true`，示例中的开关表示由运行者确认已接受。
 
 仿真端使用 RoboDojo 配套的 [XPolicyLab `5d0be14`](https://github.com/XPolicyLab/XPolicyLab/tree/5d0be1499634d3176258c8f2e31f5fe816497b0a)。
