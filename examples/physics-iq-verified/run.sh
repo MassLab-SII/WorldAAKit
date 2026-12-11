@@ -62,7 +62,16 @@ case "$profile" in
       exit 1
     }
     ;;
-  *) echo 'Usage: bash examples/physics-iq-verified/run.sh [wan|super|edge|nano|minimax|lingbot|seedance]' >&2; exit 2 ;;
+  muse)
+    config=physics-iq-muse-video-verified.yaml
+    : "${MUSE_VIDEO_BASE_URL:?Set the compatible Muse Video gateway URL}"
+    : "${MUSE_VIDEO_API_KEY:?Set the gateway API key in your environment}"
+    [[ "${CONFIRM_PAID_GENERATION:-}" == 1 ]] || {
+      echo 'Muse Video submits paid API tasks. Set CONFIRM_PAID_GENERATION=1 to run.' >&2
+      exit 1
+    }
+    ;;
+  *) echo 'Usage: bash examples/physics-iq-verified/run.sh [wan|super|edge|nano|minimax|lingbot|seedance|muse]' >&2; exit 2 ;;
 esac
 export PYTHONPATH="${KIT}/src${PYTHONPATH:+:${PYTHONPATH}}"
 export PYTHONUNBUFFERED=1

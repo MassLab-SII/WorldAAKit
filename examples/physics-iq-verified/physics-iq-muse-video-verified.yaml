@@ -1,0 +1,20 @@
+name: physics-iq-muse-video-verified
+output_dir: ../../outputs/physics-iq-muse-video-verified
+runs:
+  - model:
+      id: muse-video
+      endpoint: i2v
+      options:
+        base_url: ${MUSE_VIDEO_BASE_URL}
+        concurrency: 5
+      parameters:
+        seconds: 5
+        size: 1280x720
+    benchmark:
+      id: physics-iq-verified
+      options:
+        environment: ${PHYSICS_IQ_ENV}
+        prompt_setting: bpp
+        take: 1
+        n_process: 1
+        run_name: muse-video-base-bpp
