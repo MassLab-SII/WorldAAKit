@@ -106,6 +106,7 @@ export PHYSICS_IQ_ENV="$(conda run -n worldaakit-physics-iq python -c 'import sy
 | MiniMax H3 FL2VA | `MiniMaxAI/MiniMax-H3` / `42ed227ee7df40d41602854ae760620d6eb651fe` | SGLang 0.5.20 常驻 FL2VA 服务，权重含 `FL2VA/` |
 | LingBot-World v2 causal-fast | `robbyant/lingbot-world-v2-14b-causal-fast` / `5c33dd40b213598c418fd25bff30fdbd23fd38a7` | `Robbyant/lingbot-world-v2` commit `1895d300d8ac936401689b26389f51cbd36530eb`，8 卡 |
 | Seedance 2.5 | API 服务 | 设置对应服务地址和密钥，见 [Seedance 2.5](../models/seedance25.md) |
+| Muse Video | 兼容 API 服务 | 设置服务地址和 `MUSE_VIDEO_API_KEY` 环境变量 |
 
 Cosmos 使用的 Wan2.2 VAE 对应 `Wan-AI/Wan2.2-TI2V-5B` revision `921dbaf3f1674a56f47e83fb80a34bac8a8f203e` 中的 `Wan2.2_VAE.pth`。[RBench 生成模型准备](rbench.md#各模型的权重与环境变量)列出其他模型的环境变量。
 
@@ -149,6 +150,7 @@ PYTHONPATH="$COSMOS3_REPO${PYTHONPATH:+:$PYTHONPATH}" "$COSMOS3_ENV/bin/python" 
 | MiniMax H3 FL2VA | [physics-iq-minimax-h3-verified.yaml](../../../examples/physics-iq-verified/physics-iq-minimax-h3-verified.yaml) | 基础 BPP，请求 5 秒、短边 768、比例 auto，steps、guidance 使用服务默认值，帧数与 FPS 由服务决定 |
 | LingBot-World v2 causal-fast | [physics-iq-lingbot-v2-verified.yaml](../../../examples/physics-iq-verified/physics-iq-lingbot-v2-verified.yaml) | 基础 BPP，静止相机，请求 93 帧、16 FPS，`480*832` 面积上限，评分取前 80 帧，4 个原生采样时间点、shift 10，无单独 guidance 参数 |
 | Seedance 2.5 | [physics-iq-seedance25-verified.yaml](../../../examples/physics-iq-verified/physics-iq-seedance25-verified.yaml) | 基础 BPP，请求 5 秒、720p、比例 adaptive，帧数、FPS 和采样参数由服务决定 |
+| Muse Video | [physics-iq-muse-video-verified.yaml](../../../examples/physics-iq-verified/physics-iq-muse-video-verified.yaml) | 基础 BPP，请求 5 秒、1280×720，帧数、FPS 和采样参数由服务决定 |
 | VPP2 Stage-1 | [physics-iq-vpp2-stage1-verified.yaml](../../../examples/physics-iq-verified/physics-iq-vpp2-stage1-verified.yaml) | 基础 BPP，33 帧、6 FPS、30 steps、guidance 4、shift 3、`max_area=99841`，评分取前 30 帧 |
 
 ### Wan
@@ -220,6 +222,20 @@ bash examples/physics-iq-verified/run_seedance25.sh
 ```
 
 请填写实际服务地址与密钥。模型服务端版本及未显式指定的生成参数由服务商决定，需随实际输出元数据一并记录。
+
+### Muse Video
+
+配置兼容 Muse Video 的 API 服务地址和密钥后运行。任务会产生费用；不要将密钥写入配置文件或提交到仓库。
+
+```bash
+export MUSE_VIDEO_BASE_URL=https://your-provider.example/v1
+read -rs -p 'Muse API key: ' MUSE_VIDEO_API_KEY; echo
+export MUSE_VIDEO_API_KEY
+export CONFIRM_PAID_GENERATION=1
+bash examples/physics-iq-verified/run_muse_video.sh
+```
+
+服务端模型版本与实际生成参数由服务商决定，请记录输出信息。
 
 ### VPP2
 
