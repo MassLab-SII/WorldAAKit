@@ -99,6 +99,7 @@ All configs below cover all 221 tasks using the Qwen judge above. Export the env
 | [stevo-matrix-qwen.yaml](../../../examples/stevo/stevo-matrix-qwen.yaml) | Matrix camera-conditioned generation | 3 blocks, 253 frames, 16 FPS |
 | [stevo-vpp2-qwen.yaml](../../../examples/stevo/stevo-vpp2-qwen.yaml) | VPP2 Stage-1 | 49 frames, 6 FPS, 30 steps, guidance=4, shift=3 |
 | [stevo-lingbot-v2-qwen.yaml](../../../examples/stevo/stevo-lingbot-v2-qwen.yaml) | LingBot causal-fast, static camera | 253 frames, 16 FPS, full `video_WM` |
+| [stevo-muse-qwen.yaml](../../../examples/stevo/stevo-muse-qwen.yaml) | Muse Video | Request 5 seconds, 1280×720 through the configured compatible API gateway |
 | [stevo-recorded-qwen.yaml](../../../examples/stevo/stevo-recorded-qwen.yaml) | Scoring pre-generated videos | Reads recorded videos and input metadata |
 
 Required environment variables per model (see [Generative Models](../generation.md#generative-models) and [RBench Model Weights and Environment Variables](rbench.md#model-weights-and-environment-variables) for checkpoint and environment preparation):
@@ -112,6 +113,7 @@ Required environment variables per model (see [Generative Models](../generation.
 | LingBot causal-fast | `LINGBOT_CHECKPOINT`, `LINGBOT_REPO`, `LINGBOT_ENV`, `LINGBOT_GPUS` (8 GPUs), `VIDEO_FFMPEG` |
 | Matrix | `MATRIX_RUNTIME`, `MATRIX_CHECKPOINT`, `MATRIX_WAN_DIR`, `MATRIX_DA3_DIR`, `MATRIX_ENV` |
 | VPP2 | `VPP2_REPO`, `VPP2_CHECKPOINT`, `VPP2_WAN_MODEL_DIR`, `VPP2_ENV`, `VPP2_GPUS` |
+| Muse Video | `MUSE_VIDEO_BASE_URL`, `MUSE_VIDEO_API_KEY` |
 | Recorded videos | `STEVO_RECORDED_DIR`, `STEVO_SOURCE_MODEL` |
 
 Cosmos and MiniMax also require `VIDEO_FFMPEG` and `VIDEO_FFPROBE` set to absolute executable paths. Cosmos configs preserve all output frames without Physics-IQ's first-frame removal or 5-second trimming.
@@ -126,6 +128,7 @@ CONFIG=examples/stevo/stevo-wan22-qwen.yaml
 # CONFIG=examples/stevo/stevo-cosmos3-edge-qwen.yaml
 # CONFIG=examples/stevo/stevo-minimax-h3-qwen.yaml
 # CONFIG=examples/stevo/stevo-seedance25-qwen.yaml
+# CONFIG=examples/stevo/stevo-muse-qwen.yaml
 
 worldaakit suite plan --config "$CONFIG"
 worldaakit suite setup --config "$CONFIG"
@@ -135,7 +138,9 @@ worldaakit suite run --config "$CONFIG" --preflight
 
 The commands above evaluate all 221 tasks. To switch models, select the corresponding YAML from the table and prepare its weights and environment variables per [Generative Models](../generation.md#generative-models). Rerunning with the same config, inputs, and output directory reuses validated completed stages.
 
-Generation and scoring can also be split: pass `--skip-score` to generate videos first, then pass `--score-from /absolute/path/to/generation/run` to score the saved predictions. Alternatively, use the helper script `examples/stevo/run.sh wan22|matrix|recorded plan|setup|doctor|run [--test]` (`--test` defaults to at most 8 tasks). Pre-generated videos can be imported with the recorded config using `recorded/<task_id>/vision.mp4` and `input.json` (recording the actual prompt and first-frame path).
+Generation and scoring can also be split: pass `--skip-score` to generate videos first, then pass `--score-from /absolute/path/to/generation/run` to score the saved predictions. Alternatively, use the helper script `examples/stevo/run.sh wan22|matrix|muse|recorded plan|setup|doctor|run [--test]` (`--test` defaults to at most 8 tasks). Pre-generated videos can be imported with the recorded config using `recorded/<task_id>/vision.mp4` and `input.json` (recording the actual prompt and first-frame path).
+
+Muse uses a compatible video API gateway. Set `MUSE_VIDEO_BASE_URL` to its API root (including `/v1`) and provide the credential through `MUSE_VIDEO_API_KEY`. Select `examples/stevo/stevo-muse-qwen.yaml` and run the commands above to generate and score all 221 tasks. Generation uses `seconds: 5`, `size: 1280x720`, the original `video_WM`, and the initial image.
 
 ## Results
 

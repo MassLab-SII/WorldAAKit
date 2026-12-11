@@ -1,0 +1,26 @@
+name: stevo-muse-qwen
+output_dir: ${STEVO_OUTPUT_DIR}/muse
+runs:
+- model:
+    id: muse-video
+    endpoint: i2v
+    options:
+      base_url: ${MUSE_VIDEO_BASE_URL}
+    parameters:
+      seconds: 5
+      size: 1280x720
+  benchmark:
+    id: stevo-i2v
+    options:
+      data: ${STEVO_DATA}
+      ensemble_size: 3
+      camera_controlled: false
+      judge:
+        model: qwen-native-video-api
+        options:
+          base_url: ${STEVO_JUDGE_API_URL}
+          model: ${STEVO_JUDGE_API_MODEL}
+          expected_checkpoint: ${STEVO_JUDGE_CHECKPOINT}
+          fps: 1.0
+          max_pixels: 200704
+          concurrency: 4
