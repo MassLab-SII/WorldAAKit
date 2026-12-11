@@ -292,6 +292,21 @@
       "code_revision": "a103a1e1784d3e45014549a82238894d3ed85959",
       "checkpoint": "checkpoints_video/vpp2-video-stage1-49f.pth",
       "base_model": "Wan-AI/Wan2.1-I2V-14B-480P"
+    },
+    "muse": {
+      "generation_route": "worldaakit",
+      "benchmark": "stevo-i2v",
+      "model": {
+        "id": "muse-video",
+        "endpoint": "i2v",
+        "options": {
+          "base_url": "${MUSE_VIDEO_BASE_URL}"
+        },
+        "parameters": {
+          "seconds": 5,
+          "size": "1280x720"
+        }
+      }
     }
   },
   "historical_versions": [

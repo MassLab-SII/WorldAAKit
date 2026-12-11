@@ -100,6 +100,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 python -m sglang.launch_server \
 | [stevo-matrix-qwen.yaml](../../../examples/stevo/stevo-matrix-qwen.yaml) | Matrix 相机条件生成 | 3 blocks、253 帧、16 FPS |
 | [stevo-vpp2-qwen.yaml](../../../examples/stevo/stevo-vpp2-qwen.yaml) | VPP2 Stage-1 | 49 帧、6 FPS、30 steps、guidance=4、shift=3 |
 | [stevo-lingbot-v2-qwen.yaml](../../../examples/stevo/stevo-lingbot-v2-qwen.yaml) | LingBot causal-fast，固定相机生成 | 253 帧、16 FPS，完整 `video_WM` |
+| [stevo-muse-qwen.yaml](../../../examples/stevo/stevo-muse-qwen.yaml) | Muse Video | 请求 5 秒、1280×720，使用配置的兼容 API 服务 |
 | [stevo-recorded-qwen.yaml](../../../examples/stevo/stevo-recorded-qwen.yaml) | 已有视频评分 | 读取原始视频及输入记录 |
 
 各配置的模型环境变量如下。权重与环境准备见[生成模型](../generation.md#生成模型)及 [RBench 模型准备](rbench.md#各模型的权重与环境变量)。
@@ -113,6 +114,7 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 python -m sglang.launch_server \
 | LingBot causal-fast | `LINGBOT_CHECKPOINT`、`LINGBOT_REPO`、`LINGBOT_ENV`、`LINGBOT_GPUS`（8 卡）、`VIDEO_FFMPEG` |
 | Matrix | `MATRIX_RUNTIME`、`MATRIX_CHECKPOINT`、`MATRIX_WAN_DIR`、`MATRIX_DA3_DIR`、`MATRIX_ENV` |
 | VPP2 | `VPP2_REPO`、`VPP2_CHECKPOINT`、`VPP2_WAN_MODEL_DIR`、`VPP2_ENV`、`VPP2_GPUS` |
+| Muse Video | `MUSE_VIDEO_BASE_URL`、`MUSE_VIDEO_API_KEY` |
 | 已有视频 | `STEVO_RECORDED_DIR`、`STEVO_SOURCE_MODEL` |
 
 Cosmos 和 MiniMax 还需设置 `VIDEO_FFMPEG`、`VIDEO_FFPROBE` 为可执行文件绝对路径。Cosmos 示例保留完整输出帧，不执行 Physics-IQ 的首帧移除或五秒截取。
@@ -127,6 +129,7 @@ CONFIG=examples/stevo/stevo-wan22-qwen.yaml
 # CONFIG=examples/stevo/stevo-cosmos3-edge-qwen.yaml
 # CONFIG=examples/stevo/stevo-minimax-h3-qwen.yaml
 # CONFIG=examples/stevo/stevo-seedance25-qwen.yaml
+# CONFIG=examples/stevo/stevo-muse-qwen.yaml
 
 worldaakit suite plan --config "$CONFIG"
 worldaakit suite setup --config "$CONFIG"
@@ -136,7 +139,9 @@ worldaakit suite run --config "$CONFIG" --preflight
 
 以上命令覆盖 221 条任务。更换模型时选择表中对应 YAML，并按[生成模型说明](../generation.md#生成模型)准备权重与环境变量。保留配置、输入和输出目录后重新执行，可复用已验证的成功阶段。
 
-生成和评分也可分开运行：先加 `--skip-score` 生成视频，再用 `--score-from /absolute/path/to/generation/run` 复用预测并评分。也可通过辅助脚本运行 `examples/stevo/run.sh wan22|matrix|recorded plan|setup|doctor|run [--test]`（`--test` 默认最多 8 条）。已有视频按 `recorded/<task_id>/vision.mp4` 与 `input.json`（记录实际 prompt、首帧路径）组织，使用 recorded 示例导入。
+生成和评分也可分开运行：先加 `--skip-score` 生成视频，再用 `--score-from /absolute/path/to/generation/run` 复用预测并评分。也可通过辅助脚本运行 `examples/stevo/run.sh wan22|matrix|muse|recorded plan|setup|doctor|run [--test]`（`--test` 默认最多 8 条）。已有视频按 `recorded/<task_id>/vision.mp4` 与 `input.json`（记录实际 prompt、首帧路径）组织，使用 recorded 示例导入。
+
+Muse 使用兼容视频 API 服务。将 `MUSE_VIDEO_BASE_URL` 设置为服务的 API 根地址（包括 `/v1`），并通过 `MUSE_VIDEO_API_KEY` 提供密钥。选择 `examples/stevo/stevo-muse-qwen.yaml` 后，按上面的命令运行即可生成并评分全部 221 条任务。生成参数为 `seconds: 5`、`size: 1280x720`，使用原始 `video_WM` 和首帧。
 
 ## 结果
 
