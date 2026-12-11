@@ -236,7 +236,7 @@ Preserve the checkpoint layout: `BERT/google-bert/bert-base-uncased/`, `Groundin
 
 ### Select a Model and Run Full Evaluation
 
-Formal Wan generation uses [wan22-a14b.yaml](../../../examples/rbench/wan22-a14b.yaml): 40 steps, `size=1280*720`, `max_area=921600`, 81 frames, 16 FPS, UniPC, shift 5, and guidance `[3.5,3.5]`. RBench [paper Appendix C.2](https://arxiv.org/html/2601.15282v1#A3.SS2) evaluates Wan A14B at 1280×720, 81 frames, 16 FPS with official defaults, and in the pinned Wan source `configs/wan_i2v_A14B.py`, default steps is 40. Generation configs omit `seed` to use each adapter's default.
+Formal Wan generation uses [wan22-a14b.yaml](../../../examples/rbench/wan22-a14b.yaml): 40 steps, `size=1280*720`, `max_area=921600`, 81 frames, 16 FPS, UniPC, shift 5, and guidance `[3.5,3.5]`. RBench [paper Appendix C.2](https://arxiv.org/html/2601.15282v1#A3.SS2) evaluates Wan A14B at 1280×720, 81 frames, 16 FPS with official defaults, and in the pinned Wan source `configs/wan_i2v_A14B.py`, default steps is 40. The VPP2 RBench config sets seed 42 to match the historical full run; other configs use adapter defaults.
 
 Every config below covers all 9 groups (650 inputs), 1 generation per input, with no `limit`. Pick a row, set `CONFIG`, prepare its model environment, and run the same command. The export tag is read automatically from the YAML and is listed below for reference.
 
@@ -249,6 +249,7 @@ Every config below covers all 9 groups (650 inputs), 1 generation per input, wit
 | MiniMax H3 FL2VA | `examples/rbench/minimax-h3.yaml` | `MiniMax-H3` |
 | LingBot World 2.0 Causal Fast | `examples/rbench/lingbot-v2.yaml` | `LingBot-World-2` |
 | Seedance 2.5 | `examples/rbench/seedance25.yaml` | `Seedance-2-5` |
+| Muse Video | `examples/rbench/muse-video.yaml` | `Muse-Video-5s` |
 | VPP2 Stage-1 | `examples/rbench/vpp2-stage1.yaml` | `VPP2-Stage1-49f` |
 
 ```bash
@@ -340,10 +341,39 @@ The table below documents full-run generation parameters for each model. Duratio
 | MiniMax H3 | Requested 5 s (verified `dual_arm` samples are 124 frames / 24 FPS, ~5.175 s) | Verified `dual_arm` samples are 1024×768 (other aspect ratios probed from output) | Steps/guidance unrecorded in historical binding |
 | LingBot World 2.0 Causal Fast | 80 frames / 16 FPS = 5 s | Verified `dual_arm` samples are 720×544 (other groups follow native aspect ratio) | Steps/guidance unrecorded in historical binding |
 | Seedance 2.5 | Requested 5 s (646/650 completed) | No fixed uniform size requested (returned size/FPS probed per video) | Steps/guidance not exposed by service |
+| Muse Video | Five seconds requested; first five seconds scored | Request `1280x720`; returned dimensions vary | API defaults; concurrency 10 |
 | VPP2 Stage-1 | 49 frames / 6 FPS = 8.1667 s (native prediction horizon) | `max_area=99841`, official resize | 30 / 4, sigma shift 3 |
 
-All three Cosmos configs explicitly set 35 steps and guidance 6.0, and all generation examples use adapter-default seeds. The VPP2 checkpoint is `vpp2-video-stage1-49f.pth` (SHA-256 `7c39effb224318c24584b07c866f465d1d6e080cf79fbc812aba5f3388e08f9f`) with source commit `a103a1e1784d3e45014549a82238894d3ed85959`, using the [Stage-1 generation config](../../../examples/rbench/vpp2-stage1.yaml) through the same unified entry point as every other model.
+All three Cosmos configs explicitly set 35 steps and guidance 6.0, and the VPP2 RBench config sets seed 42 while other examples use adapter-default seeds. The VPP2 checkpoint is `vpp2-video-stage1-49f.pth` (SHA-256 `7c39effb224318c24584b07c866f465d1d6e080cf79fbc812aba5f3388e08f9f`) with source commit `a103a1e1784d3e45014549a82238894d3ed85959`, using the [Stage-1 generation config](../../../examples/rbench/vpp2-stage1.yaml) through the same unified entry point as every other model.
 
 ### Full-Run Verification
 
 After a full run finishes, read the headline score from `metrics.leaderboard_nine_category_avg` in `rbench-full.json` (or in `official/rbench/full_summary.json` of the combined run unit), multiplying by 100 for percentage form. When checking results, confirm 650 videos, 1,450 Qwen records, 400 motion records, all 9 category scores, and actual valid-sample coverage.
+
+### Muse Video
+
+Install FFmpeg with the `libx264` encoder in the main environment and set `MUSE_VIDEO_BASE_URL` and `MUSE_VIDEO_API_KEY`. The full model configuration requests five seconds at `1280x720`, with concurrency 10:
+
+```bash
+python examples/rbench/run_full.py examples/rbench/muse-video.yaml \
+  --setup --preflight --first-five-seconds
+```
+
+Original videos are retained. Five-second returns are scored directly; ten-second returns are trimmed to their first five seconds at the original frame rate using lossless H.264 and fully decoded for validation. The prepared manifest and original/evaluation SHA256 hashes are saved under `evaluation/prepared-videos/`. The historical 650-video run used 632 native five-second returns and 18 trimmed returns.
+
+### Aggregate available-sample scores
+
+The historical Seedance run includes 646 videos and excludes `multi-entity_collaboration_0046`, `quad_0081`, `humanoid_0001`, and `humanoid_0094`. Each category is averaged over its available samples; the nine category scores are then averaged equally. Run the following with pandas and numpy installed and the pinned ReVidgen source:
+
+```bash
+python examples/rbench/aggregate_available.py \
+  --data "$RBENCH_DATA" --repo "$REVIDGEN" \
+  --manifest /absolute/path/to/subset_manifest.json \
+  --summary /absolute/path/to/qwen_available_summary.json \
+  --motion /absolute/path/to/motion-available \
+  --output /absolute/path/to/combined-available
+```
+
+The subset manifest contains `included` (`case_id`, `group`, in official order), `excluded` (case IDs), and `denominator`. Together they partition the 650 official inputs. The Qwen summary contains `model` (export label), `denominator`, `excluded_cases`, and `score_sources`: task group names or `<group>/<metric>` map to CSV `path` and `sha256`. Task metrics use their group name. Embodiments use the three Qwen metric names; stability CSV names use the available-sample aliases `0001.jpeg`, etc.
+
+Each motion group has `motion/results.json` and `motion_evidence.json`, recording `upstream_commit`, `count`, `source_manifest_sha256`, and `motion_results_sha256`. Motion row indices retain the original official prompt positions. The tool validates the recorded identities, invokes the pinned official embodiment summarizer, and recalculates task means from CSVs. `partial_full_summary.json` records the denominator, coverage, excluded cases, category scores and `available_nine_category_avg`. This command aggregates existing scored samples; use the unified entry above to generate and score 650 inputs.

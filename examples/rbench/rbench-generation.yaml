@@ -1,5 +1,7 @@
 name: rbench-generation
 output_dir: ${RBENCH_OUTPUT_DIR}
+# Generation-only multi-model suite: use worldaakit suite run --config.
+# run_full.py takes one model YAML for generation and scoring.
 # The 650 official RBench inputs, generated once per input by each model and exported in the
 # official layout (official/rbench in each run directory). Score a run with
 # rbench-scoring.yaml: same model and parameters, plus --score-from this output_dir. One
@@ -15,7 +17,8 @@ defaults:
     audio_tokenizer: ${COSMOS_AVAE_DIR}
     gpus: ${GENERATION_GPUS}
   cosmos3_parameters: &cosmos3_parameters
-    seed: 42
+    steps: 35
+    guidance: 6.0
     frames: 81
     fps: 16
     seconds: 5
@@ -60,7 +63,7 @@ runs:
         checkpoint: ${WAN22_A14B_CHECKPOINT}
         environment: ${WAN22_ENV}
         gpus: "0,1,2,3"
-      parameters: {seed: 42, size: "1280*720", max_area: 921600, frames: 81, fps: 16, steps: 40, solver: unipc,
+      parameters: {size: "1280*720", max_area: 921600, frames: 81, fps: 16, steps: 40, solver: unipc,
                    shift: 5.0, guidance: [3.5, 3.5]}
     benchmark:
       id: rbench-i2v
@@ -73,7 +76,7 @@ runs:
         base_url: ${MINIMAX_H3_BASE_URL}
         checkpoint: ${MINIMAX_H3_CHECKPOINT}
         environment: ${MINIMAX_H3_ENV}
-      parameters: {seed: 42, seconds: 5}
+      parameters: {seconds: 5}
     benchmark:
       id: rbench-i2v
       options: {<<: *rbench, export_name: MiniMax-H3}
@@ -86,7 +89,7 @@ runs:
         environment: ${LINGBOT_V2_ENV}
         ffmpeg: ${LINGBOT_FFMPEG}
         gpus: "0,1,2,3,4,5,6,7"
-      parameters: {seed: 42, seconds: 5}
+      parameters: {seconds: 5}
     benchmark:
       id: rbench-i2v
       options: {<<: *rbench, export_name: LingBot-World-2}
@@ -95,7 +98,30 @@ runs:
       id: seedance2.5
       endpoint: i2v
       options: {concurrency: 5}
-      parameters: {seed: 42, duration: 5}
+      parameters: {duration: 5}
     benchmark:
       id: rbench-i2v
       options: {<<: *rbench, export_name: Seedance-2-5}
+  - model:
+      id: muse-video
+      endpoint: i2v
+      options:
+        base_url: ${MUSE_VIDEO_BASE_URL}
+        concurrency: 10
+      parameters: {seconds: 5, size: 1280x720}
+    benchmark:
+      id: rbench-i2v
+      options: {<<: *rbench, export_name: Muse-Video-5s}
+  - model:
+      id: vpp2-stage1-49f
+      endpoint: i2v
+      options:
+        checkpoint: ${VPP2_CHECKPOINT}
+        repo: ${VPP2_REPO}
+        wan_model_dir: ${VPP2_WAN_MODEL_DIR}
+        environment: ${VPP2_ENV}
+        gpus: "0"
+      parameters: {seed: 42, frames: 49, fps: 6, steps: 30, guidance: 4.0, shift: 3.0, max_area: 99841}
+    benchmark:
+      id: rbench-i2v
+      options: {<<: *rbench, export_name: VPP2-Stage1-49f}
