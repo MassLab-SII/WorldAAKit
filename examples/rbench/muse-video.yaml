@@ -1,0 +1,19 @@
+# Full RBench I2V generation through a configured Muse-compatible gateway.
+name: rbench-muse-video
+output_dir: ../../outputs/rbench-muse-video
+runs:
+- model:
+    id: muse-video
+    endpoint: i2v
+    options:
+      base_url: ${MUSE_VIDEO_BASE_URL}
+      concurrency: 10
+    parameters:
+      seconds: 5
+      size: 1280x720
+  benchmark:
+    id: rbench-i2v
+    options:
+      data: ${RBENCH_DATA}
+      prompt_setting: detailed
+      export_name: Muse-Video-5s

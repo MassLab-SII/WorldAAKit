@@ -16,7 +16,7 @@ from worldaakit.suite import SuiteRunner, load_suite
 EXAMPLES = Path(__file__).resolve().parent
 
 
-def run_full(config, *, setup=False, preflight=False):
+def run_full(config, *, setup=False, preflight=False, first_five_seconds=False):
     generation = load_suite(config)
     if len(generation.runs) != 1 or generation.runs[0].benchmark.id != "rbench-i2v":
         raise ValueError("select one model's rbench-i2v generation config")
@@ -29,6 +29,9 @@ def run_full(config, *, setup=False, preflight=False):
     missing = [key for key in required if not os.environ.get(key)]
     if missing:
         raise ValueError("set scoring environment variables before generation: " + ", ".join(missing))
+    if first_five_seconds:
+        from prepare_videos import preflight as video_preflight
+        video_preflight()
     export = selected.get("export_name", "GeneratedVideo")
     output = Path(os.environ.get("RBENCH_SCORE_OUTPUT_DIR", generation.output_dir / "evaluation")).resolve()
     # Resolve all required judge/motion environment variables before generating any videos.
@@ -66,6 +69,9 @@ def run_full(config, *, setup=False, preflight=False):
     if (len(rows) != 650 or len({row["case_id"] for row in rows}) != 650
             or Counter(row["group"] for row in rows) != GROUP_COUNTS):
         raise ValueError(f"generation is incomplete; need 650 distinct videos in nine groups: {manifest}")
+    if first_five_seconds:
+        from prepare_videos import prepare
+        manifest = prepare(manifest, output / "prepared-videos")
     os.environ["RBENCH_VIDEOS"] = str(manifest)
     scoring = load_suite(EXAMPLES / "rbench-scoring.yaml")
     # Preserve the generating config's prompt choice when replaying the same inputs.
@@ -94,9 +100,11 @@ def main():
     parser.add_argument("config", type=Path, help="one model's full rbench-i2v YAML")
     parser.add_argument("--setup", action="store_true", help="prepare each stage's declared sources before running")
     parser.add_argument("--preflight", action="store_true", help="doctor each stage before running")
+    parser.add_argument("--first-five-seconds", action="store_true",
+                        help="keep five-second videos and prepare first five seconds of ten-second returns")
     args = parser.parse_args()
     try:
-        result = run_full(args.config, setup=args.setup, preflight=args.preflight)
+        result = run_full(args.config, setup=args.setup, preflight=args.preflight, first_five_seconds=args.first_five_seconds)
     except (ValueError, RuntimeError, OSError) as error:
         parser.exit(1, f"RBench stopped: {error}\nRerun the same command after fixing the error; suite caches are retained.\n")
     print(json.dumps(result, ensure_ascii=False, indent=2))

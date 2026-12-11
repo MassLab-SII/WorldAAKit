@@ -11,6 +11,7 @@ runs:
       environment: ${VPP2_ENV}
       gpus: "0"
     parameters:
+      seed: 42
       frames: 49
       fps: 6
       steps: 30

@@ -24,7 +24,7 @@ def test_stage1_contract_and_full_rbench_config(monkeypatch):
     run = load_suite(root / "examples/rbench/vpp2-stage1.yaml").runs[0]
     assert Registry.discover(strict=True).model(run.model.id) is VPP2Stage1
     assert run.benchmark.id == "rbench-i2v" and not run.benchmark.options.get("limit")
-    assert "seed" not in run.model.parameters
+    assert run.model.parameters["seed"] == 42
     endpoint = VPP2Stage1.spec().endpoint("i2v")
     p = endpoint.resolve_parameters(overrides=run.model.parameters)
     assert (p["frames"], p["fps"], p["steps"], p["guidance"], p["shift"], p["max_area"]) == (49, 6, 30, 4, 3, 99841)

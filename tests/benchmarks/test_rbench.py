@@ -383,7 +383,8 @@ def full_config(bench, monkeypatch):
     return config
 
 
-def test_full_entry_passes_the_same_650_videos_through_both_judges_and_aggregation(bench, monkeypatch):
+@pytest.mark.parametrize("prepare", [False, True])
+def test_full_entry_passes_the_same_650_videos_through_both_judges_and_aggregation(bench, monkeypatch, prepare):
     entry = full_entry()
     config = full_config(bench, monkeypatch)
     stages = []
@@ -422,7 +423,18 @@ def test_full_entry_passes_the_same_650_videos_through_both_judges_and_aggregati
             return {"success": True, "cells": cells}
 
     monkeypatch.setattr(entry, "SuiteRunner", Runner)
-    result = entry.run_full(config, setup=True, preflight=True)
+    prepared = []
+    def prepare_video(manifest, output):
+        prepared.append(manifest)
+        target = output / "manifest.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(manifest.read_text())
+        return target
+    monkeypatch.setitem(sys.modules, "prepare_videos", SimpleNamespace(prepare=prepare_video, preflight=lambda: None))
+    result = entry.run_full(config, setup=True, preflight=True, first_five_seconds=prepare)
+    assert bool(prepared) == prepare
+    if prepare:
+        assert Path(result["manifest"]).parent.name == "prepared-videos"
     assert stages == ["rbench-i2v", "rbench-qwen-local", "rbench-motion-local", "rbench-qwen-combined"]
     assert result["metrics"]["judged_videos"] == 650
     assert result["metrics"]["vlm_score_rows"] == 1450

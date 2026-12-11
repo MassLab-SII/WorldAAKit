@@ -122,6 +122,7 @@ FlashAttention 构建需要与 Torch/CUDA 匹配的 toolkit，已有兼容环境
 | Cosmos Super／Nano／Edge | `COSMOS3_REPO` 指向 cosmos-framework，`COSMOS3_ENV`，`COSMOS3_SUPER_CHECKPOINT`／`COSMOS3_NANO_CHECKPOINT`／`COSMOS3_EDGE_CHECKPOINT`，`COSMOS_WAN_VAE_PATH` 指向 Wan VAE，`COSMOS_AVAE_DIR` 包含 `avae_48k_noncausal_25hz_64ch.ckpt` 和同名 JSON，`GENERATION_GPUS` 指定可见卡 |
 | MiniMax H3 | `MINIMAX_H3_CHECKPOINT`（含 `FL2VA/`）、`MINIMAX_H3_ENV`（SGLang 0.5.20）、`MINIMAX_H3_BASE_URL`，服务与客户端均能访问输入图片绝对路径，PATH 中有 ffmpeg/ffprobe |
 | LingBot Causal Fast | `LINGBOT_V2_REPO`、`LINGBOT_V2_ENV`、`LINGBOT_V2_CHECKPOINT`（含 `transformers/`、T5、VAE）、`LINGBOT_FFMPEG`（可执行文件绝对路径），8 卡 |
+| Muse Video | `.env` 设置 `MUSE_VIDEO_API_KEY`，`MUSE_VIDEO_BASE_URL` 指向兼容网关，并发 10 |
 | Seedance 2.5 | `.env` 设置 `SEEDANCE_API_KEY`，配置并发 5 |
 | VPP2 Stage-1 | `VPP2_REPO`、`VPP2_CHECKPOINT`（49f checkpoint 文件）、`VPP2_WAN_MODEL_DIR`、`VPP2_ENV`，准备步骤见 [VPP2 权重与环境](#vpp2-权重与环境) |
 
@@ -236,7 +237,7 @@ export RBENCH_MOTION_ENV=worldaakit-rbench-motion
 
 ### 选择模型并运行完整评测
 
-正式生成使用 [wan22-a14b.yaml](../../../examples/rbench/wan22-a14b.yaml)：40 steps、`size=1280*720`、`max_area=921600`、81 帧、16 FPS、UniPC、shift 5、guidance [3.5,3.5]。RBench [论文附录 C.2](https://arxiv.org/html/2601.15282v1#A3.SS2) 对 Wan A14B 采用 1280×720、81 帧、16 FPS 和官方默认参数，固定 Wan 源码的 `configs/wan_i2v_A14B.py` 中默认 steps 为 40。生成配置省略 seed，使用各模型适配器默认值。
+正式生成使用 [wan22-a14b.yaml](../../../examples/rbench/wan22-a14b.yaml)：40 steps、`size=1280*720`、`max_area=921600`、81 帧、16 FPS、UniPC、shift 5、guidance [3.5,3.5]。RBench [论文附录 C.2](https://arxiv.org/html/2601.15282v1#A3.SS2) 对 Wan A14B 采用 1280×720、81 帧、16 FPS 和官方默认参数，固定 Wan 源码的 `configs/wan_i2v_A14B.py` 中默认 steps 为 40。VPP2 配置设置 seed 42，与历史全量实验一致；其他模型配置使用适配器默认值。
 
 以下配置均覆盖九组 650 条输入，每条生成一次，没有 `limit`。选择一行设置 `CONFIG`，准备对应模型环境后执行同一套命令。导出标签由 YAML 自动读取，表中仅列出其值供查阅。
 
@@ -249,6 +250,7 @@ export RBENCH_MOTION_ENV=worldaakit-rbench-motion
 | MiniMax H3 FL2VA | `examples/rbench/minimax-h3.yaml` | `MiniMax-H3` |
 | LingBot World 2.0 Causal Fast | `examples/rbench/lingbot-v2.yaml` | `LingBot-World-2` |
 | Seedance 2.5 | `examples/rbench/seedance25.yaml` | `Seedance-2-5` |
+| Muse Video | `examples/rbench/muse-video.yaml` | `Muse-Video-5s` |
 | VPP2 Stage-1 | `examples/rbench/vpp2-stage1.yaml` | `VPP2-Stage1-49f` |
 
 ```bash
@@ -341,10 +343,43 @@ Qwen 接收**帧网格图片和评分文本**，媒体通过图片输入。各�
 | MiniMax H3 | 请求 5 s，dual_arm 已验样本 124 帧／24 FPS，文件约 5.175 s | 该组已验样本 1024×768，其他长宽比按输出探测 | 历史绑定未记录 steps／guidance |
 | LingBot World 2.0 Causal Fast | 80 帧／16 FPS = 5 s | dual_arm 已验样本 720×544，其他组按原生比例 | 历史绑定未记录 steps／guidance |
 | Seedance 2.5 | 请求 5 s，646/650 条完成 | 请求没有显式固定统一尺寸，服务返回尺寸／帧率逐条探测 | 服务未提供 steps／guidance |
+| Muse Video | 请求 5 s；评分使用前 5 s | 请求 `1280x720`，实际尺寸随返回视频 | API 未传 steps／guidance，并发 10 |
 | VPP2 Stage-1 | 49 帧／6 FPS = 8.1667 s，原生预测跨度 | `max_area=99841`，官方 resize | 30／4，sigma shift 3 |
 
-三个 Cosmos 示例显式设置 35 steps 和 guidance 6.0，所有生成示例均使用适配器默认 seed。VPP2 checkpoint 为 `vpp2-video-stage1-49f.pth`，SHA256 `7c39effb224318c24584b07c866f465d1d6e080cf79fbc812aba5f3388e08f9f`，代码 `a103a1e1784d3e45014549a82238894d3ed85959`，使用 [Stage-1 生成配置](../../../examples/rbench/vpp2-stage1.yaml)，与其他模型同样通过统一评测入口运行。
+三个 Cosmos 示例显式设置 35 steps 和 guidance 6.0，VPP2 的 RBench 配置使用历史全量实验的 seed 42，其他生成示例使用适配器默认 seed。VPP2 checkpoint 为 `vpp2-video-stage1-49f.pth`，SHA256 `7c39effb224318c24584b07c866f465d1d6e080cf79fbc812aba5f3388e08f9f`，代码 `a103a1e1784d3e45014549a82238894d3ed85959`，使用 [Stage-1 生成配置](../../../examples/rbench/vpp2-stage1.yaml)，与其他模型同样通过统一评测入口运行。
 
 ### 全量结果校验
 
 全量运行结束后，可从 `rbench-full.json` 的 `metrics.leaderboard_nine_category_avg` 读取总分，也可在 combined 运行单元的 `official/rbench/full_summary.json` 中读取 `metrics.leaderboard_nine_category_avg`，乘以 100 得到百分比。核对结果时请一并确认 650 条视频、1450 条 Qwen 记录、400 条 motion 记录、九个类别分数及实际有效样本覆盖率。
+
+### Muse Video
+
+在主环境准备带 `libx264` 编码器的 FFmpeg，设置 `MUSE_VIDEO_BASE_URL` 和 `MUSE_VIDEO_API_KEY`。配置请求每条 5 秒、尺寸 `1280x720`、并发 10。完整流程使用：
+
+```bash
+python examples/rbench/run_full.py examples/rbench/muse-video.yaml \
+  --setup --preflight --first-five-seconds
+```
+
+视频处理保留原片；5 秒视频直接评分，10 秒视频按原帧率取前 5 秒，以无损 H.264 保存并完整解码校验。处理后的 manifest 和原片／评分片 SHA256 写入评分输出目录的 `prepared-videos/`。历史全量实验包含 632 条原生 5 秒视频、18 条取前 5 秒的视频，共 650 条。
+
+### 已有有效样本汇总
+
+Seedance 历史实验使用 646 条有效视频，排除 `multi-entity_collaboration_0046`、`quad_0081`、`humanoid_0001`、`humanoid_0094`。九类分数分别按该类有效样本求均值，再对九类等权平均。
+
+已有有效样本的 Qwen 表和运动指标可通过以下命令汇总。在安装了 pandas、numpy 的框架环境运行，`REVIDGEN` 指向本页固定 commit 的源码：
+
+```bash
+python examples/rbench/aggregate_available.py \
+  --data "$RBENCH_DATA" --repo "$REVIDGEN" \
+  --manifest /absolute/path/to/subset_manifest.json \
+  --summary /absolute/path/to/qwen_available_summary.json \
+  --motion /absolute/path/to/motion-available \
+  --output /absolute/path/to/combined-available
+```
+
+`subset_manifest.json` 包含 `included`（按官方顺序排列的 `case_id`、`group`）、`excluded`（case ID 列表）和 `denominator`。两份清单合计覆盖官方 650 条。Qwen 汇总包含 `model`（导出标签）、`denominator`、`excluded_cases` 和 `score_sources`；后者以 任务组名或 `<group>/<metric>` 为键，保存 CSV 的 `path` 与 `sha256`。五类任务的 metric 为组名，本体为三项 Qwen 指标名；稳定性表使用有效样本顺序的 `0001.jpeg` 等别名。
+
+运动目录按 `<group>/motion/results.json` 和 `<group>/motion_evidence.json` 组织。证据包含 `upstream_commit`、`count`、`source_manifest_sha256` 和 `motion_results_sha256`。运动表的 `index` 保留原始官方 prompt 序号。工具校验这些身份与哈希，调用固定官方本体汇总脚本，并从任务 CSV 重新计算任务分数。
+
+结果写入 `partial_full_summary.json`：`denominator`、`coverage`、`excluded_cases`、逐类分数及 `available_nine_category_avg`。完整 650 条生成与评分使用上文统一入口；此命令汇总已经完成评分的有效样本。
