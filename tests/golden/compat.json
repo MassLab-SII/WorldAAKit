@@ -1367,6 +1367,110 @@
     "endpoint": "default",
     "status": "runnable"
   },
+  "muse-video x cosmos-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x cosmos-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x cosmos-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x cosmos-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x dreamgenbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x ewmbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x phyground": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x physics-iq-original": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x physics-iq-verified": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x rbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x rbench-motion-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x rbench-qwen-combined": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x rbench-qwen-local": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x stevo-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x vbench2": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
+  "muse-video x wan-world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x wan-world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x wan-world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x wan-world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x wbench": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x world-in-world-aeqa": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x world-in-world-ar": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x world-in-world-ignav": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x world-in-world-manipulation": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x worldmodelbench-i2v": {
+    "endpoint": "i2v",
+    "status": "runnable"
+  },
+  "muse-video x worldmodelbench-t2v": {
+    "endpoint": "t2v",
+    "status": "runnable"
+  },
   "openai-chat x cv-bench": {
     "endpoint": "chat",
     "status": "runnable"

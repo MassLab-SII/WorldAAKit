@@ -26,6 +26,7 @@
 | `minimax-h3` | MiniMax-H3 Base | generation.text_to_video<br>generation.image_text_to_video |
 | `minimax-h3-fl2va` | MiniMax H3 FL2VA (resident SGLang service) | generation.image_text_to_video |
 | `mock` | Mock echo model | demo.echo |
+| `muse-video` | Muse Video (compatible gateway) | generation.text_to_video<br>generation.image_text_to_video |
 | `openai-chat` | OpenAI-compatible chat completions | chat[image, interleaved, multi_image, multi_turn, tools, usage, video]<br>service.openai_chat_completions |
 | `openwam-alpha-libero` | OpenWAM-alpha LIBERO | robot.libero.osc_pose |
 | `openwam-alpha-robodojo` | OpenWAM-alpha RoboDojo | robot.robodojo.eef |
