@@ -20,7 +20,7 @@ from worldaakit.protocols import CAMERA_TO_VIDEO
 
 class MatrixBridgeTest(unittest.TestCase):
     def test_matrix_native_runtime_does_not_require_worldaakit_in_model_venv(self):
-        from worldaakit.models.matrix_game import MatrixGame35
+        from worldaakit.models.matrix_game import MatrixGame3p5
         from worldaakit.runtime import compile_runtime
 
         with tempfile.TemporaryDirectory() as directory:
@@ -34,7 +34,7 @@ class MatrixBridgeTest(unittest.TestCase):
             da3_dir = root / "da3"
             wan_dir.mkdir()
             da3_dir.mkdir()
-            adapter = MatrixGame35({
+            adapter = MatrixGame3p5({
                 "runtime_root": str(runtime_root),
                 "checkpoint": str(checkpoint),
                 "wan_dir": str(wan_dir),

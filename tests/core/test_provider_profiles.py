@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from worldaakit.api import providers
 from worldaakit.api.chat import ChatCompletions
-from worldaakit.models.claude import ClaudeFable52
+from worldaakit.models.claude import ClaudeFable5p2
 from worldaakit.models._shared.chat_api import ExternalChatAPI, NO_THINKING
 from worldaakit.models.openai_chat import OpenAIChat
 from worldaakit.runner import LocalContext
@@ -162,7 +162,7 @@ class ProviderClientTest(unittest.TestCase):
     def test_native_claude_streams_through_the_shared_http_client(self):
         self.server.reasoning = [None]
         options = {"base_url": self.url, "api_key_env": "PROVIDER_KEY", "stream": True, "record_exchange": True}
-        with ClaudeFable52(options) as model:
+        with ClaudeFable5p2(options) as model:
             model.start(LocalContext(self.tmp.name, history_root=self.tmp.name))
             messages = [{"role": "system"}, {"role": "user", "content": "test"}]
             result = model.invoke(Request("one", "chat", {"messages": Artifact.value("core.json", messages)},

@@ -16,8 +16,8 @@ from worldaakit.models.cosmos3_official import Cosmos3EdgeI2V, Cosmos3NanoI2V
 from worldaakit.models.cosmos3_official import Cosmos3SuperI2V
 from worldaakit.models.cosmos3_official import generate_batch
 from worldaakit.models.minimax_h3 import MiniMaxH3FL2VA
-from worldaakit.models.seedance2_5 import Seedance25
-from worldaakit.models.wan2_2 import _wan_random_seed
+from worldaakit.models.seedance2p5 import Seedance2p5
+from worldaakit.models.wan2p2 import _wan_random_seed
 from worldaakit._engine.planner import Planner
 from worldaakit.registry import Registry
 from worldaakit.suite import load_suite
@@ -30,7 +30,7 @@ class PhysicsIQIntegrationTest(unittest.TestCase):
     def test_wan_random_seed_is_shared_between_ranks(self):
         dist = Mock()
         dist.is_initialized.return_value = True
-        with patch("worldaakit.models.wan2_2.random.randint", return_value=12345):
+        with patch("worldaakit.models.wan2p2.random.randint", return_value=12345):
             self.assertEqual(_wan_random_seed(-1, 0, dist), 12345)
         dist.broadcast_object_list.assert_called_once_with([12345], src=0)
         dist.reset_mock()
@@ -57,14 +57,14 @@ class PhysicsIQIntegrationTest(unittest.TestCase):
 
     def test_registry_and_all_physics_iq_examples_remain_compatible(self):
         registry = Registry.discover(strict=True)
-        self.assertIs(registry.model("seedance2.5"), Seedance25)
+        self.assertIs(registry.model("seedance2.5"), Seedance2p5)
         self.assertIs(registry.model("minimax-h3-fl2va"), MiniMaxH3FL2VA)
         self.assertIs(registry.benchmark("physics-iq-original"), PhysicsIQOriginal)
         configs = sorted((KIT / "examples" / "physics-iq-verified").glob("*.yaml"))
         self.assertTrue({
             "physics-iq-verified-smoke.yaml",
             "physics-iq-cosmos3-verified.yaml", "physics-iq-cosmos3-edge-verified.yaml",
-            "physics-iq-seedance25-verified.yaml", "physics-iq-minimax-h3-verified.yaml",
+            "physics-iq-seedance2.5-verified.yaml", "physics-iq-minimax-h3-verified.yaml",
             "physics-iq-lingbot-v2-verified.yaml", "physics-iq-verified.yaml",
         } <= {config.name for config in configs})
         for config in configs:

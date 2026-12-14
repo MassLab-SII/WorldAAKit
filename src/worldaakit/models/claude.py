@@ -28,7 +28,7 @@ class _Messages(HostedClient):
         return providers.completion(response)
 
 
-class ClaudeFable52(HostedChat):
+class ClaudeFable5p2(HostedChat):
     id = "claude-fable-5.2"
     name = "Claude Fable 5.2"
     key_env = "ANTHROPIC_API_KEY"

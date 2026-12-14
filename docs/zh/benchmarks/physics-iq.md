@@ -149,7 +149,7 @@ PYTHONPATH="$COSMOS3_REPO${PYTHONPATH:+:$PYTHONPATH}" "$COSMOS3_ENV/bin/python" 
 | Cosmos3 Nano | [physics-iq-cosmos3-nano-verified.yaml](../../../examples/physics-iq-verified/physics-iq-cosmos3-nano-verified.yaml) | 基础 BPP，121 帧、24 FPS、720、16:9、50 steps、guidance 3、shift 4.75、sigma max 80，去掉首帧 |
 | MiniMax H3 FL2VA | [physics-iq-minimax-h3-verified.yaml](../../../examples/physics-iq-verified/physics-iq-minimax-h3-verified.yaml) | 基础 BPP，请求 5 秒、短边 768、比例 auto，steps、guidance 使用服务默认值，帧数与 FPS 由服务决定 |
 | LingBot-World v2 causal-fast | [physics-iq-lingbot-v2-verified.yaml](../../../examples/physics-iq-verified/physics-iq-lingbot-v2-verified.yaml) | 基础 BPP，静止相机，请求 93 帧、16 FPS，`480*832` 面积上限，评分取前 80 帧，4 个原生采样时间点、shift 10，无单独 guidance 参数 |
-| Seedance 2.5 | [physics-iq-seedance25-verified.yaml](../../../examples/physics-iq-verified/physics-iq-seedance25-verified.yaml) | 基础 BPP，请求 5 秒、720p、比例 adaptive，帧数、FPS 和采样参数由服务决定 |
+| Seedance 2.5 | [physics-iq-seedance2.5-verified.yaml](../../../examples/physics-iq-verified/physics-iq-seedance2.5-verified.yaml) | 基础 BPP，请求 5 秒、720p、比例 adaptive，帧数、FPS 和采样参数由服务决定 |
 | Muse Video | [physics-iq-muse-video-verified.yaml](../../../examples/physics-iq-verified/physics-iq-muse-video-verified.yaml) | 基础 BPP，请求 5 秒、1280×720，帧数、FPS 和采样参数由服务决定 |
 | VPP2 Stage-1 | [physics-iq-vpp2-stage1-verified.yaml](../../../examples/physics-iq-verified/physics-iq-vpp2-stage1-verified.yaml) | 基础 BPP，33 帧、6 FPS、30 steps、guidance 4、shift 3、`max_area=99841`，评分取前 30 帧 |
 

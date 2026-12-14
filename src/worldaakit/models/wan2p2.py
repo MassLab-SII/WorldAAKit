@@ -16,7 +16,7 @@ from worldaakit.options import Option
 from worldaakit.protocols import IMAGE_TEXT_TO_VIDEO
 from worldaakit.runtime import OFFLINE, gpu_ids as _gpu_ids
 
-from ._backends.wan2_2.routes import BUCKETS as BUCKETS, ROUTES, _output_size as _output_size
+from ._backends.wan2p2.routes import BUCKETS as BUCKETS, ROUTES, _output_size as _output_size
 
 
 def _wan_random_seed(seed, rank, dist):
@@ -53,7 +53,7 @@ def _diffusers_checks(routes):
     )
 
 
-class Wan22TI2V5B(MediaModel):
+class Wan2p2TI2V5B(MediaModel):
     id = "wan2.2-ti2v-5b"
     name = "Wan2.2-TI2V-5B"
     default_checkpoint_repo = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
@@ -142,30 +142,30 @@ class Wan22TI2V5B(MediaModel):
         return generate
 
 
-class Wan22I2VA14B(Wan22TI2V5B):
+class Wan2p2I2VA14B(Wan2p2TI2V5B):
     """Wan2.2's two-expert I2V checkpoint through the shared Diffusers worker."""
 
     id = "wan2.2-i2v-a14b"
     name = "Wan2.2-I2V-A14B"
     default_checkpoint_repo = "Wan-AI/Wan2.2-I2V-A14B-Diffusers"
-    endpoints = {"i2v": Wan22TI2V5B.endpoints["i2v"]}
+    endpoints = {"i2v": Wan2p2TI2V5B.endpoints["i2v"]}
     metadata = {"backend": "diffusers", "pipelines": {"i2v": "WanImageToVideoPipeline"}}
 
 
-class Wan22T2VA14B(Wan22TI2V5B):
+class Wan2p2T2VA14B(Wan2p2TI2V5B):
     """Wan2.2's two-expert T2V checkpoint through the shared Diffusers worker."""
 
     id = "wan2.2-t2v-a14b"
     name = "Wan2.2-T2V-A14B"
     default_checkpoint_repo = "Wan-AI/Wan2.2-T2V-A14B-Diffusers"
-    endpoints = {"t2v": Wan22TI2V5B.endpoints["t2v"]}
+    endpoints = {"t2v": Wan2p2TI2V5B.endpoints["t2v"]}
     metadata = {"backend": "diffusers", "pipelines": {"t2v": "WanPipeline"}}
 
 
-__all__ = ['Wan22I2VA14B', 'Wan22T2VA14B', 'Wan22TI2V5B']
+__all__ = ['Wan2p2I2VA14B', 'Wan2p2T2VA14B', 'Wan2p2TI2V5B']
 
 
-class Wan22TI2V5BOfficial(Wan22TI2V5B):
+class Wan2p2TI2V5BOfficial(Wan2p2TI2V5B):
     """Wan2.2's native backend for strict reproduction and distributed inference."""
 
     id = "wan2.2-ti2v-5b-official"
@@ -191,9 +191,9 @@ class Wan22TI2V5BOfficial(Wan22TI2V5B):
         route = ROUTES[request.endpoint]
         import torch
 
-        from ._backends.wan2_2._vendor import WanTI2V
-        from ._backends.wan2_2._vendor.configs import WAN_CONFIGS
-        from ._backends.wan2_2._vendor.utils.utils import save_video
+        from ._backends.wan2p2._vendor import WanTI2V
+        from ._backends.wan2p2._vendor.configs import WAN_CONFIGS
+        from ._backends.wan2p2._vendor.utils.utils import save_video
 
         torch.cuda.set_device(0)
         pipeline = WanTI2V(
@@ -239,7 +239,7 @@ class Wan22TI2V5BOfficial(Wan22TI2V5B):
         return generate
 
 
-class Wan22I2VA14BOfficial(MediaModel):
+class Wan2p2I2VA14BOfficial(MediaModel):
     """The official Wan2.2 I2V-A14B implementation (bundled backend).
 
     The worker is launched once per evaluation and keeps the FSDP pipeline
@@ -307,10 +307,10 @@ class Wan22I2VA14BOfficial(MediaModel):
         from PIL import Image
 
         options = self.options
-        from ._backends.wan2_2._vendor import WanI2V
-        from ._backends.wan2_2._vendor.configs import MAX_AREA_CONFIGS, WAN_CONFIGS
-        from ._backends.wan2_2._vendor.distributed.util import init_distributed_group
-        from ._backends.wan2_2._vendor.utils.utils import save_video
+        from ._backends.wan2p2._vendor import WanI2V
+        from ._backends.wan2p2._vendor.configs import MAX_AREA_CONFIGS, WAN_CONFIGS
+        from ._backends.wan2p2._vendor.distributed.util import init_distributed_group
+        from ._backends.wan2p2._vendor.utils.utils import save_video
 
         rank = int(os.environ.get("RANK", "0"))
         world_size = int(os.environ.get("WORLD_SIZE", "1"))
@@ -398,4 +398,4 @@ class Wan22I2VA14BOfficial(MediaModel):
                 print(f"WARNING: NCCL teardown failed after generation: {error}", file=sys.stderr)
 
 
-__all__ = ['Wan22I2VA14BOfficial', 'Wan22TI2V5BOfficial']
+__all__ = ['Wan2p2I2VA14BOfficial', 'Wan2p2TI2V5BOfficial']

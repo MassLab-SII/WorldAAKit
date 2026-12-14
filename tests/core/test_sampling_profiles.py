@@ -13,7 +13,7 @@ from PIL import Image
 
 from worldaakit.benchmarks.vbench2 import ALL_DIMENSIONS, VBench2
 from worldaakit.io import write_json
-from worldaakit.models import wan2_2 as wan22
+from worldaakit.models import wan2p2
 
 
 class SamplingProfileTest(unittest.TestCase):
@@ -69,17 +69,17 @@ class SamplingProfileTest(unittest.TestCase):
     def test_wan_aspect_ratio_and_model_specific_alignment(self):
         # Table 22 reports these modal landscape sizes, not fixed image shapes.
         self.assertEqual(
-            wan22._output_size(1920, 1080, 1280 * 704, 32, mode="floor"), (1248, 704)
+            wan2p2._output_size(1920, 1080, 1280 * 704, 32, mode="floor"), (1248, 704)
         )
         self.assertEqual(
-            wan22._output_size(1920, 1080, 832 * 480, 16, mode="floor"), (832, 464)
+            wan2p2._output_size(1920, 1080, 832 * 480, 16, mode="floor"), (832, 464)
         )
         self.assertEqual(
-            wan22._output_size(1080, 1920, 832 * 480, 16, mode="floor"), (464, 832)
+            wan2p2._output_size(1080, 1920, 832 * 480, 16, mode="floor"), (464, 832)
         )
-        self.assertEqual(wan22._output_size(1280, 704, 1280 * 704), (1280, 704))
+        self.assertEqual(wan2p2._output_size(1280, 704, 1280 * 704), (1280, 704))
         with self.assertRaisesRegex(ValueError, "resize_mode"):
-            wan22._output_size(1920, 1080, 832 * 480, mode="typo")
+            wan2p2._output_size(1920, 1080, 832 * 480, mode="typo")
 
     def test_wan_scheduler_overrides_reach_pipeline_and_do_not_leak(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -144,7 +144,7 @@ class SamplingProfileTest(unittest.TestCase):
             with (
                 patch.dict(sys.modules, modules),
             ):
-                model = wan22.Wan22TI2V5B({"checkpoint": job["model"]["checkpoint"], **job["model"]["options"]})
+                model = wan2p2.Wan2p2TI2V5B({"checkpoint": job["model"]["checkpoint"], **job["model"]["options"]})
                 generate = model._load_generator(as_request(job["requests"][0]))
                 for item in job["requests"]:
                     generate(as_request(item), Path(item["output_path"]))
@@ -160,10 +160,10 @@ class SamplingProfileTest(unittest.TestCase):
             self.assertEqual(pipeline.call_args.kwargs["height"], 464)
 
     def test_wan_rejects_unsupported_scheduler_settings(self):
-        self.assertIsNone(wan22.scheduler_options({}))
+        self.assertIsNone(wan2p2.scheduler_options({}))
         for params in ({"solver": "typo"}, {"shift": 0}, {"shift": float("nan")}):
             with self.subTest(params=params), self.assertRaises(ValueError):
-                wan22.scheduler_options(params)
+                wan2p2.scheduler_options(params)
 
 
 if __name__ == "__main__":

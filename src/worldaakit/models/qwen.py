@@ -42,14 +42,14 @@ class _Qwen(HostedChat):
         return {}
 
 
-class Qwen38_27B(_Qwen):
+class Qwen3p8_27B(_Qwen):
     id = "qwen3.8-27b"
     name = "Qwen3.8-27B"
     options = {"model": Option(str, default=id)}
     layout = ("qwen3_5", 5120, 64)
 
 
-class Qwen35_9B(_Qwen):
+class Qwen3p5_9B(_Qwen):
     id = "qwen3.5-9b"
     name = "Qwen3.5-9B"
     options = {"model": Option(str, default=id)}

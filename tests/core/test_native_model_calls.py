@@ -19,7 +19,7 @@ from worldaakit._engine.worker import WorkerContext
 from worldaakit.models import cosmos3_official as _cosmos3_official
 from worldaakit.models._shared.media import MediaModel
 from worldaakit.models.lingbot_world_v2 import LingBotWorldV2CausalFast, LingBotWorldV2CausalPretrain, SOURCE_REVISION
-from worldaakit.models.wan2_2 import Wan22I2VA14BOfficial
+from worldaakit.models.wan2p2 import Wan2p2I2VA14BOfficial
 
 
 class PartialMediaModel(MediaModel):
@@ -182,12 +182,12 @@ class NativeModelCallTest(unittest.TestCase):
     def test_wan_a14b_keeps_native_paths_and_one_distributed_group(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            model = Wan22I2VA14BOfficial({"checkpoint": directory, "environment": "wan-env"})
+            model = Wan2p2I2VA14BOfficial({"checkpoint": directory, "environment": "wan-env"})
             spec = model.execution["predict"]
             self.assertEqual((spec.launcher, spec.gpus_per_replica, spec.shard), ("torchrun", 4, False))
             request = as_request({"inputs": {"prompt": {"data": "go"}, "image": {"uri": "/image.png"}}})
             self.assertIsNone(spec.cwd)
-            with patch("worldaakit.models.wan2_2.checkpoint_identity", return_value={}):
+            with patch("worldaakit.models.wan2p2.checkpoint_identity", return_value={}):
                 model.start(SimpleNamespace(run_dir=root))
             output = model._output_path(model._batch_directory(), request)
             self.assertEqual(output, root / "model" / model.id / f"{stable_hash(request.to_dict())[:16]}.mp4")
@@ -216,10 +216,10 @@ class NativeModelCallTest(unittest.TestCase):
                 modules = {
                     "torch": SimpleNamespace(distributed=dist, cuda=MagicMock()),
                     "torch.distributed": dist,
-                    "worldaakit.models._backends.wan2_2._vendor": SimpleNamespace(WanI2V=MagicMock(return_value=pipeline)),
-                    "worldaakit.models._backends.wan2_2._vendor.configs": SimpleNamespace(WAN_CONFIGS={"i2v-A14B": config}, MAX_AREA_CONFIGS={"480*832": 399360}),
-                    "worldaakit.models._backends.wan2_2._vendor.distributed.util": SimpleNamespace(init_distributed_group=MagicMock()),
-                    "worldaakit.models._backends.wan2_2._vendor.utils.utils": SimpleNamespace(save_video=MagicMock()),
+                    "worldaakit.models._backends.wan2p2._vendor": SimpleNamespace(WanI2V=MagicMock(return_value=pipeline)),
+                    "worldaakit.models._backends.wan2p2._vendor.configs": SimpleNamespace(WAN_CONFIGS={"i2v-A14B": config}, MAX_AREA_CONFIGS={"480*832": 399360}),
+                    "worldaakit.models._backends.wan2p2._vendor.distributed.util": SimpleNamespace(init_distributed_group=MagicMock()),
+                    "worldaakit.models._backends.wan2p2._vendor.utils.utils": SimpleNamespace(save_video=MagicMock()),
                 }
                 job = {"model": {"checkpoint": directory},
                        "responses": str(root / "responses.json"), "requests": [{
@@ -231,7 +231,7 @@ class NativeModelCallTest(unittest.TestCase):
                     patch.dict(os.environ, {"RANK": str(rank), "LOCAL_RANK": str(rank), "WORLD_SIZE": "2"}),
                     self.assertRaisesRegex(RuntimeError, "collective failed"),
                 ):
-                    model = Wan22I2VA14BOfficial({"checkpoint": directory})
+                    model = Wan2p2I2VA14BOfficial({"checkpoint": directory})
                     item = as_request(job["requests"][0])
                     generate = model._load_generator(item)
                     generate(item, root / "video.mp4")

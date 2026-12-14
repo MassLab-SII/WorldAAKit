@@ -219,7 +219,7 @@ class IntegrationTest(unittest.TestCase):
         self.assertIn("dreamgenbench", registry.benchmark_ids())
         selection = {}
         with patch.dict(os.environ, selection):
-            config = load_suite(Path(__file__).resolve().parents[2] / "examples/dreamgenbench/wan22-5b.yaml")
+            config = load_suite(Path(__file__).resolve().parents[2] / "examples/dreamgenbench/wan2.2-5b.yaml")
         self.assertEqual(len(config.runs), 1)
         run = config.runs[0]
         self.assertEqual(run.benchmark.id, "dreamgenbench")

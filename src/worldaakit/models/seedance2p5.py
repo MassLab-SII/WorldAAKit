@@ -37,7 +37,7 @@ from worldaakit.contracts import Artifact, ArtifactBundle, Operation
 from worldaakit.io import read_json, stable_hash, write_json
 from worldaakit.protocols import IMAGE_TEXT_TO_VIDEO, TEXT_TO_VIDEO
 
-from ._backends.seedance2_5.first_frame import image_url
+from ._backends.seedance2p5.first_frame import image_url
 from worldaakit.options import Option
 from worldaakit.runtime import Runtime
 
@@ -283,7 +283,7 @@ def inspect_video(path):
     return media
 
 
-class Seedance25(AsyncModelAdapter):
+class Seedance2p5(AsyncModelAdapter):
     manages_submission_policy = True
     id = "seedance2.5"
     name = "Doubao Seedance 2.5"
@@ -823,4 +823,4 @@ class Seedance25(AsyncModelAdapter):
         super().close()
 
 
-__all__ = ['Seedance25']
+__all__ = ['Seedance2p5']

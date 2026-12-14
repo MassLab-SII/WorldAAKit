@@ -187,7 +187,7 @@ worldaakit run "${args[@]}" --preflight
 
 ### Qwen3.8-27B / 托管 VLM × LIBERO（Chat 反馈路线）
 
-直接运行 [qwen38_27b_libero_feedback.yaml](../../../examples/libero/qwen38_27b_libero_feedback.yaml)（本地 `hf-chat`，示例加载 Qwen3.8-27B）或 [api_libero_feedback.yaml](../../../examples/libero/api_libero_feedback.yaml)（托管 `openai-chat`），框架自动绑定 `chat` 契约并启用内置测量反馈脚手架。
+直接运行 [qwen3.8-27b_libero_feedback.yaml](../../../examples/libero/qwen3.8-27b_libero_feedback.yaml)（本地 `hf-chat`，示例加载 Qwen3.8-27B）或 [api_libero_feedback.yaml](../../../examples/libero/api_libero_feedback.yaml)（托管 `openai-chat`），框架自动绑定 `chat` 契约并启用内置测量反馈脚手架。
 
 ## 配置清单
 
@@ -223,7 +223,7 @@ worldaakit suite run --config examples/libero/pi05_libero_unified.yaml --preflig
 
 | 预设 | 配置 | 模型与设置 |
 |---|---|---|
-| 本地 Qwen3.8-27B | [qwen38_27b_libero_feedback.yaml](../../../examples/libero/qwen38_27b_libero_feedback.yaml) | `hf-chat`（本地 BF16，`display_name: qwen3.8-27b`），`feedback_protocol: A1`，`memory: true`，每任务 50 回合 |
+| 本地 Qwen3.8-27B | [qwen3.8-27b_libero_feedback.yaml](../../../examples/libero/qwen3.8-27b_libero_feedback.yaml) | `hf-chat`（本地 BF16，`display_name: qwen3.8-27b`），`feedback_protocol: A1`，`memory: true`，每任务 50 回合 |
 | 托管 OpenAI 兼容 API | [api_libero_feedback.yaml](../../../examples/libero/api_libero_feedback.yaml) | `openai-chat`（支持 `request_profile`: `deepseek` / `kimi` / `minimax`），`feedback_protocol: A1` |
 | 严格 JSON 反馈协议 A | [api_libero_feedback_protocol_a.yaml](../../../examples/libero/api_libero_feedback_protocol_a.yaml) | `openai-chat`（如 `gpt-6-astra`），`feedback_protocol: A`，每任务 10 回合 |
 

@@ -52,7 +52,7 @@ Upstream API references: [Official Tutorial](https://docs.volcengine.com/docs/ar
 ### Per-Benchmark Duration Notes
 
 - **WorldModelBench / PhyGround**: `duration` is omitted by default to use the server's default duration. Note the endpoint, default settings, and actual output duration when reporting scores.
-- **Physics-IQ**: Scores only the first 5 seconds and errors on videos shorter than 5 seconds, so [physics-iq-seedance25-verified.yaml](../../../examples/physics-iq-verified/physics-iq-seedance25-verified.yaml) explicitly sets `model.parameters: {duration: 5, seed: -1}` (leaving randomness to the server).
+- **Physics-IQ**: Scores only the first 5 seconds and errors on videos shorter than 5 seconds, so [physics-iq-seedance2.5-verified.yaml](../../../examples/physics-iq-verified/physics-iq-seedance2.5-verified.yaml) explicitly sets `model.parameters: {duration: 5, seed: -1}` (leaving randomness to the server).
 
 ## Public Configs and CPU/GPU Split Execution
 
@@ -104,7 +104,7 @@ The following options belong under `model.options`:
 
 ## Content Moderation Rejections and Scoring Notes
 
-Following the [official error code reference](https://docs.volcengine.com/docs/ark/error-codes?lang=zh), the adapter recognizes only structured moderation rejections defined in `CONTENT_REJECTION_CODES` in `models/seedance2_5.py` (including likeness privacy and copyright restrictions), plus embedded official moderation codes/verbatim error sentences from `/v1` gateways—ordinary errors whose text merely mentions sensitive words are never misclassified as rejections.
+Following the [official error code reference](https://docs.volcengine.com/docs/ark/error-codes?lang=zh), the adapter recognizes only structured moderation rejections defined in `CONTENT_REJECTION_CODES` in `models/seedance2p5.py` (including likeness privacy and copyright restrictions), plus embedded official moderation codes/verbatim error sentences from `/v1` gateways—ordinary errors whose text merely mentions sensitive words are never misclassified as rejections.
 
 - Moderation rejections are persisted with receipts and never re-submitted on resume. The evaluation stage scores the remaining succeeded samples without counting rejected samples in the denominator or assigning them zero scores.
 - `metadata.generation_coverage` in `result.json` records counts of selected, scored, and rejected samples, coverage ratio, rejected IDs, error codes, and reasons. Timeout exclusions are recorded separately under `skipped_cases`.

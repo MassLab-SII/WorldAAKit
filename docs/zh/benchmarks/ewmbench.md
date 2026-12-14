@@ -22,11 +22,11 @@ tar -xf "$WORLDAAKIT_DATA/ewmbench/gt_dataset.tar" -C "$WORLDAAKIT_DATA/ewmbench
 
 ## 运行
 
-在仓库根目录执行，先按[现成配置](../../../examples/ewmbench/wan22-5b.yaml)设置数据、模型、评分权重与环境变量：
+在仓库根目录执行，先按[现成配置](../../../examples/ewmbench/wan2.2-5b.yaml)设置数据、模型、评分权重与环境变量：
 
 ```bash
-worldaakit suite setup --config examples/ewmbench/wan22-5b.yaml
-worldaakit suite run --config examples/ewmbench/wan22-5b.yaml --preflight
+worldaakit suite setup --config examples/ewmbench/wan2.2-5b.yaml
+worldaakit suite run --config examples/ewmbench/wan2.2-5b.yaml --preflight
 ```
 
 生成模型为 Wan2.2-TI2V-5B，评分与 caption 裁判使用独立环境。结果分别报告四类指标。

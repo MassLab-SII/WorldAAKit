@@ -20,7 +20,7 @@ from worldaakit.api.driver import GenerationRejected
 from worldaakit.cli import load_env, main
 from worldaakit.contracts import Artifact, ArtifactBundle, Operation
 from worldaakit.io import read_json, write_json
-from worldaakit.models.seedance2_5 import Seedance25
+from worldaakit.models.seedance2p5 import Seedance2p5
 from worldaakit.registry import Registry
 from worldaakit.runner import EvaluationRunner
 from worldaakit.suite import SuiteRunner, load_suite
@@ -458,7 +458,7 @@ class SeedanceSplitTest(SplitRunMixin, unittest.TestCase):
                     return io.BytesIO(json.dumps(task).encode())
                 return io.BytesIO(owner.video.read_bytes())
 
-        class FakeSeedance(Seedance25):
+        class FakeSeedance(Seedance2p5):
             def start(self, context):
                 super().start(context)
                 self._http.opener = Transport()
@@ -476,7 +476,7 @@ class SeedanceSplitTest(SplitRunMixin, unittest.TestCase):
             "max_retries": 0, "poll_interval_seconds": 0.001, "submit_interval_seconds": 0,
             **self.model_options, **runtime,
         }
-        return self.write_suite(name, [{"id": Seedance25.id, "options": options}],
+        return self.write_suite(name, [{"id": Seedance2p5.id, "options": options}],
                                 [{"id": benchmark.id, "options": {"data": str(self.data)}}])
 
     def infer(self, **runtime):
@@ -507,8 +507,8 @@ class SeedanceSplitTest(SplitRunMixin, unittest.TestCase):
                 self.assertNotIn("fixture-secret", path.read_text(), path)
         moved = self.remove_inference_machine()
         with (
-            patch.object(Seedance25, "__init__", side_effect=AssertionError("no API adapter")),
-            patch.object(Seedance25, "start", side_effect=AssertionError("no API start")),
+            patch.object(Seedance2p5, "__init__", side_effect=AssertionError("no API adapter")),
+            patch.object(Seedance2p5, "start", side_effect=AssertionError("no API start")),
         ):
             first = self.judge(moved)
             again = self.judge(moved)
@@ -602,7 +602,7 @@ class SeedanceSplitTest(SplitRunMixin, unittest.TestCase):
         self.assertEqual(len(self.posts), 6)
         self.assertTrue(all(path.read_bytes() == data for path, data in receipts.items()))
         moved = self.remove_inference_machine()
-        with patch.object(Seedance25, "__init__", side_effect=AssertionError("no API adapter")):
+        with patch.object(Seedance2p5, "__init__", side_effect=AssertionError("no API adapter")):
             scored = self.judge(moved)
         self.assertTrue(scored["success"], scored)
         self.assertEqual(SplitFixture.scored, [["case-3", "case-4", "case-5"]])

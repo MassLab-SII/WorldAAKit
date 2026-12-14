@@ -509,7 +509,7 @@ class IntegrationTest(unittest.TestCase):
         self.assertIn("wbench", registry.benchmark_ids())
         selection = {"VLM_MODEL_NAME": "kimi-k2.6", "VLM_API_URL": "https://judge.example/v1"}
         with patch.dict(os.environ, selection):
-            config = load_suite(Path(__file__).resolve().parents[2] / "examples/wbench/wan22-5b.yaml")
+            config = load_suite(Path(__file__).resolve().parents[2] / "examples/wbench/wan2.2-5b.yaml")
         self.assertEqual(len(config.runs), 1)
         run = config.runs[0]
         self.assertEqual(run.benchmark.id, "wbench")

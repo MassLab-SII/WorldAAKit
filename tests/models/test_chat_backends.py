@@ -12,7 +12,7 @@ from worldaakit import Artifact, BenchmarkAdapter, Request, Runtime
 from worldaakit._engine.rollout import _lane_models, lane_specs
 from worldaakit.api.http import HttpClient
 from worldaakit.api.vllm import VllmServer
-from worldaakit.models.qwen import Qwen35_9B
+from worldaakit.models.qwen import Qwen3p5_9B
 from worldaakit.protocols import CHAT
 from worldaakit.registry import Registry
 from worldaakit.runner import EvaluationRunner, LocalContext, ScoringSession
@@ -85,12 +85,12 @@ def test_explicit_api_effort_wins(registry, name, tmp_path, calls):
 
 def test_api_effort_respects_template_and_profile_overrides(tmp_path, calls):
     for extra in ({"reasoning_effort": "medium"}, {"chat_template_kwargs": {"reasoning_effort": "low"}}):
-        with Qwen35_9B({**API, "extra_body": extra}) as model:
+        with Qwen3p5_9B({**API, "extra_body": extra}) as model:
             model.start(LocalContext(tmp_path, history_root=tmp_path))
             model.invoke(QUESTION)
     assert calls[0][1]["reasoning_effort"] == "medium"
     assert "reasoning_effort" not in calls[1][1]
-    with Qwen35_9B({**API, "request_profile": "deepseek"}) as model:
+    with Qwen3p5_9B({**API, "request_profile": "deepseek"}) as model:
         model.start(LocalContext(tmp_path, history_root=tmp_path))
         model.invoke(replace(QUESTION, parameters={"reasoning_effort": "low"}))
     assert calls[2][1]["reasoning_effort"] == "low"
@@ -100,7 +100,7 @@ def test_api_effort_respects_template_and_profile_overrides(tmp_path, calls):
 def test_template_effort_survives_rewrite_and_request_override(tmp_path, calls, profile):
     template = {"enable_thinking": True, "reasoning_effort": "low"}
     options = {**API, "request_profile": profile, "extra_body": {"chat_template_kwargs": template}}
-    with Qwen35_9B(options) as model:
+    with Qwen3p5_9B(options) as model:
         model.start(LocalContext(tmp_path, history_root=tmp_path))
         for effort in (None, "medium", None):
             parameters = {"reasoning_effort": effort} if effort else {}
@@ -183,7 +183,7 @@ def test_optional_message_content_survives_video_expansion(tmp_path, calls):
     inputs = {"messages": Artifact.value("core.json", messages),
               "videos": (Artifact.file("core.video", tmp_path / "input.mp4"),)}
     with patch("worldaakit.models._shared.hosted_chat.sample_video", return_value=[(0, 0, "data:image/png;base64,QQ==")]), \
-            Qwen35_9B(API) as model:
+            Qwen3p5_9B(API) as model:
         model.start(LocalContext(tmp_path, history_root=tmp_path))
         model.invoke(replace(QUESTION, inputs=inputs))
     assert calls[0][1]["messages"][0] == {"role": "system"}
@@ -228,7 +228,7 @@ def test_direct_batch_keeps_concurrent_exchanges_separate(tmp_path, monkeypatch)
         return {"choices": [{"message": {"role": "assistant", "content": text}}]}
 
     monkeypatch.setattr(HttpClient, "json", respond)
-    with Qwen35_9B({**API, "record_exchange": True}) as model:
+    with Qwen3p5_9B({**API, "record_exchange": True}) as model:
         model.start(LocalContext(tmp_path, history_root=tmp_path))
         requests = [replace(QUESTION, id=str(i), inputs={
             "messages": Artifact.value("core.json", [{"role": "user", "content": str(i)}])}) for i in range(6)]
@@ -241,7 +241,7 @@ def test_direct_batch_keeps_concurrent_exchanges_separate(tmp_path, monkeypatch)
 def test_scorer_records_deployment_on_first_call_and_replay(tmp_path, calls):
     context = LocalContext(tmp_path, history_root=tmp_path)
     for _ in range(2):
-        model = Qwen35_9B({**API, "model": "qa-alias"})
+        model = Qwen3p5_9B({**API, "model": "qa-alias"})
         session = ScoringSession("judge", model, "chat", ("message",), {}, context=context)
         try:
             result = session.invoke({"messages": MESSAGES})
@@ -282,9 +282,9 @@ def test_claude_partial_usage(registry, tmp_path, usage, expected):
 
 
 def test_qwen_external_service_credentials_and_template(tmp_path, calls):
-    remote = Qwen35_9B({**API, "base_url": "https://example.org/v1"})
+    remote = Qwen3p5_9B({**API, "base_url": "https://example.org/v1"})
     assert remote.runtime_for_run().secrets == ("QWEN_API_KEY",)
-    with Qwen35_9B({**API, "enable_thinking": True, "extra_body": {"top_p": 0.9}}) as model:
+    with Qwen3p5_9B({**API, "enable_thinking": True, "extra_body": {"top_p": 0.9}}) as model:
         assert not model.runtime_for_run().secrets
         model.start(LocalContext(tmp_path, history_root=tmp_path))
         model.invoke(QUESTION)
@@ -308,7 +308,7 @@ def test_qwen_external_service_credentials_and_template(tmp_path, calls):
 ])
 def test_invalid_backend_options(options, match):
     with pytest.raises(ValueError, match=match):
-        Qwen35_9B(options)
+        Qwen3p5_9B(options)
 
 
 @pytest.mark.parametrize("pinned", [False, True])
@@ -318,7 +318,7 @@ def test_libero_lanes_resolve_parallelism_after_overrides(registry, checkpoint, 
     if pinned:
         lanes[0]["model"]["gpus"] = "2,3"
         lanes[1]["model"]["gpus"] = "0,1"
-    runner = EvaluationRunner(registry=registry, benchmark="libero", model=Qwen35_9B.id,
+    runner = EvaluationRunner(registry=registry, benchmark="libero", model=Qwen3p5_9B.id,
                               model_options={"checkpoint": checkpoint, "gpus": "0,1,2,3", "gpus_per_worker": 1},
                               benchmark_options={"lanes": lanes})
     base = runner.model
@@ -340,7 +340,7 @@ def test_libero_lanes_resolve_parallelism_after_overrides(registry, checkpoint, 
     ([{}, {"gpus_per_worker": 2}], ["0", "1,2"]),
 ])
 def test_mixed_lane_sizes_use_only_assigned_gpus(checkpoint, overrides, expected):
-    base = Qwen35_9B({"checkpoint": checkpoint, "gpus": "0,1,2", "tensor_parallel_size": 1})
+    base = Qwen3p5_9B({"checkpoint": checkpoint, "gpus": "0,1,2", "tensor_parallel_size": 1})
     workers = _lane_models(base, [{"model": item} for item in overrides])
     assert [worker.options["gpus"] for worker in workers] == expected
     assert [worker.execution["predict"].gpus for worker in workers] == expected
@@ -348,13 +348,13 @@ def test_mixed_lane_sizes_use_only_assigned_gpus(checkpoint, overrides, expected
 
 
 def test_lane_gpu_shortage_fails_before_launch(checkpoint):
-    base = Qwen35_9B({"checkpoint": checkpoint, "gpus": "0,1,2"})
+    base = Qwen3p5_9B({"checkpoint": checkpoint, "gpus": "0,1,2"})
     with pytest.raises(ValueError, match="exceed"):
         _lane_models(base, [{"model": {"gpus_per_worker": 2}}] * 2)
 
 
 def test_local_worker_roundtrip(checkpoint, tmp_path, calls):
-    model = Qwen35_9B({"checkpoint": checkpoint, "gpus": "2,3,4,5", "gpus_per_worker": 2,
+    model = Qwen3p5_9B({"checkpoint": checkpoint, "gpus": "2,3,4,5", "gpus_per_worker": 2,
                        "environment": "test-vllm", "server_args": ["--enforce-eager"]})
     spec = model.execution["predict"]
     assert spec.shard and spec.gpus == "2,3,4,5" and spec.gpus_per_replica == 2
@@ -364,7 +364,7 @@ def test_local_worker_roundtrip(checkpoint, tmp_path, calls):
             patch("worldaakit.api.vllm.free_port", return_value=40001), \
             patch("worldaakit.api.vllm.wait_for_server") as wait:
         launch.return_value.poll.return_value = None
-        with Qwen35_9B(model.options) as worker:
+        with Qwen3p5_9B(model.options) as worker:
             worker.start(LocalContext(tmp_path, history_root=tmp_path))
             with pytest.raises(RuntimeError, match="already started"):
                 worker.start(LocalContext(tmp_path / "other", history_root=tmp_path))
@@ -393,7 +393,7 @@ def test_foreign_health_endpoint_is_rejected_and_retried_once(checkpoint, tmp_pa
             patch("worldaakit.api.vllm.build_opener") as opener, \
             patch("worldaakit.api.vllm._owned_listener", side_effect=[False, True]):
         opener.return_value.open.return_value.__enter__.return_value.status = 200
-        with Qwen35_9B({"checkpoint": checkpoint}) as model:
+        with Qwen3p5_9B({"checkpoint": checkpoint}) as model:
             model.start(LocalContext(tmp_path, history_root=tmp_path))
             first.terminate.assert_called_once()
             assert model.client.http.base_url == "http://127.0.0.1:40002/v1"
@@ -407,7 +407,7 @@ def test_failed_start_reaps_server(checkpoint, tmp_path):
         process = launch.return_value
         process.poll.return_value = None
         process.wait.side_effect = [subprocess.TimeoutExpired("vllm", 10), 0]
-        with Qwen35_9B({"checkpoint": checkpoint}) as model, pytest.raises(TimeoutError):
+        with Qwen3p5_9B({"checkpoint": checkpoint}) as model, pytest.raises(TimeoutError):
             model.start(LocalContext(tmp_path, history_root=tmp_path))
         process.terminate.assert_called_once()
         process.kill.assert_called_once()
@@ -425,9 +425,9 @@ class Question(BenchmarkAdapter):
 
 def question_runner(tmp_path, options, **kwargs):
     registry = Registry()
-    registry.register_model(Qwen35_9B, source="test")
+    registry.register_model(Qwen3p5_9B, source="test")
     registry.register_benchmark(Question, source="test")
-    return EvaluationRunner(model=Qwen35_9B.id, benchmark=Question.id, model_options=options,
+    return EvaluationRunner(model=Qwen3p5_9B.id, benchmark=Question.id, model_options=options,
                             registry=registry, output_dir=tmp_path, stop_after="predict", **kwargs)
 
 
@@ -443,7 +443,7 @@ def test_resume_reuses_existing_samples_across_deployments(checkpoint, tmp_path,
     assert extended.run()["success"]
     rows = (extended.run_dir / "artifacts/predictions.jsonl").read_text().splitlines()
     assert [json.loads(row)["provenance"]["backend"] for row in rows] == ["vllm", "api"]
-    assert [body["model"] for _, body in calls] == [Qwen35_9B.id, "new"]
+    assert [body["model"] for _, body in calls] == [Qwen3p5_9B.id, "new"]
 
 
 def test_resume_separates_named_experiments(tmp_path, calls):

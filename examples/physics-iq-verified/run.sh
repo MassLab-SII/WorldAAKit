@@ -55,7 +55,7 @@ case "$profile" in
     export GENERATION_GPUS="${GENERATION_GPUS:-0,1,2,3,4,5,6,7}"
     ;;
   seedance)
-    config=physics-iq-seedance25-verified.yaml
+    config=physics-iq-seedance2.5-verified.yaml
     : "${SEEDANCE_BASE_URL:?Set the gateway used by your Seedance provider}"
     [[ "${CONFIRM_PAID_GENERATION:-}" == 1 ]] || {
       echo 'Seedance submits paid API tasks. Set CONFIRM_PAID_GENERATION=1 to run.' >&2

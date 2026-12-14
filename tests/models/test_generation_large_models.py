@@ -15,9 +15,9 @@ from worldaakit.contracts import Artifact, Request
 from worldaakit.io import read_json, write_json
 from worldaakit._engine.invocation import invoke_model
 from worldaakit.models.minimax_h3 import MiniMaxH3
-from worldaakit.models.wan2_2 import Wan22I2VA14B
-from worldaakit.models.wan2_2 import Wan22T2VA14B
-from worldaakit.models import minimax_h3, wan2_2 as wan22
+from worldaakit.models.wan2p2 import Wan2p2I2VA14B
+from worldaakit.models.wan2p2 import Wan2p2T2VA14B
+from worldaakit.models import minimax_h3, wan2p2
 
 
 def request(mode="t2v", **parameters):
@@ -31,14 +31,14 @@ class LargeModelTest(unittest.TestCase):
     def test_wan_preflight_checks_the_bound_route_dependencies(self):
         for endpoint, pipeline in (("t2v", "WanPipeline"), ("i2v", "WanImageToVideoPipeline")):
             with self.subTest(endpoint=endpoint):
-                model = wan22.Wan22TI2V5B()
+                model = wan2p2.Wan2p2TI2V5B()
                 model.bound_protocol = model.spec().endpoint(endpoint).protocol
                 checks = model.runtime_for_run().checks
                 self.assertIn("from diffusers import AutoencoderKLWan, " + pipeline, checks)
                 self.assertEqual(any("basic_clean" in check for check in checks), endpoint == "i2v")
 
     def test_wan14b_has_only_its_native_endpoint_and_uses_shared_worker(self):
-        for model, endpoint in ((Wan22T2VA14B, "t2v"), (Wan22I2VA14B, "i2v")):
+        for model, endpoint in ((Wan2p2T2VA14B, "t2v"), (Wan2p2I2VA14B, "i2v")):
             self.assertEqual(set(model.spec().endpoints), {endpoint})
             instance = model({"checkpoint": "/ckpt"})
             self.assertEqual(instance.execution["predict"].runtime, instance.runtime_id)
@@ -270,7 +270,7 @@ class LargeModelTest(unittest.TestCase):
                 with (
                     patch.dict(sys.modules, modules),
                 ):
-                    wan22.Wan22TI2V5B({"checkpoint": "/models/Wan"})._load_generator(as_request(item))(as_request(item), Path(item["output_path"]))
+                    wan2p2.Wan2p2TI2V5B({"checkpoint": "/models/Wan"})._load_generator(as_request(item))(as_request(item), Path(item["output_path"]))
                 if parameters:
                     self.assertEqual(pipeline.call_args.kwargs["guidance_scale_2"], 3.0)
                 else:

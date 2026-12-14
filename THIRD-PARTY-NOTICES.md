@@ -6,7 +6,7 @@ WorldAAKit-authored code is licensed under [Apache-2.0](LICENSE). The following 
 
 | Component and material | License | Copyright or notice |
 |---|---|---|
-| [Wan2.2](https://github.com/Wan-Video/Wan2.2/tree/42bf4cfaa384bc21833865abc2f9e6c0e67233dc) inference code in `models/_backends/wan2_2/_vendor/`, with adapted entry points | Apache-2.0 | Copyright 2024-2025 The Alibaba Wan Team Authors. Solver utilities (`fm_solvers.py`, `fm_solvers_unipc.py`) are adapted from Hugging Face `diffusers` (Apache-2.0). |
+| [Wan2.2](https://github.com/Wan-Video/Wan2.2/tree/42bf4cfaa384bc21833865abc2f9e6c0e67233dc) inference code in `models/_backends/wan2p2/_vendor/`, with adapted entry points | Apache-2.0 | Copyright 2024-2025 The Alibaba Wan Team Authors. Solver utilities (`fm_solvers.py`, `fm_solvers_unipc.py`) are adapted from Hugging Face `diffusers` (Apache-2.0). |
 | NVIDIA Cosmos3 Policy preprocessing (`compat/image_augmentation.py`, `libero/preprocessing.py`) and MCQ rule extractor (`benchmarks/_shared/nvidia_mcq_extract.py`) | OpenMDW-1.1 | Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. |
 | [VBench 2.0](https://github.com/Vchitect/VBench/tree/fd18b3d055cb0fc6f066ca90fe2c3c8cbb698490) adapted evaluators | Apache-2.0 | Copyright VBench2 Authors. The Human Identity backend references [ronghuaiyang’s ArcFace implementation](https://github.com/ronghuaiyang/arcface-pytorch). Multi-View Consistency references [Xuanyi Li’s SoraGeoEvaluate](https://github.com/meteorshowers/Sora-Generates-Videos-with-Stunning-Geometrical-Consistency). |
 | RAFT optical flow in VBench 2.0 | BSD-3-Clause | [Princeton Vision & Learning Lab notice](#bsd-3-clause-license-raft) |

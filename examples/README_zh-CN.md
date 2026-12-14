@@ -4,7 +4,7 @@
 |---|---|
 | T1 世界基础理解 | [CV-Bench](cv-bench/cosmos3-edge.yaml) · [其他 T1 配置](#t1-世界基础理解) |
 | T2 世界生成与未来预测 | [WorldModelBench](worldmodelbench/) · [PhyGround](phyground/) · [VBench 2.0](vbench2/) · [Physics-IQ](physics-iq-verified/) |
-| T3 交互式世界响应 | [StEvo 生成并评分](stevo/stevo-wan22-qwen.yaml) · [WBench](wbench/) · [EWMBench](ewmbench/) · [DreamGen Bench](dreamgenbench/) · [WorldOlympiad 模板](worldolympiad/template.yaml) · [RBench 生成与评分](rbench/README.md) · [World-in-World](world-in-world/README.md) |
+| T3 交互式世界响应 | [StEvo 生成并评分](stevo/stevo-wan2.2-qwen.yaml) · [WBench](wbench/) · [EWMBench](ewmbench/) · [DreamGen Bench](dreamgenbench/) · [WorldOlympiad 模板](worldolympiad/template.yaml) · [RBench 生成与评分](rbench/README.md) · [World-in-World](world-in-world/README.md) |
 | T4 动作推断、规划与应用效用 | [VidMan (CALVIN)](vidman-calvin/) · [LIBERO](libero/) · [RoboTwin 2.0](robotwin2/) · [RoboDojo](robodojo/) |
 
 如需一次运行多个视频生成基准，请参考[生成套件](suites/generation-benchmarks.yaml)。首次安装可用 [Mock](mock/suite.yaml) 自检。
@@ -52,7 +52,7 @@ YAML 中的相对路径相对于配置文件所在目录。
 | MiniMax H3 FL2VA | 40.07 | 基础 BPP | [MiniMax](physics-iq-verified/physics-iq-minimax-h3-verified.yaml) |
 | Wan2.2 I2V A14B | 33.48 | 基础 BPP | [Wan](physics-iq-verified/physics-iq-verified.yaml) |
 | LingBot-World 2.0 14B causal-fast | 28.37 | 基础 BPP | [LingBot](physics-iq-verified/physics-iq-lingbot-v2-verified.yaml) |
-| Seedance 2.5 | 43.79 | 客户端基础 BPP | [Seedance](physics-iq-verified/physics-iq-seedance25-verified.yaml) |
+| Seedance 2.5 | 43.79 | 客户端基础 BPP | [Seedance](physics-iq-verified/physics-iq-seedance2.5-verified.yaml) |
 
 分数为单次运行参考值，重跑可能波动；Seedance 的服务端行为由 API 提供方决定。
 

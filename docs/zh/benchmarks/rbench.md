@@ -24,7 +24,7 @@ RBench 提供 **650 条图片与英文指令**，评估视频中机器人执行�
 准备所选模型、Qwen 裁判及运动评分环境后，使用 [run_full.py](../../../examples/rbench/run_full.py) 启动完整评测。它通过框架已有 SuiteRunner 顺序执行生成、Qwen、运动评分和最终汇总，自动传递 manifest 和结果目录：
 
 ```bash
-python examples/rbench/run_full.py examples/rbench/wan22-a14b.yaml --setup --preflight
+python examples/rbench/run_full.py examples/rbench/wan2.2-a14b.yaml --setup --preflight
 ```
 
 更换模型时替换配置路径为后文对应 YAML。统一运行所在机器需同时具备所选模型和裁判所需 GPU。现有评分配置使用 4 张 H200 141 GB，LingBot 生成使用 8 卡。`--setup` 准备各阶段声明的固定源码，`--preflight` 在生成开始前检查全部阶段环境。所有阶段使用同一批视频。模型负责加载、预处理和推理，benchmark 负责数据和评分，通过 `generation.image_text_to_video`（endpoint `i2v`）连接。
@@ -237,25 +237,25 @@ export RBENCH_MOTION_ENV=worldaakit-rbench-motion
 
 ### 选择模型并运行完整评测
 
-正式生成使用 [wan22-a14b.yaml](../../../examples/rbench/wan22-a14b.yaml)：40 steps、`size=1280*720`、`max_area=921600`、81 帧、16 FPS、UniPC、shift 5、guidance [3.5,3.5]。RBench [论文附录 C.2](https://arxiv.org/html/2601.15282v1#A3.SS2) 对 Wan A14B 采用 1280×720、81 帧、16 FPS 和官方默认参数，固定 Wan 源码的 `configs/wan_i2v_A14B.py` 中默认 steps 为 40。VPP2 配置设置 seed 42，与历史全量实验一致；其他模型配置使用适配器默认值。
+正式生成使用 [wan2.2-a14b.yaml](../../../examples/rbench/wan2.2-a14b.yaml)：40 steps、`size=1280*720`、`max_area=921600`、81 帧、16 FPS、UniPC、shift 5、guidance [3.5,3.5]。RBench [论文附录 C.2](https://arxiv.org/html/2601.15282v1#A3.SS2) 对 Wan A14B 采用 1280×720、81 帧、16 FPS 和官方默认参数，固定 Wan 源码的 `configs/wan_i2v_A14B.py` 中默认 steps 为 40。VPP2 配置设置 seed 42，与历史全量实验一致；其他模型配置使用适配器默认值。
 
 以下配置均覆盖九组 650 条输入，每条生成一次，没有 `limit`。选择一行设置 `CONFIG`，准备对应模型环境后执行同一套命令。导出标签由 YAML 自动读取，表中仅列出其值供查阅。
 
 | 模型 | CONFIG | RBENCH_EXPORT_NAME |
 |---|---|---|
-| Wan2.2 I2V A14B | `examples/rbench/wan22-a14b.yaml` | `Wan2.2-A14B` |
+| Wan2.2 I2V A14B | `examples/rbench/wan2.2-a14b.yaml` | `Wan2.2-A14B` |
 | Cosmos 3 Super | `examples/rbench/cosmos3-super.yaml` | `Cosmos3-Super-I2V` |
 | Cosmos 3 Nano | `examples/rbench/cosmos3-nano.yaml` | `Cosmos3-Nano-I2V` |
 | Cosmos 3 Edge | `examples/rbench/cosmos3-edge.yaml` | `Cosmos3-Edge-I2V` |
 | MiniMax H3 FL2VA | `examples/rbench/minimax-h3.yaml` | `MiniMax-H3` |
 | LingBot World 2.0 Causal Fast | `examples/rbench/lingbot-v2.yaml` | `LingBot-World-2` |
-| Seedance 2.5 | `examples/rbench/seedance25.yaml` | `Seedance-2-5` |
+| Seedance 2.5 | `examples/rbench/seedance2.5.yaml` | `Seedance-2-5` |
 | Muse Video | `examples/rbench/muse-video.yaml` | `Muse-Video-5s` |
 | VPP2 Stage-1 | `examples/rbench/vpp2-stage1.yaml` | `VPP2-Stage1-49f` |
 
 ```bash
 # 示例为 Wan；其他模型按上表替换 CONFIG。
-CONFIG=examples/rbench/wan22-a14b.yaml
+CONFIG=examples/rbench/wan2.2-a14b.yaml
 python examples/rbench/run_full.py "$CONFIG" --setup --preflight
 ```
 

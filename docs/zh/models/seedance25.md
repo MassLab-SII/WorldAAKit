@@ -52,7 +52,7 @@ SEEDANCE_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
 ### 各评测入口的时长说明
 
 - **WorldModelBench / PhyGround**：默认省略 `duration` 使用服务端返回时长，报告结果时应注明所用接口、默认配置与实际输出时长。
-- **Physics-IQ**：只评前 5 秒且短于 5 秒直接报错，因此 [physics-iq-seedance25-verified.yaml](../../../examples/physics-iq-verified/physics-iq-seedance25-verified.yaml) 显式设置 `model.parameters: {duration: 5, seed: -1}`（由服务端随机选择 seed）。
+- **Physics-IQ**：只评前 5 秒且短于 5 秒直接报错，因此 [physics-iq-seedance2.5-verified.yaml](../../../examples/physics-iq-verified/physics-iq-seedance2.5-verified.yaml) 显式设置 `model.parameters: {duration: 5, seed: -1}`（由服务端随机选择 seed）。
 
 ## 公开配置与 CPU/GPU 分机
 
@@ -104,7 +104,7 @@ Seedance 2.5 的 `vbench2` 配置覆盖全部 18 维（普通 17 维每条 1 个
 
 ## 内容审核拒绝与评分备注
 
-依据[官方错误码说明](https://docs.volcengine.com/docs/ark/error-codes?lang=zh)，适配器仅识别 `models/seedance2_5.py` 中 `CONTENT_REJECTION_CODES` 定义的结构化审核拒绝（含真人隐私与版权限制），以及 `/v1` 网关内嵌的官方审核错误码/完整错误句，不会因普通文本包含敏感词而误判跳过。
+依据[官方错误码说明](https://docs.volcengine.com/docs/ark/error-codes?lang=zh)，适配器仅识别 `models/seedance2p5.py` 中 `CONTENT_REJECTION_CODES` 定义的结构化审核拒绝（含真人隐私与版权限制），以及 `/v1` 网关内嵌的官方审核错误码/完整错误句，不会因普通文本包含敏感词而误判跳过。
 
 - 审核拒绝记录随回执持久化，续跑不重提。评分阶段在其余成功样本上打分，拒绝样本不计入分母、不计零分。
 - `result.json` 的 `metadata.generation_coverage` 记录选定/实评/拒绝数量、覆盖率、拒绝 ID、错误码与原因，超时排除记在独立的 `skipped_cases`。

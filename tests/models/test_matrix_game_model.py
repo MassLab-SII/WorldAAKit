@@ -12,7 +12,7 @@ from worldaakit.registry import Registry
 
 class MatrixGameModelTest(unittest.TestCase):
     def test_registered_camera_endpoint_calls_native_infer_with_exact_inputs(self):
-        from worldaakit.models.matrix_game import MatrixGame35
+        from worldaakit.models.matrix_game import MatrixGame3p5
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -39,7 +39,7 @@ class MatrixGameModelTest(unittest.TestCase):
                     destination.mkdir(parents=True)
                     (destination / "result.mp4").write_bytes(b"fixture native video")
 
-            model = MatrixGame35({"runtime_root": str(runtime), "checkpoint": str(root / "first-person.safetensors"),
+            model = MatrixGame3p5({"runtime_root": str(runtime), "checkpoint": str(root / "first-person.safetensors"),
                                   "wan_dir": str(root / "wan"), "da3_dir": str(root / "da3"),
                                   "environment": "/envs/matrix/bin/python"})
             context = Context()

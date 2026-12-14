@@ -13,14 +13,14 @@ import pytest
 from PIL import Image
 
 from worldaakit.contracts import Artifact, Request
-from worldaakit.models.wan2_2 import Wan22I2VA14BOfficial
-from worldaakit.models.wan2_2 import Wan22TI2V5BOfficial
+from worldaakit.models.wan2p2 import Wan2p2I2VA14BOfficial
+from worldaakit.models.wan2p2 import Wan2p2TI2V5BOfficial
 import worldaakit
 
 
 PACKAGE = Path(worldaakit.__file__).parent
-BACKEND = PACKAGE / "models/_backends/wan2_2/_vendor"
-NAMESPACE = "worldaakit.models._backends.wan2_2._vendor"
+BACKEND = PACKAGE / "models/_backends/wan2p2/_vendor"
+NAMESPACE = "worldaakit.models._backends.wan2p2._vendor"
 REVISION = "42bf4cfaa384bc21833865abc2f9e6c0e67233dc"
 
 
@@ -50,21 +50,21 @@ def test_bundled_wan_preserves_upstream_license_and_notice():
     assert len(list(BACKEND.rglob("*.py"))) == 23
     notice = (root / "THIRD-PARTY-NOTICES.md").read_text(encoding="utf-8")
     assert REVISION in notice
-    assert "models/_backends/wan2_2/_vendor/" in notice
+    assert "models/_backends/wan2p2/_vendor/" in notice
     license_file = root / "LICENSE"
     assert hashlib.sha256(license_file.read_bytes()).hexdigest() == (
         "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     )
 
 
-@pytest.mark.parametrize("adapter", (Wan22TI2V5BOfficial, Wan22I2VA14BOfficial))
+@pytest.mark.parametrize("adapter", (Wan2p2TI2V5BOfficial, Wan2p2I2VA14BOfficial))
 @pytest.mark.parametrize("repo", ("/old/wan-checkout", "", None))
 def test_official_wan_rejects_removed_repo_option(adapter, repo):
     with pytest.raises(ValueError, match=r"bundles its official backend; remove options\.repo"):
         adapter({"repo": repo})
 
 
-@pytest.mark.parametrize("adapter", (Wan22TI2V5BOfficial, Wan22I2VA14BOfficial))
+@pytest.mark.parametrize("adapter", (Wan2p2TI2V5BOfficial, Wan2p2I2VA14BOfficial))
 @pytest.mark.parametrize("existing_environment", (False, True))
 def test_official_wan_requirements_need_weights_and_dependencies_without_a_checkout(
     tmp_path, adapter, existing_environment
@@ -106,7 +106,7 @@ def test_ti2v_uses_bundled_pipeline_and_preserves_generation_parameters(tmp_path
         # An independently installed Wan package must never be selected.
         "wan": SimpleNamespace(WanTI2V=MagicMock(side_effect=AssertionError("external Wan used"))),
     }
-    model = Wan22TI2V5BOfficial({"checkpoint": str(tmp_path / "weights"), "cpu_offload": True})
+    model = Wan2p2TI2V5BOfficial({"checkpoint": str(tmp_path / "weights"), "cpu_offload": True})
     original_path = list(sys.path)
     output = tmp_path / "output.mp4"
     with patch.dict(sys.modules, modules):
@@ -144,7 +144,7 @@ def test_ti2v_official_can_preserve_native_wan_size_and_image(tmp_path):
         f"{NAMESPACE}.utils.utils": SimpleNamespace(
             save_video=lambda **kwargs: Path(kwargs["save_file"]).write_bytes(b"video")),
     }
-    model = Wan22TI2V5BOfficial({"checkpoint": str(tmp_path / "weights"), "convert_model_dtype": True})
+    model = Wan2p2TI2V5BOfficial({"checkpoint": str(tmp_path / "weights"), "convert_model_dtype": True})
     with patch.dict(sys.modules, modules):
         model._load_generator(request)(request, tmp_path / "output.mp4")
     kwargs = pipeline.generate.call_args.kwargs
@@ -186,7 +186,7 @@ def test_a14b_preserves_one_group_and_rank_zero_publication(tmp_path, rank):
         f"{NAMESPACE}.distributed.util": SimpleNamespace(init_distributed_group=init),
         f"{NAMESPACE}.utils.utils": SimpleNamespace(save_video=save),
     }
-    model = Wan22I2VA14BOfficial({"checkpoint": str(tmp_path / "weights")})
+    model = Wan2p2I2VA14BOfficial({"checkpoint": str(tmp_path / "weights")})
     output = tmp_path / "output.mp4"
     original_path = list(sys.path)
     with patch.dict(sys.modules, modules), patch.dict(os.environ, {

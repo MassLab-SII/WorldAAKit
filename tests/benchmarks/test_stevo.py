@@ -348,7 +348,7 @@ class StevoMatrixTest(unittest.TestCase):
     def test_native_three_blocks_use_historical_caption(self):
         import numpy as np
         from worldaakit.contracts import Request
-        from worldaakit.models.matrix_game import MatrixGame35
+        from worldaakit.models.matrix_game import MatrixGame3p5
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             runtime = root / 'runtime'
@@ -370,7 +370,7 @@ class StevoMatrixTest(unittest.TestCase):
                     (path / 'result.mp4').write_bytes(b'video')
 
             context = Context()
-            model = MatrixGame35({'runtime_root': str(runtime), 'checkpoint': str(root / 'ckpt'),
+            model = MatrixGame3p5({'runtime_root': str(runtime), 'checkpoint': str(root / 'ckpt'),
                                   'wan_dir': str(root / 'wan'), 'da3_dir': str(root / 'da3'),
                                   'environment': '/env/bin/python'})
             model.start(context)

@@ -16,8 +16,8 @@ from worldaakit.benchmarks.worldmodelbench import (
 from worldaakit.contracts import Artifact, ArtifactBundle, Request
 from worldaakit.io import read_json, write_json
 from worldaakit._engine.invocation import invoke_model
-from worldaakit.models.wan2_2 import Wan22TI2V5B
-from worldaakit.models.wan2_2 import Wan22TI2V5BOfficial
+from worldaakit.models.wan2p2 import Wan2p2TI2V5B
+from worldaakit.models.wan2p2 import Wan2p2TI2V5BOfficial
 from worldaakit._engine.planner import bind
 from worldaakit.registry import Registry
 
@@ -73,13 +73,13 @@ class GenerationBenchmarkIntegrationTest(unittest.TestCase):
             self.assertEqual(cases[0].parameters["prompt_setting"], "bpp")
 
     def test_huggingface_models_default_to_shared_environment(self):
-        wan = Wan22TI2V5B({"checkpoint": "/models/wan2.2-diffusers"})
+        wan = Wan2p2TI2V5B({"checkpoint": "/models/wan2.2-diffusers"})
         self.assertEqual(
             wan.requirements_for_run()[wan.runtime_id]["env_name"],
             "worldaakit-core",
         )
 
-        official = Wan22TI2V5BOfficial(
+        official = Wan2p2TI2V5BOfficial(
             {"checkpoint": "/models/wan2.2"}
         )
         self.assertEqual(
@@ -88,7 +88,7 @@ class GenerationBenchmarkIntegrationTest(unittest.TestCase):
         )
 
     def test_wan_declares_distinct_t2v_and_i2v_endpoints(self):
-        endpoints = Wan22TI2V5B.spec().endpoints
+        endpoints = Wan2p2TI2V5B.spec().endpoints
         self.assertEqual(set(endpoints), {"t2v", "i2v"})
         self.assertEqual(set(endpoints["t2v"].inputs), {"prompt"})
         self.assertEqual(set(endpoints["i2v"].inputs), {"prompt", "image"})
@@ -102,7 +102,7 @@ class GenerationBenchmarkIntegrationTest(unittest.TestCase):
                 )
             )
         self.assertEqual(
-            bind(Wan22TI2V5B.spec(), PhyGround.spec()).endpoint,
+            bind(Wan2p2TI2V5B.spec(), PhyGround.spec()).endpoint,
             "i2v",
         )
 
@@ -150,7 +150,7 @@ class GenerationBenchmarkIntegrationTest(unittest.TestCase):
             context = FakeContext(
                 root / "run", lambda args, kwargs: model_call(args, generate)
             )
-            model = Wan22TI2V5B(
+            model = Wan2p2TI2V5B(
                 {"checkpoint": str(checkpoint), "environment": "test", "gpus": 2}
             )
             model.start(context)

@@ -31,7 +31,7 @@ export EWMBENCH_YOLO_WORLD
 : "${EWMBENCH_ENV:=worldaakit-ewmbench}"
 export EWMBENCH_ENV
 
-RUN_ARGS=(--config "$SCRIPT_DIR/wan22-5b.yaml")
+RUN_ARGS=(--config "$SCRIPT_DIR/wan2.2-5b.yaml")
 case "${TEST_MODE:-0}" in
   0) ;;
   1) RUN_ARGS+=(--test) ;;

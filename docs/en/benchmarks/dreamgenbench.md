@@ -19,11 +19,11 @@ Place model and judge weights under `worldaakit_models/`.
 
 ## Running
 
-Run from the repository root. First set the data, checkpoint, GPU, and environment variables per the [ready-to-use config](../../../examples/dreamgenbench/wan22-5b.yaml):
+Run from the repository root. First set the data, checkpoint, GPU, and environment variables per the [ready-to-use config](../../../examples/dreamgenbench/wan2.2-5b.yaml):
 
 ```bash
-worldaakit suite setup --config examples/dreamgenbench/wan22-5b.yaml
-worldaakit suite run --config examples/dreamgenbench/wan22-5b.yaml --preflight
+worldaakit suite setup --config examples/dreamgenbench/wan2.2-5b.yaml
+worldaakit suite run --config examples/dreamgenbench/wan2.2-5b.yaml --preflight
 ```
 
 The example uses Wan2.2-TI2V-5B I2V. The physics alignment mean is reported only when both Physics Alignment I and II complete, and results are aggregated per split.

@@ -20,11 +20,11 @@ hf download meituan-longcat/WBench --repo-type dataset \
 
 ## 运行
 
-在仓库根目录执行，先按[现成配置](../../../examples/wbench/wan22-5b.yaml)设置数据、权重、环境与裁判服务变量：
+在仓库根目录执行，先按[现成配置](../../../examples/wbench/wan2.2-5b.yaml)设置数据、权重、环境与裁判服务变量：
 
 ```bash
-worldaakit suite setup --config examples/wbench/wan22-5b.yaml
-worldaakit suite run --config examples/wbench/wan22-5b.yaml --preflight
+worldaakit suite setup --config examples/wbench/wan2.2-5b.yaml
+worldaakit suite run --config examples/wbench/wan2.2-5b.yaml --preflight
 ```
 
 示例使用 Wan2.2-TI2V-5B。完整协议包含 22 项指标、5 个维度。报告实际使用的裁判和指标范围。

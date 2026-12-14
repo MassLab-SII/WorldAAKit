@@ -24,7 +24,7 @@ RBench provides **650 images paired with English instructions** to evaluate how 
 After preparing the target model, Qwen judge, and motion scoring environments, launch the full evaluation with [run_full.py](../../../examples/rbench/run_full.py). It uses the framework's `SuiteRunner` to run generation, Qwen scoring, motion scoring, and final aggregation sequentially, wiring manifests and result directories automatically:
 
 ```bash
-python examples/rbench/run_full.py examples/rbench/wan22-a14b.yaml --setup --preflight
+python examples/rbench/run_full.py examples/rbench/wan2.2-a14b.yaml --setup --preflight
 ```
 
 To switch models, replace the config path with the corresponding YAML listed below. The host running the unified pipeline must have the GPUs required by both the target model and the judge (the reference scoring configs use 4× H200 141 GB, and LingBot generation uses 8 GPUs). `--setup` prepares the pinned upstream sources declared by each stage, and `--preflight` checks all stage environments before generation begins. All stages operate on the exact same batch of videos. The model owns loading, preprocessing, and inference while the benchmark owns data and scoring, connected via `generation.image_text_to_video` (endpoint `i2v`).
@@ -236,25 +236,25 @@ Preserve the checkpoint layout: `BERT/google-bert/bert-base-uncased/`, `Groundin
 
 ### Select a Model and Run Full Evaluation
 
-Formal Wan generation uses [wan22-a14b.yaml](../../../examples/rbench/wan22-a14b.yaml): 40 steps, `size=1280*720`, `max_area=921600`, 81 frames, 16 FPS, UniPC, shift 5, and guidance `[3.5,3.5]`. RBench [paper Appendix C.2](https://arxiv.org/html/2601.15282v1#A3.SS2) evaluates Wan A14B at 1280×720, 81 frames, 16 FPS with official defaults, and in the pinned Wan source `configs/wan_i2v_A14B.py`, default steps is 40. The VPP2 RBench config sets seed 42 to match the historical full run; other configs use adapter defaults.
+Formal Wan generation uses [wan2.2-a14b.yaml](../../../examples/rbench/wan2.2-a14b.yaml): 40 steps, `size=1280*720`, `max_area=921600`, 81 frames, 16 FPS, UniPC, shift 5, and guidance `[3.5,3.5]`. RBench [paper Appendix C.2](https://arxiv.org/html/2601.15282v1#A3.SS2) evaluates Wan A14B at 1280×720, 81 frames, 16 FPS with official defaults, and in the pinned Wan source `configs/wan_i2v_A14B.py`, default steps is 40. The VPP2 RBench config sets seed 42 to match the historical full run; other configs use adapter defaults.
 
 Every config below covers all 9 groups (650 inputs), 1 generation per input, with no `limit`. Pick a row, set `CONFIG`, prepare its model environment, and run the same command. The export tag is read automatically from the YAML and is listed below for reference.
 
 | Model | CONFIG | RBENCH_EXPORT_NAME |
 |---|---|---|
-| Wan2.2 I2V A14B | `examples/rbench/wan22-a14b.yaml` | `Wan2.2-A14B` |
+| Wan2.2 I2V A14B | `examples/rbench/wan2.2-a14b.yaml` | `Wan2.2-A14B` |
 | Cosmos 3 Super | `examples/rbench/cosmos3-super.yaml` | `Cosmos3-Super-I2V` |
 | Cosmos 3 Nano | `examples/rbench/cosmos3-nano.yaml` | `Cosmos3-Nano-I2V` |
 | Cosmos 3 Edge | `examples/rbench/cosmos3-edge.yaml` | `Cosmos3-Edge-I2V` |
 | MiniMax H3 FL2VA | `examples/rbench/minimax-h3.yaml` | `MiniMax-H3` |
 | LingBot World 2.0 Causal Fast | `examples/rbench/lingbot-v2.yaml` | `LingBot-World-2` |
-| Seedance 2.5 | `examples/rbench/seedance25.yaml` | `Seedance-2-5` |
+| Seedance 2.5 | `examples/rbench/seedance2.5.yaml` | `Seedance-2-5` |
 | Muse Video | `examples/rbench/muse-video.yaml` | `Muse-Video-5s` |
 | VPP2 Stage-1 | `examples/rbench/vpp2-stage1.yaml` | `VPP2-Stage1-49f` |
 
 ```bash
 # Example using Wan; substitute CONFIG from the table above for other models.
-CONFIG=examples/rbench/wan22-a14b.yaml
+CONFIG=examples/rbench/wan2.2-a14b.yaml
 python examples/rbench/run_full.py "$CONFIG" --setup --preflight
 ```
 

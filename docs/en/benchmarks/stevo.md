@@ -90,12 +90,12 @@ All configs below cover all 221 tasks using the Qwen judge above. Export the env
 
 | Config | Target Model / Use Case | Generation Settings |
 |---|---|---|
-| [stevo-wan22-qwen.yaml](../../../examples/stevo/stevo-wan22-qwen.yaml) | Wan2.2 I2V A14B | 81 frames, 16 FPS, 40 steps, guidance=[3.5,3.5], shift=5 |
+| [stevo-wan2.2-qwen.yaml](../../../examples/stevo/stevo-wan2.2-qwen.yaml) | Wan2.2 I2V A14B | 81 frames, 16 FPS, 40 steps, guidance=[3.5,3.5], shift=5 |
 | [stevo-cosmos3-super-qwen.yaml](../../../examples/stevo/stevo-cosmos3-super-qwen.yaml) | Cosmos Super | 189 frames, 24 FPS, 480, 35 steps, guidance=6, shift=10 |
 | [stevo-cosmos3-nano-qwen.yaml](../../../examples/stevo/stevo-cosmos3-nano-qwen.yaml) | Cosmos Nano | Same as Super |
 | [stevo-cosmos3-edge-qwen.yaml](../../../examples/stevo/stevo-cosmos3-edge-qwen.yaml) | Cosmos Edge | 121 frames, 24 FPS (otherwise same as Super) |
 | [stevo-minimax-h3-qwen.yaml](../../../examples/stevo/stevo-minimax-h3-qwen.yaml) | MiniMax H3 FL2VA | Persistent server. Requests 5 s, short edge 768, ratio `auto` |
-| [stevo-seedance25-qwen.yaml](../../../examples/stevo/stevo-seedance25-qwen.yaml) | Seedance 2.5 | Requests 5 s, 720p, ratio `adaptive` |
+| [stevo-seedance2.5-qwen.yaml](../../../examples/stevo/stevo-seedance2.5-qwen.yaml) | Seedance 2.5 | Requests 5 s, 720p, ratio `adaptive` |
 | [stevo-matrix-qwen.yaml](../../../examples/stevo/stevo-matrix-qwen.yaml) | Matrix camera-conditioned generation | 3 blocks, 253 frames, 16 FPS |
 | [stevo-vpp2-qwen.yaml](../../../examples/stevo/stevo-vpp2-qwen.yaml) | VPP2 Stage-1 | 49 frames, 6 FPS, 30 steps, guidance=4, shift=3 |
 | [stevo-lingbot-v2-qwen.yaml](../../../examples/stevo/stevo-lingbot-v2-qwen.yaml) | LingBot causal-fast, static camera | 253 frames, 16 FPS, full `video_WM` |
@@ -124,10 +124,10 @@ For example, with Wan — after preparing the [official Wan backend environment]
 export WAN_CHECKPOINT="$WORLDAAKIT_MODELS/Wan-AI/Wan2.2-I2V-A14B"
 export WAN_ENV=/absolute/path/to/wan-environment
 export WAN_GPUS=0,1,2,3,4,5,6,7
-CONFIG=examples/stevo/stevo-wan22-qwen.yaml
+CONFIG=examples/stevo/stevo-wan2.2-qwen.yaml
 # CONFIG=examples/stevo/stevo-cosmos3-edge-qwen.yaml
 # CONFIG=examples/stevo/stevo-minimax-h3-qwen.yaml
-# CONFIG=examples/stevo/stevo-seedance25-qwen.yaml
+# CONFIG=examples/stevo/stevo-seedance2.5-qwen.yaml
 # CONFIG=examples/stevo/stevo-muse-qwen.yaml
 
 worldaakit suite plan --config "$CONFIG"

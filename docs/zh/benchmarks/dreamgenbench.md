@@ -20,11 +20,11 @@ hf download nvidia/EVAL-175 --repo-type dataset \
 
 ## 运行
 
-在仓库根目录执行，先按[现成配置](../../../examples/dreamgenbench/wan22-5b.yaml)设置数据、checkpoint、GPU 与环境变量：
+在仓库根目录执行，先按[现成配置](../../../examples/dreamgenbench/wan2.2-5b.yaml)设置数据、checkpoint、GPU 与环境变量：
 
 ```bash
-worldaakit suite setup --config examples/dreamgenbench/wan22-5b.yaml
-worldaakit suite run --config examples/dreamgenbench/wan22-5b.yaml --preflight
+worldaakit suite setup --config examples/dreamgenbench/wan2.2-5b.yaml
+worldaakit suite run --config examples/dreamgenbench/wan2.2-5b.yaml --preflight
 ```
 
 示例使用 Wan2.2-TI2V-5B I2V。只有 Physics Alignment I、II 都完成时才报告物理一致性均值。结果按 split 分开汇总。

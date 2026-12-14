@@ -8,7 +8,7 @@ if [[ $# -gt 0 ]]; then shift; fi
 if [[ $# -gt 0 ]]; then shift; fi
 case "$MODE" in
   recorded) CONFIG="$SCRIPT_DIR/stevo-recorded-qwen.yaml" ;;
-  wan22) CONFIG="$SCRIPT_DIR/stevo-wan22-qwen.yaml" ;;
+  wan22) CONFIG="$SCRIPT_DIR/stevo-wan2.2-qwen.yaml" ;;
   muse) CONFIG="$SCRIPT_DIR/stevo-muse-qwen.yaml" ;;
   matrix) CONFIG="$SCRIPT_DIR/stevo-matrix-qwen.yaml" ;;
   *) echo "Usage: $0 [recorded|wan22|matrix|muse] [plan|setup|doctor|run] [suite options...]" >&2; exit 2 ;;

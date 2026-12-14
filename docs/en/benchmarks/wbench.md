@@ -19,11 +19,11 @@ It also requires `meituan-longcat/WBench-weights`, a separate PAVRM environment 
 
 ## Running
 
-Run from the repository root. First set the data, checkpoint, environment, and judge service variables per the [ready-to-use config](../../../examples/wbench/wan22-5b.yaml):
+Run from the repository root. First set the data, checkpoint, environment, and judge service variables per the [ready-to-use config](../../../examples/wbench/wan2.2-5b.yaml):
 
 ```bash
-worldaakit suite setup --config examples/wbench/wan22-5b.yaml
-worldaakit suite run --config examples/wbench/wan22-5b.yaml --preflight
+worldaakit suite setup --config examples/wbench/wan2.2-5b.yaml
+worldaakit suite run --config examples/wbench/wan2.2-5b.yaml --preflight
 ```
 
 The example uses Wan2.2-TI2V-5B. The complete protocol spans 22 metrics across 5 dimensions. Always report the actual judge used and metric scope.

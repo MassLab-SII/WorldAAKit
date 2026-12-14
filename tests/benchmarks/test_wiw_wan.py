@@ -20,18 +20,18 @@ from worldaakit.benchmarks.world_in_world import (
     WanWorldInWorldIGNav,
 )
 from worldaakit.contracts import Artifact, ArtifactBundle
-from worldaakit.models.wan2_2 import Wan22I2VA14BOfficial, Wan22TI2V5BOfficial
+from worldaakit.models.wan2p2 import Wan2p2I2VA14BOfficial, Wan2p2TI2V5BOfficial
 from worldaakit.registry import Registry
 
 
 @pytest.mark.parametrize("benchmark", (WanWorldInWorldAR, WanWorldInWorldIGNav, WanWorldInWorldAEQA))
 def test_official_wan_binds_to_task(benchmark):
-    assert bind(Wan22TI2V5BOfficial.spec(), benchmark.spec()).endpoint == "i2v"
+    assert bind(Wan2p2TI2V5BOfficial.spec(), benchmark.spec()).endpoint == "i2v"
 
 
 def test_registry_discovers_wan_benchmarks_and_official_model():
     registry = Registry.discover()
-    assert registry.model("wan2.2-ti2v-5b-official") is Wan22TI2V5BOfficial
+    assert registry.model("wan2.2-ti2v-5b-official") is Wan2p2TI2V5BOfficial
     for task in ("ar", "ignav", "aeqa"):
         assert registry.benchmark(f"wan-world-in-world-{task}").id == f"wan-world-in-world-{task}"
 
@@ -339,7 +339,7 @@ def test_wan_a14b_manipulation_benchmark_is_registered_and_protocol_compatible()
     registry = Registry.discover()
     benchmark = registry.benchmark("wan-world-in-world-manipulation")
 
-    assert bind(Wan22I2VA14BOfficial.spec(), benchmark.spec()).endpoint == "i2v"
+    assert bind(Wan2p2I2VA14BOfficial.spec(), benchmark.spec()).endpoint == "i2v"
 
 
 def test_wan_manipulation_command_preserves_exact_single_episode_filter():

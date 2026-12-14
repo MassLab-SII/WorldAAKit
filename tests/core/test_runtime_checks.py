@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from worldaakit.benchmarks.mock import MockBenchmark
-from worldaakit.models.wan2_2 import Wan22TI2V5B
+from worldaakit.models.wan2p2 import Wan2p2TI2V5B
 from worldaakit.runner import LocalContext, runtime_executors
 from worldaakit.runtime import Runtime, worker_check
 from worldaakit.setup import CondaProvider, CoreProvider, Requirement, VenvProvider
@@ -64,17 +64,17 @@ class RuntimeChecksTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             for environment, kind in (("target-env", "conda"), (directory, "venv")):
                 with self.subTest(kind=kind):
-                    model = Wan22TI2V5B({"environment": environment, "checkpoint": directory})
+                    model = Wan2p2TI2V5B({"environment": environment, "checkpoint": directory})
                     runtime = model.requirements_for_run()[model.runtime_id]
                     self.assertEqual(runtime["kind"], kind)
-                    for check in Wan22TI2V5B.runtime.checks:
+                    for check in Wan2p2TI2V5B.runtime.checks:
                         self.assertTrue(any(item.endswith(check) for item in runtime["python_checks"]), check)
-                    self.assertIn(worker_check("worldaakit.models.wan2_2:Wan22TI2V5B"), runtime["python_checks"])
+                    self.assertIn(worker_check("worldaakit.models.wan2p2:Wan2p2TI2V5B"), runtime["python_checks"])
 
     def test_worker_preflight_resolves_adapter_outside_checkout_without_weights(self):
         with tempfile.TemporaryDirectory() as directory:
             code = "import sys; sys.modules['torch'] = None; sys.modules['diffusers'] = None\n"
-            code += worker_check("worldaakit.models.wan2_2:Wan22TI2V5B")
+            code += worker_check("worldaakit.models.wan2p2:Wan2p2TI2V5B")
             result = subprocess.run(
                 [sys.executable, "-c", code], cwd=directory,
                 capture_output=True, text=True,
@@ -83,7 +83,7 @@ class RuntimeChecksTest(unittest.TestCase):
 
     def test_worker_preflight_explains_missing_base_dependencies(self):
         code = "import sys; sys.modules['jsonschema'] = None\n"
-        code += worker_check("worldaakit.models.wan2_2:Wan22TI2V5B")
+        code += worker_check("worldaakit.models.wan2p2:Wan2p2TI2V5B")
         result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Worker runtime cannot import", result.stderr)
@@ -164,7 +164,7 @@ class RuntimeChecksTest(unittest.TestCase):
         )
 
     def test_wan_checks_execute_prompt_cleaning_without_weights(self):
-        checks = Wan22TI2V5B.runtime.checks
+        checks = Wan2p2TI2V5B.runtime.checks
         self.assertTrue(any("basic_clean('preflight')" in code for code in checks))
         self.assertFalse(any("from_pretrained" in code for code in checks))
 

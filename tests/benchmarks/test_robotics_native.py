@@ -39,7 +39,7 @@ REPRODUCTIONS = {
         "cosmos3-super-policy", "libero", "robot.libero.osc_pose", LIBERO),
     "libero/vpp2_libero_unified.yaml": ("vpp2", "libero", "robot.libero.osc_pose", LIBERO),
     "libero/internw0_delta_libero_unified.yaml": ("internw0-delta", "libero", "robot.libero.osc_pose_joints", LIBERO),
-    "libero/qwen38_27b_libero_feedback.yaml": ("hf-chat", "libero", "chat", LIBERO),
+    "libero/qwen3.8-27b_libero_feedback.yaml": ("hf-chat", "libero", "chat", LIBERO),
     "libero/api_libero_feedback.yaml": ("openai-chat", "libero", "chat", LIBERO),
     "libero/api_libero_feedback_protocol_a.yaml": ("openai-chat", "libero", "chat", (40, 400)),
     "robotwin2/openwam_robotwin2_full.yaml": ("openwam-alpha-robotwin", "robotwin2", "robot.robotwin.eef", TWIN),

@@ -42,6 +42,21 @@ class ScaffoldTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "adapter id"):
             render("model", "My Model", protocol="TEXT_TO_VIDEO")
 
+    def test_decimal_versions_in_python_names_preserve_the_model_id(self):
+        for identifier, module, cls in (
+            ("qwen3.8-27b", "qwen3p8_27b", "Qwen3p8_27B"),
+            ("qwen3.8-27b-instruct", "qwen3p8_27b_instruct", "Qwen3p8_27B_Instruct"),
+            ("seedance2.5", "seedance2p5", "Seedance2p5"),
+            ("wan2.2", "wan2p2", "Wan2p2"),
+            ("pi05", "pi05", "Pi05"),
+        ):
+            with self.subTest(identifier=identifier):
+                self.assertEqual(module_name(identifier), module)
+                self.assertEqual(class_name(identifier), cls)
+                source = render("model", identifier, protocol="CHAT")
+                self.assertIn(f"class {cls}(ModelAdapter):", source)
+                self.assertIn(f'id = "{identifier}"', source)
+
     def test_every_protocol_pair_compiles_registers_and_plans(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

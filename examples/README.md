@@ -4,7 +4,7 @@
 |---|---|
 | T1 World Understanding | [CV-Bench](cv-bench/cosmos3-edge.yaml) · [Other T1 configs](#t1-world-understanding) |
 | T2 World Generation & Prediction | [WorldModelBench](worldmodelbench/) · [PhyGround](phyground/) · [VBench 2.0](vbench2/) · [Physics-IQ](physics-iq-verified/) |
-| T3 Interactive World Response | [StEvo Generate & Score](stevo/stevo-wan22-qwen.yaml) · [WBench](wbench/) · [EWMBench](ewmbench/) · [DreamGen Bench](dreamgenbench/) · [WorldOlympiad Template](worldolympiad/template.yaml) · [RBench Generate & Score](rbench/README.md) · [World-in-World](world-in-world/README.md) |
+| T3 Interactive World Response | [StEvo Generate & Score](stevo/stevo-wan2.2-qwen.yaml) · [WBench](wbench/) · [EWMBench](ewmbench/) · [DreamGen Bench](dreamgenbench/) · [WorldOlympiad Template](worldolympiad/template.yaml) · [RBench Generate & Score](rbench/README.md) · [World-in-World](world-in-world/README.md) |
 | T4 Action, Planning & Utility | [VidMan (CALVIN)](vidman-calvin/) · [LIBERO](libero/) · [RoboTwin 2.0](robotwin2/) · [RoboDojo](robodojo/) |
 
 See the multi-benchmark [Video Generation Suite](suites/generation-benchmarks.yaml) for running several video generation benchmarks together. After initial installation, use [Mock](mock/suite.yaml) for a self-check.
@@ -46,7 +46,7 @@ Each model config uses the default prompt setting listed below. Frozen Expanded 
 | MiniMax H3 FL2VA | 40.07 | Base BPP | [MiniMax](physics-iq-verified/physics-iq-minimax-h3-verified.yaml) |
 | Wan2.2 I2V A14B | 33.48 | Base BPP | [Wan](physics-iq-verified/physics-iq-verified.yaml) |
 | LingBot-World 2.0 14B causal-fast | 28.37 | Base BPP | [LingBot](physics-iq-verified/physics-iq-lingbot-v2-verified.yaml) |
-| Seedance 2.5 | 43.79 | Client-side Base BPP | [Seedance](physics-iq-verified/physics-iq-seedance25-verified.yaml) |
+| Seedance 2.5 | 43.79 | Client-side Base BPP | [Seedance](physics-iq-verified/physics-iq-seedance2.5-verified.yaml) |
 
 Scores are single-run reference values and may vary on reruns; Seedance's server-side behavior is determined by the API provider.
 

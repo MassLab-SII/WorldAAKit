@@ -20,11 +20,11 @@ Required weights include EWMBench's DINOv2, YOLO-World, CLIP B/32, CLIP B/16, an
 
 ## Running
 
-Run from the repository root. First set the data, model, scoring weight, and environment variables per the [ready-to-use config](../../../examples/ewmbench/wan22-5b.yaml):
+Run from the repository root. First set the data, model, scoring weight, and environment variables per the [ready-to-use config](../../../examples/ewmbench/wan2.2-5b.yaml):
 
 ```bash
-worldaakit suite setup --config examples/ewmbench/wan22-5b.yaml
-worldaakit suite run --config examples/ewmbench/wan22-5b.yaml --preflight
+worldaakit suite setup --config examples/ewmbench/wan2.2-5b.yaml
+worldaakit suite run --config examples/ewmbench/wan2.2-5b.yaml --preflight
 ```
 
 The example generates with Wan2.2-TI2V-5B and runs scoring and the caption judge in isolated environments. Results report all four metric categories separately.

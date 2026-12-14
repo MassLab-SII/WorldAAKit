@@ -31,7 +31,7 @@ export PAVRM_GPUS
 : "${VLM_API_KEY:?Set VLM_API_KEY for the VLM judge}"
 export VLM_API_KEY
 
-RUN_ARGS=(--config "$SCRIPT_DIR/wan22-5b.yaml")
+RUN_ARGS=(--config "$SCRIPT_DIR/wan2.2-5b.yaml")
 case "${TEST_MODE:-0}" in
   0) ;;
   1) RUN_ARGS+=(--test) ;;

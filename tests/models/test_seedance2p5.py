@@ -26,7 +26,7 @@ from worldaakit.benchmarks.worldmodelbench import (
 from worldaakit.contracts import Artifact, Request
 from worldaakit.adapter import BenchmarkAdapter, Deferred, Excluded
 from worldaakit.io import read_json, write_json
-from worldaakit.models.seedance2_5 import BASE_URL, DEFAULTS, MODEL_ID, Seedance25, inspect_video
+from worldaakit.models.seedance2p5 import BASE_URL, DEFAULTS, MODEL_ID, Seedance2p5, inspect_video
 from worldaakit._engine.planner import bind
 from worldaakit.registry import Registry
 from worldaakit.runner import EvaluationRunner
@@ -47,7 +47,7 @@ def gateway_overload(code="system_memory_overloaded"):
     }))
 
 
-class Seedance25Test(unittest.TestCase):
+class Seedance2p5Test(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -71,7 +71,7 @@ class Seedance25Test(unittest.TestCase):
         self.model = self.started({"base_url": GATEWAY})
 
     def started(self, options=None):
-        model = Seedance25({"max_retries": 1, "submit_interval_seconds": 0, **(options or {})})
+        model = Seedance2p5({"max_retries": 1, "submit_interval_seconds": 0, **(options or {})})
         model.start(self.context)
         model._http.opener = Mock()
         self.addCleanup(model.close)
@@ -116,7 +116,7 @@ class Seedance25Test(unittest.TestCase):
         return self.model.poll(operation)
 
     def test_discovery_and_all_four_benchmark_bindings(self):
-        self.assertIs(Registry.discover(strict=True).model("seedance2.5"), Seedance25)
+        self.assertIs(Registry.discover(strict=True).model("seedance2.5"), Seedance2p5)
         for benchmark, endpoint in (
             (WorldModelBenchT2V, "t2v"),
             (WorldModelBenchI2V, "i2v"),
@@ -124,13 +124,13 @@ class Seedance25Test(unittest.TestCase):
             (VBench2, "t2v"),
         ):
             self.assertEqual(
-                bind(Seedance25.spec(), benchmark.spec()).endpoint, endpoint
+                bind(Seedance2p5.spec(), benchmark.spec()).endpoint, endpoint
             )
 
     def test_defaults_replace_foreign_diffusion_and_benchmark_seeds(self):
         for name in ("t2v", "i2v"):
             resolved = (
-                Seedance25.spec()
+                Seedance2p5.spec()
                 .endpoint(name)
                 .resolve_parameters(
                     {
@@ -153,7 +153,7 @@ class Seedance25Test(unittest.TestCase):
             {"ratio": "16:9"},
         ):
             with self.subTest(parameters=parameters), self.assertRaises(ValueError):
-                Seedance25.spec().endpoint("i2v").resolve_parameters(
+                Seedance2p5.spec().endpoint("i2v").resolve_parameters(
                     overrides=parameters
                 )
 
@@ -197,12 +197,12 @@ class Seedance25Test(unittest.TestCase):
         )
 
     def test_base_url_defaults_to_official_ark_then_env_then_option(self):
-        self.assertEqual(Seedance25().options["base_url"], BASE_URL)
+        self.assertEqual(Seedance2p5().options["base_url"], BASE_URL)
         example = (Path(__file__).parents[2] / ".env.example").read_text()
         self.assertIn(f"SEEDANCE_BASE_URL={BASE_URL}\n", example)
         os.environ["SEEDANCE_BASE_URL"] = GATEWAY
-        self.assertEqual(Seedance25().options["base_url"], GATEWAY)
-        self.assertEqual(Seedance25({"base_url": BASE_URL}).options["base_url"], BASE_URL)
+        self.assertEqual(Seedance2p5().options["base_url"], GATEWAY)
+        self.assertEqual(Seedance2p5({"base_url": BASE_URL}).options["base_url"], BASE_URL)
 
     def test_official_ark_task_api_submits_polls_and_collects(self):
         model = self.started()
@@ -330,12 +330,12 @@ class Seedance25Test(unittest.TestCase):
     def test_small_data_url_is_upscaled_and_remote_url_is_preserved(self):
         Image.new("RGB", (180, 320), "red").save(self.image)
         artifact = Artifact("core.image", data="data:image/png;base64," + base64.b64encode(self.image.read_bytes()).decode())
-        url, metadata = Seedance25._image_url(artifact)
+        url, metadata = Seedance2p5._image_url(artifact)
         with Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1]))) as image:
             self.assertEqual(image.size, (360, 640))
         self.assertEqual(metadata["original_size"], [180, 320])
         remote = Artifact("core.image", uri="https://example.com/frame.png")
-        self.assertEqual(Seedance25._image_url(remote), (remote.uri, {}))
+        self.assertEqual(Seedance2p5._image_url(remote), (remote.uri, {}))
 
     def test_invalid_reference_is_rejected_before_submission(self):
         self.image.write_bytes(b"invalid image")
@@ -396,7 +396,7 @@ class Seedance25Test(unittest.TestCase):
     def test_opted_in_timeout_reports_elapsed_and_preserves_unknown_receipt(self):
         self.model.options.update(continue_on_submission_timeout=True, request_timeout_seconds=600)
         self.model._http.opener.open.side_effect = URLError(TimeoutError("timed out file-secret"))
-        with patch("worldaakit.models.seedance2_5.time.monotonic", side_effect=[0, 0, 10, 610]):
+        with patch("worldaakit.models.seedance2p5.time.monotonic", side_effect=[0, 0, 10, 610]):
             with self.assertRaises(GenerationPending) as caught:
                 self.model.submit(self.request())
         message = str(caught.exception)
@@ -433,14 +433,14 @@ class Seedance25Test(unittest.TestCase):
                     self.model._json(method, "/video/generations")
                 self.assertNotIsInstance(caught.exception, GenerationPending)
         with self.assertRaisesRegex(ValueError, "continue_on_submission_timeout"):
-            Seedance25({"continue_on_submission_timeout": "false"})
+            Seedance2p5({"continue_on_submission_timeout": "false"})
 
     def test_timeout_exclusion_requires_explicit_option_and_definite_timeout(self):
         options = {"skip_timeouts": True}
-        self.assertIsNone(Seedance25.classify(TimeoutError("timed out")))
+        self.assertIsNone(Seedance2p5.classify(TimeoutError("timed out")))
         for failure in (TimeoutError("slow read"), URLError(TimeoutError("slow read"))):
             with self.subTest(failure=type(failure).__name__):
-                self.assertEqual(Seedance25.classify(failure, options=options), Excluded("timeout", str(failure), permanent=False))
+                self.assertEqual(Seedance2p5.classify(failure, options=options), Excluded("timeout", str(failure), permanent=False))
         # Runtime errors raised from None still retain their typed exception context.
         try:
             try:
@@ -448,7 +448,7 @@ class Seedance25Test(unittest.TestCase):
             except TimeoutError:
                 raise RuntimeError("Seedance download failed: timed out") from None
         except RuntimeError as failure:
-            self.assertEqual(Seedance25.classify(failure, options=options), Excluded("timeout", str(failure), permanent=False))
+            self.assertEqual(Seedance2p5.classify(failure, options=options), Excluded("timeout", str(failure), permanent=False))
         for message in (
             "Seedance POST transport error: The read operation timed out",
             "Seedance GET transport error: timed out; timeout=600s, elapsed=600.0s, phase=open",
@@ -457,7 +457,7 @@ class Seedance25Test(unittest.TestCase):
             "Seedance POST HTTP 504: gateway timeout",
         ):
             with self.subTest(message=message):
-                self.assertEqual(Seedance25.classify(message, options=options), Excluded("timeout", message, permanent=False))
+                self.assertEqual(Seedance2p5.classify(message, options=options), Excluded("timeout", message, permanent=False))
         for failure in (
             ConnectionResetError("timed out"), URLError("timed out"),
             RuntimeError("timed out"), "New submissions stopped after an error or cancellation",
@@ -466,9 +466,9 @@ class Seedance25Test(unittest.TestCase):
             "Seedance POST HTTP 401: timed out", "Submission outcome unknown;",
         ):
             with self.subTest(failure=str(failure)):
-                self.assertIsNone(Seedance25.classify(failure, options=options))
+                self.assertIsNone(Seedance2p5.classify(failure, options=options))
         with self.assertRaisesRegex(ValueError, "skip_timeouts"):
-            Seedance25({"skip_timeouts": "true"})
+            Seedance2p5({"skip_timeouts": "true"})
 
     def test_repeated_post_timeouts_keep_new_submissions_open(self):
         self.model.options["continue_on_submission_timeout"] = True
@@ -570,7 +570,7 @@ class Seedance25Test(unittest.TestCase):
 
     def test_unknown_retry_requires_matching_intent_and_boolean_option(self):
         with self.assertRaisesRegex(ValueError, "must be a boolean"):
-            Seedance25({"retry_unknown_submissions": "false"})
+            Seedance2p5({"retry_unknown_submissions": "false"})
         self.model._http.opener.open.side_effect = TimeoutError("Lost response")
         with self.assertRaises(RuntimeError):
             self.model.submit(self.request())
@@ -688,7 +688,7 @@ class Seedance25Test(unittest.TestCase):
                     self.model.collect(failed)
                 self.assertEqual(caught.exception.code, code)
                 self.assertEqual(
-                    Seedance25.classify(
+                    Seedance2p5.classify(
                         f"Seedance task {operation.id} failed: {message}"
                     ).code,
                     code,
@@ -715,7 +715,7 @@ class Seedance25Test(unittest.TestCase):
                 with self.assertRaises(RuntimeError) as caught:
                     self.model.collect(self.model.poll(operation))
                 self.assertNotIsInstance(caught.exception, GenerationRejected)
-                self.assertIsNone(Seedance25.classify(
+                self.assertIsNone(Seedance2p5.classify(
                     f"Seedance task {operation.id} failed: {message}"
                 ))
 
@@ -725,7 +725,7 @@ class Seedance25Test(unittest.TestCase):
             HTTPError("https://api.example", 503, "busy", {}, io.BytesIO(b"busy")),
             response({"status": "running"}),
         ]
-        with patch("worldaakit.models.seedance2_5.time.sleep") as sleep:
+        with patch("worldaakit.models.seedance2p5.time.sleep") as sleep:
             self.assertEqual(self.model.poll(operation).state, "running")
             sleep.assert_called_once_with(30)
 
@@ -748,7 +748,7 @@ class Seedance25Test(unittest.TestCase):
             HTTPError("https://api.example", 429, "busy", {}, io.BytesIO(b"busy")),
             response({"task_id": "task-later", "status": "queued"}),
         ]
-        with patch("worldaakit.models.seedance2_5.time.sleep"):
+        with patch("worldaakit.models.seedance2p5.time.sleep"):
             self.assertEqual(self.model.submit(self.request()).id, "task-later")
         self.model._http.opener.open.side_effect = HTTPError(
             "https://api.example", 500, "busy", {}, io.BytesIO(b"file-secret")
@@ -913,10 +913,10 @@ class Seedance25Test(unittest.TestCase):
 
     def test_retry_policy_supersedes_timeout_exclusions_and_validates_option(self):
         with self.assertRaisesRegex(ValueError, "retry_failed_samples"):
-            Seedance25({"retry_failed_samples": "true"})
+            Seedance2p5({"retry_failed_samples": "true"})
         options = {"retry_failed_samples": True, "skip_timeouts": True}
         for failure in (TimeoutError("timed out"), "Seedance POST transport error: timed out"):
-            self.assertIsInstance(Seedance25.classify(failure, options=options), Deferred)
+            self.assertIsInstance(Seedance2p5.classify(failure, options=options), Deferred)
 
     def test_collect_records_reported_parameters_and_duration_mismatch(self):
         for nested in (True, False):
@@ -938,7 +938,7 @@ class Seedance25Test(unittest.TestCase):
         self.model._http.opener.open.return_value = io.BytesIO(b"video-bytes")
         output = self.root / "video.mp4"
         with patch(
-            "worldaakit.models.seedance2_5.inspect_video",
+            "worldaakit.models.seedance2p5.inspect_video",
             return_value={"decoded_frames": 24},
         ):
             self.model._download("https://media.example/video.mp4", output)
@@ -980,7 +980,7 @@ class Seedance25Test(unittest.TestCase):
         for filename in ("worldmodelbench/worldmodelbench_wan2.2-5b.yaml", "phyground/phyground_wan2.2-5b.yaml", "vbench2/vbench2_wan2.2-5b.yaml"):
             for run in load_suite(examples / filename).runs:
                 runs.append({
-                    "model": Seedance25.id,
+                    "model": Seedance2p5.id,
                     "endpoint": run.model.endpoint,
                     "model_options": {},
                     "parameters": {},
@@ -998,11 +998,11 @@ class Seedance25Test(unittest.TestCase):
         for run in suite.runs:
             self.assertEqual(run.model.parameters, {})
             endpoint = bind(
-                Seedance25.spec(), registry.benchmark(run.benchmark.id).spec(),
+                Seedance2p5.spec(), registry.benchmark(run.benchmark.id).spec(),
                 endpoint=run.model.endpoint,
             ).endpoint
             self.assertEqual(
-                Seedance25.spec().endpoint(endpoint).resolve_parameters(), DEFAULTS
+                Seedance2p5.spec().endpoint(endpoint).resolve_parameters(), DEFAULTS
             )
             self.assertNotIn("limit", run.benchmark.options)
         self.assertFalse(suite.test_mode)
@@ -1026,7 +1026,7 @@ class Seedance25Test(unittest.TestCase):
                 return {"coverage": len(predictions) / len(cases)}
 
         registry = Registry()
-        registry.register_model(Seedance25, source="test")
+        registry.register_model(Seedance2p5, source="test")
         registry.register_benchmark(VideoBench, source="test")
         opener = Mock()
         opener.open.side_effect = [
@@ -1046,7 +1046,7 @@ class Seedance25Test(unittest.TestCase):
 
         def run():
             return EvaluationRunner(
-                model=Seedance25.id,
+                model=Seedance2p5.id,
                 benchmark=VideoBench.id,
                 registry=registry,
                 model_options={},
@@ -1057,7 +1057,7 @@ class Seedance25Test(unittest.TestCase):
             patch(
                 "worldaakit.api.http.urllib.request.build_opener", return_value=opener
             ),
-            patch.object(Seedance25, "_download", download),
+            patch.object(Seedance2p5, "_download", download),
         ):
             first = run()
             self.assertTrue(first["success"])

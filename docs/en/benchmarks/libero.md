@@ -186,7 +186,7 @@ worldaakit run "${args[@]}" --preflight
 
 ### Qwen3.8-27B / Hosted VLMs × LIBERO (Chat Feedback Route)
 
-Run [qwen38_27b_libero_feedback.yaml](../../../examples/libero/qwen38_27b_libero_feedback.yaml) for local `hf-chat` (example loading Qwen3.8-27B) or [api_libero_feedback.yaml](../../../examples/libero/api_libero_feedback.yaml) for a hosted `openai-chat` endpoint. The framework binds `chat` automatically and runs the built-in measured-feedback scaffold.
+Run [qwen3.8-27b_libero_feedback.yaml](../../../examples/libero/qwen3.8-27b_libero_feedback.yaml) for local `hf-chat` (example loading Qwen3.8-27B) or [api_libero_feedback.yaml](../../../examples/libero/api_libero_feedback.yaml) for a hosted `openai-chat` endpoint. The framework binds `chat` automatically and runs the built-in measured-feedback scaffold.
 
 ## Configurations
 
@@ -221,7 +221,7 @@ Any multi-image interleaved `chat` model can run directly on `libero`, driven by
 
 | Preset | Config | Model & Settings |
 |---|---|---|
-| Local Qwen3.8-27B | [qwen38_27b_libero_feedback.yaml](../../../examples/libero/qwen38_27b_libero_feedback.yaml) | `hf-chat` (local BF16, `display_name: qwen3.8-27b`), `feedback_protocol: A1`, `memory: true`, 50 episodes per task |
+| Local Qwen3.8-27B | [qwen3.8-27b_libero_feedback.yaml](../../../examples/libero/qwen3.8-27b_libero_feedback.yaml) | `hf-chat` (local BF16, `display_name: qwen3.8-27b`), `feedback_protocol: A1`, `memory: true`, 50 episodes per task |
 | Hosted OpenAI-Compatible API | [api_libero_feedback.yaml](../../../examples/libero/api_libero_feedback.yaml) | `openai-chat` (`request_profile`: `deepseek` / `kimi` / `minimax`), `feedback_protocol: A1` |
 | Strict JSON Feedback Protocol A | [api_libero_feedback_protocol_a.yaml](../../../examples/libero/api_libero_feedback_protocol_a.yaml) | `openai-chat` (e.g., `gpt-6-astra`), `feedback_protocol: A`, 10 episodes per task |
 

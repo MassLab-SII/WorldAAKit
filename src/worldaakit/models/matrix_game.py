@@ -69,7 +69,7 @@ def private_runtime_view(source: Path, work_dir: Path) -> Path:
     return target
 
 
-class MatrixGame35(ModelAdapter):
+class MatrixGame3p5(ModelAdapter):
     id = "matrix-game-3.5-base"
     name = "Matrix-Game 3.5 Base (first-person native)"
     endpoints = {"camera": CAMERA_TO_VIDEO.endpoint(

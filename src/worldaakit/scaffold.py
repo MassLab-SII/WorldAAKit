@@ -22,15 +22,26 @@ PROTOCOLS: dict[str, protocols.Protocol] = {
 FILES = {"core.video": "video.mp4", "core.image": "image.png"}
 
 
+def _name_parts(identifier: str) -> list[str]:
+    """Keep decimal versions distinct from integers in Python identifiers."""
+    normalized = re.sub(r"(?<=\d)\.(?=\d)", "p", identifier)
+    return re.findall(r"[0-9a-zA-Z]+", normalized)
+
+
 def module_name(identifier: str) -> str:
-    name = re.sub(r"[^0-9a-zA-Z]+", "_", identifier).strip("_").lower()
+    name = "_".join(_name_parts(identifier)).lower()
     if not name or name[0].isdigit():
         raise ValueError(f"cannot derive a module name from {identifier!r}")
     return name
 
 
 def class_name(identifier: str) -> str:
-    return "".join(part[:1].upper() + part[1:] for part in re.split(r"[^0-9a-zA-Z]+", identifier) if part)
+    parts = _name_parts(identifier)
+    # Separate the size from the version and optional suffix, e.g. Qwen3p8_27B_Instruct.
+    for i in range(1, len(parts)):
+        if parts[i - 1][-1].isdigit() and re.fullmatch(r"\d+[bm]", parts[i]):
+            parts[i] = "_" + parts[i].upper() + ("_" if i + 1 < len(parts) else "")
+    return "".join(part[0].upper() + part[1:] for part in parts)
 
 
 def title(identifier: str) -> str:
