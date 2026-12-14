@@ -1,15 +1,15 @@
-# Visual Understanding and QA Evaluation
+# T1 World Understanding
 
 Visual understanding and static planning belong to the T1 World Understanding track. These benchmarks send images, videos, and questions to the evaluated model via the unified `chat` protocol and score outputs against reference answers or deterministic rules using the standard `cases → predict → evaluate` pipeline. For interactive world-model exploration tasks, see [World-in-World](benchmarks/world-in-world.md).
 
-## Covered Static Understanding and QA Benchmarks
+## Benchmarks and Default Splits
 
 | Benchmark ID | Default Split | Questions | Notes |
 |---|---|---:|---|
 | `video-mme-v2` | `test` | 3,200 | Long-video multi-dimensional understanding (800 groups × 4 questions) |
 | `physbench` | `full` | 9,978 | Public labeled subset with 24 malformed questions removed |
 | `cv-bench` | `test` | 2,638 | 2D/3D vision-centric evaluation |
-| `embspatial-bench` | `test` | 3,640 | Embodied spatial relation QA |
+| `embspatial-bench` | `test` | 3,640 | Embodied spatial reasoning |
 | `pio` | `all` (S1/S2) | 500 | S1/S2 visual grounding (excludes S3) |
 | `clevrer` | `validation` | 76,368 | Physical causal and counterfactual reasoning (excludes answerless `test`) |
 | `mmsi-bench` | `test` | 1,000 | Multi-image spatial reasoning |
@@ -20,7 +20,7 @@ For pinned data sources, directory layouts, and per-benchmark details, see the [
 
 ## Data Preparation
 
-Each of the 9 standardized QA and static planning benchmarks provides its own self-contained data preparation entry point `python -m worldaakit.benchmarks._backends.<module>.data`:
+Each T1 benchmark provides its own data preparation command, `python -m worldaakit.benchmarks._backends.<module>.data`.
 
 ```bash
 export WORLDAAKIT_DATA=/path/to/worldaakit_data
@@ -38,27 +38,24 @@ Data is never downloaded automatically during `worldaakit run`. Pre-prepared dat
 
 ## Using Local VLMs
 
-Install `pip install -e .` in the control environment, and prepare model dependencies in an isolated environment (see [Model & Judge Environments](environments.md)).
-
-Single-pair CLI example (`cosmos3-edge` × `physbench`):
+The nine `examples/<benchmark-id>/cosmos3-edge.yaml` suites run on GPUs 0–7 by default. Each GPU loads one complete model replica in `worldaakit-core` and processes a different subset of samples. Install the [model dependencies](benchmarks/README.md#edge-base-weights) in that environment. Set `models[].options.gpus` to `[0]` for a single GPU or to your allocated GPU IDs for a smaller pool.
 
 ```bash
-worldaakit plan --model cosmos3-edge --benchmark physbench
-worldaakit doctor --model cosmos3-edge --benchmark physbench
-worldaakit run --model cosmos3-edge --benchmark physbench \
-  --model-option gpus='[0]' --benchmark-option split=val \
-  --benchmark-option limit=8 --output-dir outputs/physbench-local
+conda activate worldaakit-core
+worldaakit suite plan --config examples/cv-bench/cosmos3-edge.yaml
+worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --test
+worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
 ```
 
-Each benchmark ships ready-to-use YAML configs under `examples/<benchmark-id>/` (such as `edge.yaml` and `cosmos3-edge.yaml`), invoked directly via the standard `worldaakit` CLI:
+The examples use `WORLDAAKIT_MODELS` and `WORLDAAKIT_DATA`. Override `checkpoint` and `environment` in the model options or `data` in the benchmark options as needed. To resume an older run, keep its `output_dir` and evaluation settings. If you change prompts or weights, choose a new output directory or use `--no-cache`.
+
+For a single GPU and eight questions from the PhysBench validation split, use the single-pair CLI.
 
 ```bash
-export QA_CHECKPOINT=/path/to/model-checkpoint
-export QA_ENV=/path/to/model-environment
-export WORLDAAKIT_DATA=/path/to/worldaakit_data
-worldaakit suite plan --config examples/cv-bench/edge.yaml --test
-worldaakit suite run  --config examples/cv-bench/edge.yaml --test   # Small real-sample check
-worldaakit suite run  --config examples/cv-bench/edge.yaml          # Run the full active split
+worldaakit run --model cosmos3-edge --benchmark physbench \
+  --model-option environment=worldaakit-core --model-option gpus='[0]' \
+  --benchmark-option split=val --benchmark-option limit=8 \
+  --output-dir outputs/physbench-local
 ```
 
 Inference defaults to BF16 with no quantization or CPU/disk offload, and input frame counts, resolutions, and generation budgets are not reduced under `--test`. Videos default to 32 uniformly sampled frames including the first and last frames (longest side 768 px, JPEG quality 90), while `vlabench-static` preserves the original paired PNG images (raw and numbered) without resizing or re-encoding.
@@ -100,7 +97,7 @@ Provider-specific extensions can be passed via `extra_body`. To connect to a ser
 ## Protocols, Scoring Conventions, and Inference Parameters
 
 - **Unified `chat` protocol**: Text, image, and video references in messages preserve the original question order, while media are transferred as separate artifacts (0-indexed). Both raw model responses and input traces are stored in prediction records.
-- **Inference parameters**: `enable_thinking` is a model option, while `max_tokens` belongs in model `parameters` (`512` is recommended for standard QA and `1024` for static planning). Unclosed thinking blocks are never treated as final answers, and context overflow or decoding errors are recorded as task failures rather than fabricating pseudo-predictions.
+- **Inference parameters**: `enable_thinking` is a model option, while `max_tokens` belongs in model `parameters` (`512` is recommended for short answers and `1024` for static planning). Unclosed thinking blocks are never treated as final answers, and context overflow or decoding errors are recorded as task failures rather than fabricating pseudo-predictions.
 - **Selectable scoring protocol versions** (affects only the `evaluate` stage cache, allowing re-scoring without re-running inference):
 
 | Option | Default | Optional Historical Replay Versions |
@@ -116,7 +113,7 @@ Provider-specific extensions can be passed via `extra_body`. To connect to a ser
 
 ## Unified Proportional Subsets
 
-All 9 standardized QA and static planning entry points support unified proportional sampling and fixed subset options:
+All nine T1 benchmarks support unified proportional sampling and fixed subset options:
 
 ```yaml
 benchmark:
@@ -163,7 +160,7 @@ worldaakit run --model cosmos3-edge --benchmark clevrer \
   --benchmark-option sample_ratio=0.1 --benchmark-option sample_seed=2024
 worldaakit run --model cosmos3-edge --benchmark video-mme-v2 \
   --benchmark-option selection=pilot --benchmark-option sample_ratio=0.5 --benchmark-option sample_seed=2024
-worldaakit suite plan --config examples/cv-bench/edge.yaml
+worldaakit suite plan --config examples/cv-bench/cosmos3-edge.yaml
 ```
 
 - `sample_ratio`, `sample_seed`, and `selection` are `cases`-scoped options, so changing them updates the cache identity. In the result, `metadata.selection` records the selected and actually scored sample IDs along with their SHA-256 digests, and subset evaluations are marked with `partial_dataset: true`.

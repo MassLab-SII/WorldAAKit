@@ -2,14 +2,14 @@
 
 A benchmark entry point is a module at `src/worldaakit/benchmarks/<name>.py`, where any public adapter classes declared are auto-discovered. A single module may declare multiple IDs or evaluation profiles. Official scoring code, harness clients, patches, task manifests, and data assets live in `benchmarks/_backends/<name>/` (shared across a family, e.g., `libero*.py` shares `_backends/libero/`), and utilities shared across multiple benchmarks live in `benchmarks/_shared/`. No changes to registries, source lists, or core execution code are needed. A benchmark owns its samples, evaluation protocol, official harness, interaction loop, and scoring. It interacts with models strictly through ports and semantics ([Data Contracts](concepts.md#data-contracts)) via the unified model handle—never importing models, loading model weights, or branching on model names (enforced by `tests/core/test_layering.py`). Keep module top levels lightweight (no GPU imports at import time).
 
-Add a run guide under `docs/{en,zh}/benchmarks/` documenting the exact sub-protocol executed. Tasks listed on WorldAA follow the official catalog classification, and multiple entry points for the same benchmark can be documented in separate sections of one guide (e.g., World-in-World is listed under T3 with recognition, QA, navigation, and manipulation shown as subtasks). Benchmarks not yet listed on the WorldAA website are grouped under "Framework Extensions" by purpose and tagged with their T-track once listed. [Benchmark Guides Index](benchmarks/README.md#browse-by-track) · [WorldAA Catalog](https://worldaa.sii.sh.cn/catalog)
+Add a run guide under `docs/{en,zh}/benchmarks/` documenting the exact sub-protocol executed. Tasks listed on WorldAA follow the official catalog classification, and multiple entry points for the same benchmark can be documented in separate sections of one guide (e.g., World-in-World is listed under T3 with recognition, question answering, navigation, and manipulation shown as subtasks). Benchmarks not yet listed on the WorldAA website are grouped under "Framework Extensions" by purpose and tagged with their T-track once listed. [Benchmark Guides Index](benchmarks/README.md#browse-by-track) · [WorldAA Catalog](https://worldaa.sii.sh.cn/catalog)
 
 Once listed on the website, declare `massworld_entry` (the official catalog entry name) on the adapter and include the corresponding T-track tag in `tags`. Multiple implementations can inherit both fields from a benchmark-specific base class. Framework extensions set only purpose tags. Run `worldaakit catalog docs` to regenerate the built-in catalog.
 
 Before coding, verify official inputs, private ground truth, splits, repetition counts, seeds, prompts, scoring formulas, and units, and pin the dataset version. Bump `version` whenever scoring semantics change. Start from a scaffold:
 
 ```bash
-worldaakit new benchmark my-qa --protocol chat           # T1 QA: writes benchmarks/my_qa.py
+worldaakit new benchmark my-understanding --protocol chat           # T1, writes benchmarks/my_understanding.py
 worldaakit new benchmark my-bench --protocol TEXT_TO_VIDEO --judge   # Generative with built-in judge backend
 worldaakit new benchmark my-sim --harness                       # Official harness: HarnessBenchmark scaffold
 ```
@@ -24,8 +24,8 @@ With `--output`, the `_backends/` directory sits next to the entry file. Its sub
 from worldaakit import BenchmarkAdapter
 from worldaakit.protocols import CHAT
 
-class PhysicsQA(BenchmarkAdapter):
-    id = "physics-qa"
+class PhysicsUnderstanding(BenchmarkAdapter):
+    id = "physics-understanding"
     protocol = CHAT.flags("image")
     outputs = {"message": CHAT.outputs["message"]}
     targets = {"answer": "core.text"}
@@ -170,13 +170,13 @@ External packages register via entry points and are auto-discovered once install
 
 ```toml
 [project.entry-points."worldaakit.benchmarks"]
-physics-qa = "my_package.benchmark:PhysicsQA"
+physics-understanding = "my_package.benchmark:PhysicsUnderstanding"
 ```
 
 ```bash
-worldaakit catalog show --benchmark physics-qa
-worldaakit plan --model openai-chat --benchmark physics-qa --model-option model=gpt-5
-worldaakit run --model cosmos3-edge --benchmark physics-qa --benchmark-option limit=2
+worldaakit catalog show --benchmark physics-understanding
+worldaakit plan --model openai-chat --benchmark physics-understanding --model-option model=gpt-5
+worldaakit run --model cosmos3-edge --benchmark physics-understanding --benchmark-option limit=2
 worldaakit catalog docs        # Update docs/{en,zh}/catalog.md (built-in catalog)
 ```
 

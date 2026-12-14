@@ -1,6 +1,6 @@
 """Versioned readout of a declared final MCQ choice, without inspecting ground truth."""
 
-from .qa import final_answer
+from .answer_scoring import final_answer
 from .nvidia_mcq_extract import can_match_option
 
 SCORE_PROTOCOLS = ("legacy_upstream_v1", "explicit_final_choice_v2")

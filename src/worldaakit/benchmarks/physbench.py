@@ -2,11 +2,11 @@ import json
 
 from worldaakit.options import Option
 from worldaakit.protocols import CHAT
-from ._shared.manifest_qa import ManifestQA
+from ._shared.manifest import ManifestBenchmark
 from ._shared.prompts import CHOICE
 
 
-class PhysBench(ManifestQA):
+class PhysBench(ManifestBenchmark):
     protocol = CHAT.flags("image", "multi_image", "video", "interleaved", "frame_labels")
     outputs = {"message": CHAT.outputs["message"]}
     massworld_entry = "PhysBench"

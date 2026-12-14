@@ -1,6 +1,6 @@
 """Pinned Video-MME-v2 release -> answer-separated manifests (run via python -m)."""
 
-from ..._shared.qa_release import (
+from ..._shared.data_release import (
     Manifest, Release, hf_snapshot, link, media, raw_dir, record_release, write_config,
 )
 
@@ -45,6 +45,6 @@ def prepare(dest, resources):
 if __name__ == "__main__":
     import sys
     from pathlib import Path as _Path
-    from ..._shared.qa_release import run_data_cli
+    from ..._shared.data_release import run_data_cli
 
     run_data_cli("video-mme-v2", sys.modules[__name__], _Path(__file__).resolve().parent)

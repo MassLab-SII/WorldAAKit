@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from ..._shared.qa import parsed_json, scoring_inputs
+from ..._shared.answer_scoring import parsed_json, scoring_inputs
 from .clevrer_repro.scoring import score_records
 
 

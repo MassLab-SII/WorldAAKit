@@ -2,10 +2,10 @@ from dataclasses import replace
 
 from worldaakit.protocols import CHAT
 from worldaakit.options import Option
-from ._shared.manifest_qa import ManifestQA
+from ._shared.manifest import ManifestBenchmark
 
 
-class VideoMmeV2(ManifestQA):
+class VideoMmeV2(ManifestBenchmark):
     protocol = CHAT.flags("video", "interleaved", "frame_labels")
     outputs = {"message": CHAT.outputs["message"]}
     massworld_entry = "Video-MME-v2"
@@ -14,7 +14,7 @@ class VideoMmeV2(ManifestQA):
     name = "video-mme-v2"
     sampling_unit = "video"
     scoring_file = "data/source/test.parquet"
-    runtime = replace(ManifestQA.runtime, imports=("pandas",))
+    runtime = replace(ManifestBenchmark.runtime, imports=("pandas",))
     options = {"data": Option(path=True, default="$WORLDAAKIT_DATA/video-mme-v2")}
 
     @staticmethod

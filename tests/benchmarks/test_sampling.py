@@ -140,7 +140,7 @@ def test_cached_results_follow_ratio_and_seed(tmp_path):
     from worldaakit.benchmarks.cv_bench import CvBench
 
     class AnswerModel(ModelAdapter):
-        id = "qa-sampling-cache-fixture"
+        id = "sampling-cache-fixture"
         version = "1"
         protocol = CHAT.flags("image", "multi_image", "interleaved", "video", "frame_labels")
         outputs = {"message": CHAT.outputs["message"]}

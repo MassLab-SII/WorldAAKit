@@ -12,7 +12,7 @@
 
 | WorldAA 任务类别 | 配对示例 |
 |---|---|
-| T1 世界基础理解 | PhysBench 用视觉问答模型理解已有观测。 |
+| T1 世界基础理解 | PhysBench 用视觉语言模型理解已有观测。 |
 | T2 世界生成与未来预测 | PhyGround 根据首帧和描述预测后续画面，评估物理规律。WorldModelBench 分别提供 T2V 与 I2V 协议。 |
 | T3 交互式世界响应 | RBench 指定机器人操作，WBench 连续给出多轮控制指令，均评估生成的场景响应。World-in-World 在识别、问答、导航和操作四项闭环任务中评估模型预测的动作后果，统一列为一个 T3 Benchmark。 |
 | T4 动作推断、规划与应用效用 | RoboDojo、RoboTwin 2.0 与 LIBERO 评估具身策略和工具型 Agent 的闭环执行成功率。 |
@@ -37,7 +37,7 @@ RBench 的官方评分通过独立评分入口完成，见其专题。
 
 ## 视觉理解与 Agent
 
-`physbench` 等视觉理解与问答评测使用统一 `chat` 协议，本地 VLM 用其对应 adapter，`openai-chat` 可连接兼容所声明契约标志的 OpenAI 兼容服务。各任务支持的模型组合与数据准备方式见[视觉理解与问答评测](understanding.md)和[PhysBench 手册](benchmarks/physbench.md)。
+`physbench` 等 T1 评测使用统一 `chat` 协议，本地 VLM 用其对应 adapter，`openai-chat` 可连接兼容所声明契约标志的 OpenAI 兼容服务。各任务支持的模型组合与数据准备方式见[世界基础理解](understanding.md)和[PhysBench 手册](benchmarks/physbench.md)。
 
 `robodojo-roboprobe` 固定 Agent scaffold，比较的是该 scaffold 下的 chat 模型行为。Agent 系统、工具和预算会影响结果，应连同模型一起记录。
 

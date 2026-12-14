@@ -4,7 +4,7 @@ import ast
 import math
 import re
 
-from ..._shared.qa import final_answer, parsed_json
+from ..._shared.answer_scoring import final_answer, parsed_json
 
 
 def normalize_bbox(box, space, width, height, scale=(1.0, 1.0), offset=(0.0, 0.0)):

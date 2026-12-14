@@ -241,13 +241,13 @@ def test_direct_batch_keeps_concurrent_exchanges_separate(tmp_path, monkeypatch)
 def test_scorer_records_deployment_on_first_call_and_replay(tmp_path, calls):
     context = LocalContext(tmp_path, history_root=tmp_path)
     for _ in range(2):
-        model = Qwen3p5_9B({**API, "model": "qa-alias"})
+        model = Qwen3p5_9B({**API, "model": "chat-alias"})
         session = ScoringSession("judge", model, "chat", ("message",), {}, context=context)
         try:
             result = session.invoke({"messages": MESSAGES})
             assert result.provenance["backend"] == "api"
             assert result.provenance["api_format"] == "chat_completions"
-            assert result.provenance["served_model"] == "qa-alias"
+            assert result.provenance["served_model"] == "chat-alias"
         finally:
             session.close()
     assert len(calls) == 1

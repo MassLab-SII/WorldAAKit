@@ -25,7 +25,7 @@
 
 ## ✨ 特性
 
-- 🎯 **一种接入方式覆盖四类评测。** 视觉问答、生成、交互式世界响应和闭环控制使用同一套声明与调用。
+- 🎯 **一种接入方式覆盖四类评测。** 世界基础理解、生成、交互式世界响应和闭环控制使用同一套声明与调用。
 - 🧩 **两侧独立接入，按契约增量适配。** 模型和 Benchmark 各自在自己的 adapter 中适配所需契约。新增契约时，单独定义契约，只在需要支持它的插件中添加对应实现。已有路线继续可用，框架沿用同一套匹配与执行逻辑。
 - 🏛️ **保留官方口径。** Benchmark 可以在自己的 backend 中复用官方仿真器、评测程序和裁判，依赖装在独立的运行环境里；采用开源替代裁判的路线会在对应手册与结果元数据中单独标明。
 - 🔁 **结果可追溯、可续跑。** 每次运行保存逐样本预测、评分依据和来源信息。中断后按样本 ID 复用已有预测。
@@ -109,19 +109,19 @@ WORLDAAKIT_MODELS=/path/to/worldaakit_models
 
 ### 4. 第一次真实评测：Cosmos 3 Edge × CV-Bench
 
-在一张 NVIDIA GPU 上评测一道图像选择题。先按 [CV-Bench 手册](docs/zh/benchmarks/cv-bench.md)准备 Python 环境、数据和模型权重，然后运行[示例配置](examples/cv-bench/cosmos3-edge.yaml)：
+示例默认将 CV-Bench 全部 2,638 题分配到 8 张 NVIDIA GPU 上，每卡一个模型副本。单卡运行时将 YAML 中的 `gpus` 改为 `[0]`。先按 [CV-Bench 手册](docs/zh/benchmarks/cv-bench.md)准备 Python 环境、数据和模型权重，然后运行[示例配置](examples/cv-bench/cosmos3-edge.yaml)：
 
 ```bash
 worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
 ```
 
-运行结束后，在对应组合的 `result.json` 中查看准确率。删除配置中的 `limit: 1` 可评测完整数据集。更多组合见[评测示例](examples/README_zh-CN.md)。
+运行结束后，在对应组合的 `result.json` 中查看 `official_combined_accuracy`。如需先跑小样本，可在上面的命令中加 `--test`。更多组合见[评测示例](examples/README_zh-CN.md)。
 
 ### 💡 常用运行方式
 
 | 需求 | 做法 |
 |---|---|
-| **调用已部署的模型或商业 API** | 用 `worldaakit serve` 部署本地模型，或通过模型插件连接远程服务。[模型服务](docs/zh/serving.md) · [视觉问答 API](docs/zh/understanding.md) · [模型专项指南](docs/zh/models/README.md) |
+| **调用已部署的模型或商业 API** | 用 `worldaakit serve` 部署本地模型，或通过模型插件连接远程服务。[模型服务](docs/zh/serving.md) · [多模态 Chat API](docs/zh/understanding.md) · [模型专项指南](docs/zh/models/README.md) |
 | **推理与评分使用不同机器** | 在第一台机器上使用 `--skip-score` 保存预测或仿真结果，将运行目录复制到评分机，再用 `--score-from DIR` 评分。[分阶段运行](docs/zh/phased-evaluation.md) |
 | **运行中断后继续** | 在同一 `output_dir` 重新运行，按样本 ID 复用有效预测。修改提示词或生成参数做对照实验时，请换一个输出目录。[续跑规则](docs/zh/results.md) |
 | **同一架构评测不同权重** | 模型 ID 不变，用 `checkpoint` 选项指定权重，用 `--display-name` 在结果中区分。 |
@@ -206,7 +206,7 @@ worldaakit new benchmark my-benchmark
 |---|---|
 | **安装与第一次评测** | [安装](docs/zh/installation.md) · [CPU 教程](docs/zh/quickstart.md) · [第一次真实评测](docs/zh/first-evaluation.md) · [模型与评分环境](docs/zh/environments.md) |
 | **日常使用** | [评测工作流](docs/zh/workflow.md) · [Suite 与配置](docs/zh/configuration.md) · [命令行](docs/zh/cli.md) · [结果与续跑](docs/zh/results.md) |
-| **按评测类型与模型** | [视觉问答](docs/zh/understanding.md) · [图像与视频生成](docs/zh/generation.md) · [机器人](docs/zh/robotics.md) · [模型专项指南](docs/zh/models/README.md) · [Benchmark 手册](docs/zh/benchmarks/README.md) |
+| **按评测类型与模型** | [世界基础理解](docs/zh/understanding.md) · [图像与视频生成](docs/zh/generation.md) · [机器人](docs/zh/robotics.md) · [模型专项指南](docs/zh/models/README.md) · [Benchmark 手册](docs/zh/benchmarks/README.md) |
 | **开发** | [核心概念](docs/zh/concepts.md) · [Python API](docs/zh/api.md) · [开发指南](docs/zh/development.md) |
 | **排查问题** | [常见问题](docs/zh/troubleshooting.md) |
 

@@ -34,11 +34,11 @@ The two `worldaakit paths` commands read from the shell environment, project `.e
 YAML configurations and download commands use the same root directory names. For switching to a shared disk or overriding individual asset paths, see [Path Configuration](../configuration.md#paths-and-variable-expansion).
 For gated resources, obtain access first and run `hf auth login`. Formal comparisons should record data versions, checkpoint versions, and evaluation parameters.
 
-The primary environment includes by default the data preparation and scoring dependencies for static QA and planning tasks. Additional dependencies for World-in-World are listed in its manual.
+The primary environment includes by default the data preparation and scoring dependencies for T1 benchmarks. Additional dependencies for World-in-World are listed in its manual.
 
 ## Edge Base Weights
 
-Both generation and QA examples share the complete Hugging Face snapshot:
+Generation and T1 examples share the complete Hugging Face snapshot:
 
 ```bash
 hf download nvidia/Cosmos3-Edge --local-dir "$WORLDAAKIT_MODELS/nvidia/Cosmos3-Edge"
@@ -46,7 +46,7 @@ hf download nvidia/Cosmos3-Edge --local-dir "$WORLDAAKIT_MODELS/nvidia/Cosmos3-E
 
 Keep the config, processor, tokenizer, index files, and all weight directories intact. LIBERO action policies use [dedicated weights](libero.md#model-downloads).
 
-All nine static QA examples (Video-MME-v2, PhysBench, CV-Bench, EmbSpatial-Bench, PIO, CLEVRER, MMSI-Bench, VSI-Bench, VLABench) use the local QA model `cosmos3-edge`, which requires a CUDA GPU. Install the required packages in the Python environment used to run the examples:
+All nine T1 examples use `cosmos3-edge` with one replica per GPU on GPUs 0–7. For a single GPU, set `gpus: [0]` in the YAML. Install the model dependencies in the configured inference environment (default `worldaakit-core`).
 
 ```bash
 python -m pip install -e '.[hf]' 'transformers>=5.17.0'

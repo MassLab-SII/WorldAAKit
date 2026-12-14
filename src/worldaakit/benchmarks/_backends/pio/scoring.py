@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..._shared.qa import grouped, mean, parsed_json, scoring_inputs
+from ..._shared.answer_scoring import grouped, mean, parsed_json, scoring_inputs
 
 
 def _box_iou(box_a: tuple[float, float, float, float], box_b: tuple[float, float, float, float]) -> float:

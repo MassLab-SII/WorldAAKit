@@ -1,11 +1,11 @@
 from worldaakit.options import Option
 from worldaakit.runtime import cache_root
 from ._backends.cv_bench.data import attach_images, read_questions, release_files
-from ._shared.manifest_qa import ManifestQA
+from ._shared.manifest import ManifestBenchmark
 from ._shared.prompts import option_text
 
 
-class CvBench(ManifestQA):
+class CvBench(ManifestBenchmark):
     massworld_entry = "CV-Bench"
     tags = ("T1",)
     id = "cv-bench"

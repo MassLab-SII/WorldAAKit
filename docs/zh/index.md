@@ -11,7 +11,7 @@ WorldAAKit 是 [**WorldAA**（World Artificial Analysis）](https://worldaa.sii.
 | 找 benchmark 的数据、环境、命令与指标 | [Benchmark 指南](benchmarks/README.md) · [任务分类](benchmarks.md) |
 | 选择已接入的模型与端点 | [模型与 benchmark 目录](catalog.md) · [契约如何匹配](concepts.md) |
 | 用同一份配置比较多个模型 | [Suite 与配置](configuration.md) · [运行流程](workflow.md) |
-| 调用 API 或将自己的模型部署为服务 | [视觉问答 API](understanding.md) · [模型专项指南](models/README.md) · [部署模型](serving.md) |
+| 调用 API 或将自己的模型部署为服务 | [多模态 Chat API](understanding.md) · [模型专项指南](models/README.md) · [部署模型](serving.md) |
 | 运行机器人或交互式世界模型 | [机器人评测](robotics.md) · [World-in-World](benchmarks/world-in-world.md) |
 | 查看分数、继续运行或只评分 | [结果与缓存](results.md) · [分阶段运行](phased-evaluation.md) |
 | 添加新能力 | [接入模型](adding-a-model.md) · [接入 benchmark](adding-a-benchmark.md) · [开发与文档维护](development.md) |

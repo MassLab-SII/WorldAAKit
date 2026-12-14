@@ -49,7 +49,7 @@ class RegistryTest(unittest.TestCase):
                         "class WorldInWorld(BenchmarkAdapter):",
                         "    id = 'worldinworld'",
                         "    version = 'official-commit'",
-                        "    protocol = 'video.qa'",
+                        "    protocol = 'video.understanding'",
                         "    inputs = {'video': 'core.video', 'question': 'core.text'}",
                         "    outputs = {'answer': 'core.text'}",
                         "    def cases(self, context): return ()",

@@ -22,7 +22,7 @@ python -m worldaakit suite run    --config suite.yaml --score-from ./generation-
 
 ## 语义
 
-- `--skip-score` 执行到评分前的所有阶段（问答与生成类为 `cases → predict`，机器人闭环评测为完整 rollout），跳过最终 `evaluate`，完成后在终端打印运行目录和下一条 `--score-from` 命令。
+- `--skip-score` 执行到评分前的所有阶段（T1 与生成类为 `cases → predict`，机器人闭环评测为完整 rollout），跳过最终 `evaluate`，完成后在终端打印运行目录和下一条 `--score-from` 命令。
 - `--score-from DIR` 从指定归档读取封存的样本和预测。传入单个运行目录可精确选择一次生成，传入父目录可在其下查找匹配记录。评分阶段仍可复用输出目录中的历史评分。所有调用模型的阶段（`predict`、rollout、
   native 任务）**只复用、不执行**：找不到身份完全一致的记录时该阶段失败，评分被阻断，绝不补生成。
   模型类只用于读取静态 spec 和 `classify`，不会构造、准备或启动模型。

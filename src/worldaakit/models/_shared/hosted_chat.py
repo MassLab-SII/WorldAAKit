@@ -22,7 +22,7 @@ def _parallel_size(options):
 
 class HostedClient(ChatCompletions):
     def expand_videos(self, messages, videos):
-        """Preserve text/media order and the optional frame labels required by QA tasks."""
+        """Preserve text/media order and the optional frame labels required by chat benchmarks."""
         def parts(content):
             for item in content:
                 if item["type"] != "video_url":

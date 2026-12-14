@@ -11,7 +11,7 @@ WorldAAKit is the open-source evaluation toolkit implementing [**WorldAA** (Worl
 | Find data, environments, commands, and metrics for a benchmark | [Benchmark Guides](benchmarks/README.md) · [Task Taxonomy](benchmarks.md) |
 | Choose registered models and endpoints | [Model & Benchmark Catalog](catalog.md) · [How Protocols Match](concepts.md) |
 | Compare multiple models with a single config | [Suites & Configuration](configuration.md) · [Evaluation Workflow](workflow.md) |
-| Call APIs or serve your own model | [Visual QA APIs](understanding.md) · [Model Guides](models/README.md) · [Serving Models](serving.md) |
+| Call APIs or serve your own model | [Multimodal Chat APIs](understanding.md) · [Model Guides](models/README.md) · [Serving Models](serving.md) |
 | Run robotics or interactive world models | [Robotics Evaluation](robotics.md) · [World-in-World](benchmarks/world-in-world.md) |
 | Inspect scores, resume runs, or score only | [Outputs & Caching](results.md) · [Phased Evaluation](phased-evaluation.md) |
 | Add new integrations | [Adding a Model](adding-a-model.md) · [Adding a Benchmark](adding-a-benchmark.md) · [Development & Docs](development.md) |

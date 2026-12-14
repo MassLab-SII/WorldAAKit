@@ -357,7 +357,7 @@ cd "$WIW_KIT"
 
 ### Target World Model
 
-The single-episode Edge examples for AR and A-EQA evaluate `cosmos3-edge` (`i2v` endpoint). Download `nvidia/Cosmos3-Edge` per [Edge Base Weights](README.md#edge-base-weights) and create `worldaakit-cosmos3` per [Edge Generation Environment](README.md#edge-generation-environment). Example YAMLs default to that environment (overridable via `COSMOS_ENV`) and assign the model GPU via `EDGE_GPU` (default `0`).
+The single-episode Edge examples for AR and A-EQA evaluate `cosmos3-edge` (`i2v` endpoint). Download `nvidia/Cosmos3-Edge` per [Edge Base Weights](README.md#edge-base-weights) and create `worldaakit-cosmos3` per [Edge Generation Environment](README.md#edge-generation-environment). Example YAMLs default to that environment (overridable via `COSMOS_ENV`) and set `models[].options.gpus` to `[0]`.
 
 ### Planner and Answerer
 
@@ -463,7 +463,7 @@ Evaluation simultaneously uses planner, world-model, and detection weights at th
 |---|---|---|---|
 | Qwen2.5-VL-72B-Instruct-AWQ | Planner & answerer | `vllm_hosts` / `WIW_VLLM_HOST` | `Qwen/Qwen2.5-VL-72B-Instruct-AWQ` |
 | Cosmos3-Super I2V | Target world model for the 4 main examples | `WIW_COSMOS_CHECKPOINT`, `WIW_COSMOS_ENV`, `WIW_MODEL_GPUS` | User-supplied |
-| Cosmos3-Edge | Target world model for `*-cosmos3-edge.yaml` | `models[].options.checkpoint`, `EDGE_GPU` | `nvidia/Cosmos3-Edge` |
+| Cosmos3-Edge | Target world model for `*-cosmos3-edge.yaml` | `models[].options.checkpoint`, `models[].options.gpus` | `nvidia/Cosmos3-Edge` |
 | SAM 2.1 Hiera Base+ | AR object tracking, A-EQA segmentation | `WIW_SAM2_ROOT` (passed via worker `--ckpt_path`) | `world-in-world/checkpoints/sam2.1_hiera_base_plus.pt` |
 | YOLO-World X | A-EQA category detection | `WIW_YOLO_WORLD_PATH` | `world-in-world/yolov8x-world.pt` |
 | CLIP ViT-B/32 | A-EQA class-name encoding | Runtime cache | Downloaded on first `clip.load` |
@@ -521,12 +521,12 @@ Each script progresses through `plan` → `setup` → `doctor` → `run`, e.g., 
 
 Active Recognition consists of 551 MP3D episodes. The planner selects observation actions to gather subsequent views and identify the target object. Required data: `eval_datasets/AR/episodes_AR.json.gz` and `scene_datasets/mp3d/`.
 
-Configure the SAM2 service via `sam2_host`, simulation GPU via `WIW_HABITAT_GPU`, and world-model GPU via `EDGE_GPU`. The snippet below runs the single-episode Cosmos3-Edge smoke test. To run the 4-episode Cosmos3-Super config, switch `CONFIG` to [`ar.yaml`](../../../examples/world-in-world/ar.yaml) and add `WIW_COSMOS_*` and `WIW_OUTPUT_ROOT` per [Examples](#examples). [Example YAML](../../../examples/world-in-world/ar-cosmos3-edge.yaml)
+Configure the SAM2 service via `sam2_host`, simulation GPU via `WIW_HABITAT_GPU`, and world-model GPU via `models[].options.gpus`. The snippet below runs the single-episode Cosmos3-Edge smoke test. To run the 4-episode Cosmos3-Super config, switch `CONFIG` to [`ar.yaml`](../../../examples/world-in-world/ar.yaml) and add `WIW_COSMOS_*` and `WIW_OUTPUT_ROOT` per [Examples](#examples). [Example YAML](../../../examples/world-in-world/ar-cosmos3-edge.yaml)
 
 ```bash
 export WIW_HABITAT_ENV=worldaakit-world-in-world
 export WIW_VLLM_HOST=127.0.0.1:8000 WIW_SAM2_HOST=127.0.0.1:6001
-export WIW_HABITAT_GPU=6 EDGE_GPU=0   # 8-GPU node; use 2 and 0 on a 4-GPU node
+export WIW_HABITAT_GPU=6   # Use 2 on a 4-GPU node. The model uses GPU 0.
 CONFIG=examples/world-in-world/ar-cosmos3-edge.yaml
 ```
 
@@ -541,7 +541,7 @@ Configure Grounding-SAM2 via `grounding_sam2_host`. By default, `evaluator_servi
 ```bash
 export WIW_HABITAT_ENV=worldaakit-world-in-world
 export WIW_VLLM_HOST=127.0.0.1:8000 WIW_GROUNDING_SAM2_HOST=127.0.0.1:6002
-export WIW_HABITAT_GPU=6 EDGE_GPU=0   # 8-GPU node; use 2 and 0 on a 4-GPU node
+export WIW_HABITAT_GPU=6   # Use 2 on a 4-GPU node. The model uses GPU 0.
 : "${OPENAI_API_KEY:?Please set OPENAI_API_KEY for the A-EQA judge}"
 CONFIG=examples/world-in-world/aeqa-cosmos3-edge.yaml
 ```

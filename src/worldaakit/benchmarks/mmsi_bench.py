@@ -1,10 +1,10 @@
 from worldaakit.protocols import CHAT
 from worldaakit.options import Option
-from ._shared.manifest_qa import ManifestQA
+from ._shared.manifest import ManifestBenchmark
 from ._shared.prompts import CHOICE
 
 
-class MmsiBench(ManifestQA):
+class MmsiBench(ManifestBenchmark):
     protocol = CHAT.flags("image", "multi_image", "interleaved")
     outputs = {"message": CHAT.outputs["message"]}
     massworld_entry = "MMSI-Bench"

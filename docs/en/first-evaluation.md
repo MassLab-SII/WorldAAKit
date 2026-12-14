@@ -1,10 +1,10 @@
 # First Real Evaluation: Cosmos 3 Edge × CV-Bench
 
-This tutorial connects the local multimodal model `cosmos3-edge` to `cv-bench`, evaluating visual multiple-choice questions through the unified `chat` protocol. Start by verifying inference and scoring on 1 sample with the shipped smoke config, then run the full 2,638-question split.
+This tutorial connects the local multimodal model `cosmos3-edge` to `cv-bench`, evaluating visual multiple-choice questions through the unified `chat` protocol. Start with `--test` to verify inference and scoring on a small subset, then run all 2,638 questions.
 
 ## 1. Prepare Data, Checkpoints, and Environment
 
-`cosmos3-edge` runs in the core environment `worldaakit-core` with the `hf` extra and `transformers>=5.17.0` (see the [Installation Guide](installation.md#local-hugging-face-models) and [Edge Base Weights](benchmarks/README.md#edge-base-weights)). You need an NVIDIA GPU and sufficient storage for the model snapshot and dataset.
+The example launches workers in the Conda environment `worldaakit-core` with the `hf` extra and `transformers>=5.17.0` (see the [Installation Guide](installation.md#local-hugging-face-models) and [Edge Base Weights](benchmarks/README.md#edge-base-weights)). You need an NVIDIA GPU and sufficient storage for the model snapshot and dataset.
 
 ```bash
 export WORLDAAKIT_DATA="$(worldaakit paths data)"
@@ -24,7 +24,7 @@ Follow the [CV-Bench handbook](benchmarks/cv-bench.md) to download the official 
 
 ## 2. Choose the Example Suite
 
-The repository provides a ready-to-run [CV-Bench smoke suite](../../examples/cv-bench/cosmos3-edge.yaml). It evaluates `cosmos3-edge` (`endpoint: chat`) on GPU 0 (overridable via `EDGE_GPU`) with `limit: 1`, reading data and weights from the two roots above. Override `gpus` or `environment` when moving to another machine. See the [Configuration Guide](configuration.md).
+The [CV-Bench example](../../examples/cv-bench/cosmos3-edge.yaml) uses the `cosmos3-edge` chat endpoint with `benchmark-v2` prompts. It sets `environment: worldaakit-core`, `gpus: [0, 1, 2, 3, 4, 5, 6, 7]` and `gpus_per_worker: 1`. Each GPU processes a different subset of questions. For a single GPU, set `gpus: [0]` and keep the environment setting. See the [Configuration Guide](configuration.md).
 
 ## 3. Check Compatibility and Dependencies
 
@@ -40,14 +40,14 @@ worldaakit suite doctor --config examples/cv-bench/cosmos3-edge.yaml
 ## 4. Complete a Small-Subset Run
 
 ```bash
-worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
+worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight --test
 ```
 
 Once complete, inspect the suite run directory printed to the terminal:
 
 ```text
 outputs/
-└── cv-bench-cosmos3-edge-smoke-<timestamp>/
+└── cv-bench-cosmos3-edge-test-<timestamp>/
     ├── run.json
     └── cells/cosmos3-edge--cv-bench/
         ├── scorecard.json
@@ -60,11 +60,10 @@ In `result.json`, inspect `accuracy`, per-sample records, and coverage.
 
 ## 5. Run Full Evaluation or Split Across Machines
 
-Remove `limit: 1` in a copy of the config (or pass `--model-option checkpoint=...` on a single-pair run) to evaluate the full 2,638-question split:
+Omit `--test` to run all 2,638 questions. The full evaluation reports the weighted accuracy in `metrics.official_combined_accuracy`.
 
 ```bash
-worldaakit run --model cosmos3-edge --benchmark cv-bench \
-  --model-option checkpoint="$WORLDAAKIT_MODELS/nvidia/Cosmos3-Edge" --preflight
+worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
 ```
 
 When reusing the same output directory, previously completed samples are reused by case ID and remaining samples are generated; use a new output directory for an independent full run.
@@ -76,7 +75,7 @@ worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --skip-score
 
 # After copying the prediction run directory to the scoring machine, pass the transferred path:
 worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml \
-  --score-from /transferred/cv-bench-cosmos3-edge-smoke
+  --score-from /transferred/cv-bench-cosmos3-edge
 ```
 
 Keep model, parameter, and case settings identical. Changing only GPUs, environments, or logical root paths still allows reuse.

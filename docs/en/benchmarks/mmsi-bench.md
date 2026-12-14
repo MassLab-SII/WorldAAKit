@@ -22,7 +22,7 @@ The model compares multiple viewpoints in the order specified by each question t
 
 ## Model and Environment
 
-The example uses the local QA model `cosmos3-edge`, which requires a CUDA GPU. Download `nvidia/Cosmos3-Edge` and install the `hf` extra (Transformers ≥ 5.17.0) in the Python environment running the evaluation. [Weight Download & Transformers Compatibility Check](README.md#edge-base-weights)
+The `cosmos3-edge` example runs one replica per GPU on GPUs 0–7 in `worldaakit-core`. For a single GPU, set `gpus: [0]`. Download `nvidia/Cosmos3-Edge` and install the `hf` extra (Transformers ≥ 5.17.0) in the inference environment. [Weight Download & Transformers Compatibility Check](README.md#edge-base-weights)
 
 ## Data
 
@@ -38,7 +38,7 @@ The default root directory is `worldaakit_data/mmsi-bench/`. The preparation scr
 
 ## Example
 
-The [example YAML](../../../examples/mmsi-bench/cosmos3-edge.yaml) sets `limit: 1` to evaluate the first multi-image question along with all of its images. Remove `limit` to run the full default split above.
+The [example YAML](../../../examples/mmsi-bench/cosmos3-edge.yaml) evaluates the full default split. Add `--test` to `suite run` for a small subset.
 
 ```bash
 CONFIG=examples/mmsi-bench/cosmos3-edge.yaml

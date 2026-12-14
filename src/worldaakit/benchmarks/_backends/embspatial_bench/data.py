@@ -2,7 +2,7 @@
 
 import base64
 
-from ..._shared.qa_release import (
+from ..._shared.data_release import (
     Manifest, Release, hf_snapshot, image_file, link, media, raw_dir, read_json,
     record_release, write_config,
 )
@@ -37,6 +37,6 @@ def prepare(dest, resources):
 if __name__ == "__main__":
     import sys
     from pathlib import Path as _Path
-    from ..._shared.qa_release import run_data_cli
+    from ..._shared.data_release import run_data_cli
 
     run_data_cli("embspatial-bench", sys.modules[__name__], _Path(__file__).resolve().parent)

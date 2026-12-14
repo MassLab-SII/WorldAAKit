@@ -2,7 +2,7 @@
 
 import hashlib
 
-from ..._shared.qa_release import Manifest, Release, fetch, media, raw_dir, read_json, record_release, write_config
+from ..._shared.data_release import Manifest, Release, fetch, media, raw_dir, read_json, record_release, write_config
 
 COUNTS = (("train", 152572), ("validation", 76368))
 
@@ -66,6 +66,6 @@ def prepare(dest, resources):
 if __name__ == "__main__":
     import sys
     from pathlib import Path as _Path
-    from ..._shared.qa_release import run_data_cli
+    from ..._shared.data_release import run_data_cli
 
     run_data_cli("clevrer", sys.modules[__name__], _Path(__file__).resolve().parent)

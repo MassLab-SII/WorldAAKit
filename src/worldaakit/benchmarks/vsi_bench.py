@@ -1,10 +1,10 @@
 from worldaakit.protocols import CHAT
 from worldaakit.options import Option
-from ._shared.manifest_qa import ManifestQA
+from ._shared.manifest import ManifestBenchmark
 from ._shared.prompts import option_text
 
 
-class VsiBench(ManifestQA):
+class VsiBench(ManifestBenchmark):
     protocol = CHAT.flags("video", "interleaved", "frame_labels")
     outputs = {"message": CHAT.outputs["message"]}
     massworld_entry = "VSI-Bench"

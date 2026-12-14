@@ -236,7 +236,11 @@ export GENERATION_GPUS=0,1,2,3,4,5,6,7
 
 ## T1 世界基础理解
 
-下列 YAML 以 Cosmos3-Edge 为例，默认选择一道题或一个完整题组。九项静态问答与规划示例使用 Transformers 加载完整模型。先准备[模型权重](../docs/zh/benchmarks/README.md#edge-基础权重)，再从 `WorldAAKit/` 根目录运行。
+九项示例默认评测各自的完整数据集划分。先准备[模型权重](../docs/zh/benchmarks/README.md#edge-基础权重)，再从 `WorldAAKit/` 根目录运行。需要小样本检查时，在 `suite run` 命令中加 `--test`。
+
+各目录的 `cosmos3-edge.yaml` 使用 `chat` 端点，从 `$WORLDAAKIT_MODELS/nvidia/Cosmos3-Edge` 加载权重。默认使用 0–7 号卡做数据并行，每卡一个模型副本。单卡运行时将 `gpus` 改为 `[0]`。保留 `environment: worldaakit-core` 或指定其他推理环境，以便框架启动独立进程。
+
+CV-Bench 的 Edge 示例使用 `benchmark-v2`。如果输出目录中已有旧提示词的预测，首次切换时加 `--no-cache` 重新生成。
 
 ```bash
 conda activate worldaakit-core
@@ -244,7 +248,7 @@ python -m pip install -e '.[hf]' 'transformers>=5.17.0'
 worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
 ```
 
-| Benchmark | Cosmos3-Edge 最小 YAML |
+| Benchmark | Cosmos3-Edge YAML |
 |---|---|
 | CLEVRER | [clevrer/cosmos3-edge.yaml](clevrer/cosmos3-edge.yaml) |
 | CV-Bench | [cv-bench/cosmos3-edge.yaml](cv-bench/cosmos3-edge.yaml) |
@@ -256,4 +260,4 @@ worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
 | VLABench 非交互技能序列 | [vlabench-static/cosmos3-edge.yaml](vlabench-static/cosmos3-edge.yaml) |
 | VSI-Bench | [vsi-bench/cosmos3-edge.yaml](vsi-bench/cosmos3-edge.yaml) |
 
-各项的数据和评分规则见 [Benchmark 手册](../docs/zh/benchmarks/README.md)。已有九项静态问答的完整说明和采样方法见[视觉理解与问答评测](../docs/zh/understanding.md#统一比例子集)。
+各项的数据和评分规则见 [Benchmark 手册](../docs/zh/benchmarks/README.md)。九项 T1 任务的配置与采样方法见[世界基础理解](../docs/zh/understanding.md#统一比例子集)。

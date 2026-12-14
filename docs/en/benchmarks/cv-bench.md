@@ -22,7 +22,7 @@ The 2D subset evaluates counting and spatial relationships across two sources: A
 
 ## Model and Environment
 
-The example uses the local QA model `cosmos3-edge`, which requires a CUDA GPU. Download `nvidia/Cosmos3-Edge` and install the `hf` extra (Transformers ≥ 5.17.0) in the Python environment running the evaluation. [Weight Download & Transformers Compatibility Check](README.md#edge-base-weights)
+The `cosmos3-edge` example runs one replica per GPU on GPUs 0–7 in `worldaakit-core`. For a single GPU, set `gpus: [0]`. Download `nvidia/Cosmos3-Edge` and install the `hf` extra (Transformers ≥ 5.17.0) in the inference environment. [Weight Download & Transformers Compatibility Check](README.md#edge-base-weights)
 
 ## Data
 
@@ -36,7 +36,7 @@ The default root directory is `worldaakit_data/cv-bench/`. `download/test_2d.par
 
 ## Example
 
-The [example YAML](../../../examples/cv-bench/cosmos3-edge.yaml) sets `limit: 1` to evaluate the first image multiple-choice question. Remove `limit` to run the full default split above.
+The [example YAML](../../../examples/cv-bench/cosmos3-edge.yaml) uses `prompt_style: benchmark-v2` for all 2,638 test questions. Add `--test` to `suite run` for a small subset.
 
 ```bash
 CONFIG=examples/cv-bench/cosmos3-edge.yaml

@@ -1,4 +1,4 @@
-from ..._shared.qa import scoring_inputs
+from ..._shared.answer_scoring import scoring_inputs
 from .repro.scoring import score_records
 
 

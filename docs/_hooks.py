@@ -8,28 +8,23 @@ import re
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
+from mkdocs.plugins import CombinedEvent, event_priority
 from mkdocs.structure.files import File
 
 PROJECT = Path(__file__).resolve().parents[1]
 LOCALES = ("en", "zh")
 SHARED = {
-    PROJECT / "examples/README.md": "en/examples.md",
-    PROJECT / "examples/README_zh-CN.md": "zh/examples.md",
-}
-SHARED_VIRTUAL = {
-    PROJECT / "examples/README.md": "examples.md",
-    PROJECT / "examples/README_zh-CN.md": "examples.md",
+    "en/examples.md": PROJECT / "examples/README.md",
+    "zh/examples.md": PROJECT / "examples/README_zh-CN.md",
 }
 LINK = re.compile(r"(?P<start>\]\()(?P<target>[^\s)]+)(?P<end>\))")
 
 
-def on_files(files, config):
-    for source, destination in SHARED.items():
-        if not source.exists():
-            continue
-        file = File.generated(config, destination, abs_src_path=str(source))
-        file.edit_uri = f"edit/main/{source.relative_to(PROJECT).as_posix()}"
-        files.append(file)
+def _register_files(files, config):
+    # The folder-based i18n plugin only selects pages rooted in docs_dir.
+    for destination, source in SHARED.items():
+        if source.is_file():
+            files.append(File(destination, config.docs_dir, config.site_dir, config.use_directory_urls))
     assets_dir = PROJECT / "assets"
     if assets_dir.is_dir():
         for asset in sorted(assets_dir.rglob("*")):
@@ -38,6 +33,20 @@ def on_files(files, config):
             rel = asset.relative_to(assets_dir).as_posix()
             files.append(File.generated(config, f"en/assets/{rel}", abs_src_path=str(asset)))
     return files
+
+
+@event_priority(-110)
+def _bind_shared_sources(files, config):
+    # i18n rebuilds File objects at priority -100. Bind the selected page to its README afterwards.
+    for file in files:
+        source = SHARED.get(file.src_uri)
+        if source is not None:
+            file.abs_src_path = str(source)
+            file.edit_uri = f"edit/main/{source.relative_to(PROJECT).as_posix()}"
+    return files
+
+
+on_files = CombinedEvent(_register_files, _bind_shared_sources)
 
 
 def on_nav(nav, config, files):
@@ -67,15 +76,7 @@ def _strip_locale_prefix(uri: str) -> str:
 def on_page_markdown(markdown, page, config, files):
     src_uri = page.file.src_uri
     page_rel_uri = _strip_locale_prefix(src_uri)
-    source = next((path for path, uri in SHARED.items() if uri == src_uri), None)
-    if source is None:
-        abs_src = getattr(page.file, "abs_src_path", None)
-        if abs_src:
-            source = Path(abs_src)
-        elif page_rel_uri == "examples.md":
-            source = PROJECT / "examples/README.md"
-        else:
-            source = PROJECT / "docs" / src_uri
+    source = Path(page.file.abs_src_path or PROJECT / "docs" / src_uri)
 
     def replace(match):
         target = urlsplit(match["target"])
@@ -84,8 +85,8 @@ def on_page_markdown(markdown, page, config, files):
         path = (source.parent / unquote(target.path)).resolve()
         if not path.exists():
             return match[0]  # MkDocs reports broken links with the owning page.
-        if path in SHARED_VIRTUAL:
-            uri = SHARED_VIRTUAL[path]
+        if path in SHARED.values():
+            uri = "examples.md"
         elif path.is_relative_to(PROJECT / "assets"):
             uri = f"assets/{path.relative_to(PROJECT / 'assets').as_posix()}"
         elif any(path.is_relative_to(PROJECT / "docs" / loc) for loc in LOCALES):

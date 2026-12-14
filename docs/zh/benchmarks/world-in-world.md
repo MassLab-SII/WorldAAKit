@@ -357,7 +357,7 @@ cd "$WIW_KIT"
 
 ### 被测世界模型
 
-AR 与 A-EQA 的单回合 Edge 示例的被测模型是 `cosmos3-edge`（`i2v` 端点）。先按[Edge 基础权重](README.md#edge-基础权重)下载 `nvidia/Cosmos3-Edge`，再按[Edge 生成环境](README.md#edge-生成环境)创建 `worldaakit-cosmos3`。示例 YAML 的模型 `environment` 默认取该环境，可用 `COSMOS_ENV` 覆盖。模型使用的 GPU 由 `EDGE_GPU` 指定（默认 0）。
+AR 与 A-EQA 的单回合 Edge 示例的被测模型是 `cosmos3-edge`（`i2v` 端点）。先按[Edge 基础权重](README.md#edge-基础权重)下载 `nvidia/Cosmos3-Edge`，再按[Edge 生成环境](README.md#edge-生成环境)创建 `worldaakit-cosmos3`。示例 YAML 的模型 `environment` 默认取该环境，可用 `COSMOS_ENV` 覆盖。在 YAML 中用 `models[].options.gpus` 指定模型用卡，默认为 `[0]`。
 
 ### 规划器与回答器
 
@@ -463,7 +463,7 @@ nc -vz "${WIW_GROUNDING_SAM2_HOST%:*}" "${WIW_GROUNDING_SAM2_HOST##*:}"
 |---|---|---|---|
 | Qwen2.5-VL-72B-Instruct-AWQ | 规划器与回答器 | `vllm_hosts` / `WIW_VLLM_HOST` | `Qwen/Qwen2.5-VL-72B-Instruct-AWQ` |
 | Cosmos3-Super I2V | 四个主示例的被测世界模型 | `WIW_COSMOS_CHECKPOINT`、`WIW_COSMOS_ENV`、`WIW_MODEL_GPUS` | 自备 |
-| Cosmos3-Edge | `*-cosmos3-edge.yaml` 的被测世界模型 | `models[].options.checkpoint`、`EDGE_GPU` | `nvidia/Cosmos3-Edge` |
+| Cosmos3-Edge | `*-cosmos3-edge.yaml` 的被测世界模型 | `models[].options.checkpoint`、`models[].options.gpus` | `nvidia/Cosmos3-Edge` |
 | SAM 2.1 Hiera Base+ | AR 目标跟踪、A-EQA 分割 | `WIW_SAM2_ROOT`（传给 worker 的 `--ckpt_path`） | `world-in-world/checkpoints/sam2.1_hiera_base_plus.pt` |
 | YOLO-World X | A-EQA 类别检测 | `WIW_YOLO_WORLD_PATH` | `world-in-world/yolov8x-world.pt` |
 | CLIP ViT-B/32 | A-EQA 类别名编码 | 运行时缓存 | 首次 `clip.load` 时下载 |
@@ -521,12 +521,12 @@ Cosmos3-Super I2V 权重由使用者自备，示例不会下载。SAM 2.1 与 YO
 
 主动识别有 551 个 MP3D 回合。规划器选择观察动作，利用后续视角识别目标物体。所需数据为 `eval_datasets/AR/episodes_AR.json.gz` 和 `scene_datasets/mp3d/`。
 
-通过 `sam2_host` 配置 SAM2 识别服务，`WIW_HABITAT_GPU` 指定仿真卡，`EDGE_GPU` 指定被测模型卡。下方配置是 Cosmos3-Edge 单回合 smoke。要跑四回合的 Cosmos3-Super 版本，把 `CONFIG` 换成 [`ar.yaml`](../../../examples/world-in-world/ar.yaml) 并按[例子](#例子)补 `WIW_COSMOS_*` 与 `WIW_OUTPUT_ROOT`。[示例 YAML](../../../examples/world-in-world/ar-cosmos3-edge.yaml)
+通过 `sam2_host` 配置 SAM2 识别服务，`WIW_HABITAT_GPU` 指定仿真卡，`models[].options.gpus` 指定被测模型卡。下方配置是 Cosmos3-Edge 单回合 smoke。要跑四回合的 Cosmos3-Super 版本，把 `CONFIG` 换成 [`ar.yaml`](../../../examples/world-in-world/ar.yaml) 并按[例子](#例子)补 `WIW_COSMOS_*` 与 `WIW_OUTPUT_ROOT`。[示例 YAML](../../../examples/world-in-world/ar-cosmos3-edge.yaml)
 
 ```bash
 export WIW_HABITAT_ENV=worldaakit-world-in-world
 export WIW_VLLM_HOST=127.0.0.1:8000 WIW_SAM2_HOST=127.0.0.1:6001
-export WIW_HABITAT_GPU=6 EDGE_GPU=0   # 8 卡节点；4 卡节点改为 2 和 0
+export WIW_HABITAT_GPU=6   # 4 卡节点改为 2，模型仍用 0 号卡
 CONFIG=examples/world-in-world/ar-cosmos3-edge.yaml
 ```
 
@@ -541,7 +541,7 @@ CONFIG=examples/world-in-world/ar-cosmos3-edge.yaml
 ```bash
 export WIW_HABITAT_ENV=worldaakit-world-in-world
 export WIW_VLLM_HOST=127.0.0.1:8000 WIW_GROUNDING_SAM2_HOST=127.0.0.1:6002
-export WIW_HABITAT_GPU=6 EDGE_GPU=0   # 8 卡节点；4 卡节点改为 2 和 0
+export WIW_HABITAT_GPU=6   # 4 卡节点改为 2，模型仍用 0 号卡
 : "${OPENAI_API_KEY:?请先设置 A-EQA 裁判服务密钥}"
 CONFIG=examples/world-in-world/aeqa-cosmos3-edge.yaml
 ```

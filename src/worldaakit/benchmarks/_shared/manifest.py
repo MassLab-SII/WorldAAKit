@@ -1,4 +1,4 @@
-"""Common case loading and scoring for benchmarks with answer-separated QA manifests."""
+"""Common case loading and scoring for benchmarks with separate question and answer manifests."""
 
 import json
 from dataclasses import replace
@@ -16,7 +16,7 @@ def read_rows(path):
         return [json.loads(line) for line in stream if line.strip()]
 
 
-class SampledQA(BenchmarkAdapter):
+class SampledBenchmark(BenchmarkAdapter):
     protocol = CHAT.flags("image", "interleaved")
     outputs = {"message": CHAT.outputs["message"]}
     targets = {"answer": "core.json"}
@@ -45,7 +45,7 @@ class SampledQA(BenchmarkAdapter):
         return selected
 
 
-class ManifestQA(SampledQA):
+class ManifestBenchmark(SampledBenchmark):
     runtime = Runtime()
     options = {"split": Option(str), "prompt_style": Option(str, default="legacy-v1")}
     sampling_unit = "question"

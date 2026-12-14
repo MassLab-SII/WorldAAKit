@@ -71,7 +71,7 @@ plugins:
             Troubleshooting: 常见问题与排错
             Evaluation Tracks: 评测领域
             Choosing Models & Benchmarks: 选择模型与 Benchmark
-            Visual Understanding & QA: 视觉理解与问答
+            World Understanding: 世界基础理解
             Image & Video Generation: 图像与视频生成
             Robotics & Embodied Policies: 机器人与具身策略
             Model Guides: 模型指南
@@ -142,7 +142,7 @@ nav:
       - Troubleshooting: troubleshooting.md
   - Evaluation Tracks:
       - Choosing Models & Benchmarks: benchmarks.md
-      - Visual Understanding & QA: understanding.md
+      - World Understanding: understanding.md
       - Image & Video Generation: generation.md
       - Robotics & Embodied Policies: robotics.md
   - Model Guides:

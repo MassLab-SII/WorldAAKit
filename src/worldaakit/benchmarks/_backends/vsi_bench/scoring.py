@@ -1,4 +1,4 @@
-from ..._shared.qa import grouped, scoring_inputs
+from ..._shared.answer_scoring import grouped, scoring_inputs
 from .vsi_scoring import RAW_TYPES, aggregate, raw_score
 
 

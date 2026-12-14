@@ -1,10 +1,10 @@
 from worldaakit.protocols import CHAT
 from worldaakit.options import Option
 from worldaakit.runtime import Runtime
-from ._shared.manifest_qa import SampledQA
+from ._shared.manifest import SampledBenchmark
 
 
-class VlabenchStatic(SampledQA):
+class VlabenchStatic(SampledBenchmark):
     protocol = CHAT.flags("image", "multi_image", "interleaved")
     outputs = {"message": CHAT.outputs["message"]}
     massworld_entry = "VLABench"

@@ -146,7 +146,7 @@ def user_message(parts):
 
 
 def ordered_parts(message):
-    """Decode one QA turn, preserving media positions and requested frame labels."""
+    """Decode one chat turn, preserving media positions and requested frame labels."""
     content = message["content"]
     if isinstance(content, str):
         return [{"type": "text", "text": content}]

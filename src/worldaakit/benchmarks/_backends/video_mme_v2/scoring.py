@@ -2,7 +2,7 @@ import hashlib
 
 import pandas as pd
 
-from ..._shared.qa import mean, scoring_inputs
+from ..._shared.answer_scoring import mean, scoring_inputs
 from .vmmev2.scoring import official_extract, score_records
 
 

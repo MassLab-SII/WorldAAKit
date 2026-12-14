@@ -107,19 +107,19 @@ Absolute paths are recommended. `worldaakit` automatically loads `.env` from the
 
 ### 4. First Real Evaluation: Cosmos 3 Edge × CV-Bench
 
-Evaluate a single visual multiple-choice question on one NVIDIA GPU. Follow the [CV-Bench Handbook](docs/en/benchmarks/cv-bench.md) to prepare the environment, data, and weights, then run the [example config](examples/cv-bench/cosmos3-edge.yaml):
+The example splits all 2,638 CV-Bench questions across eight NVIDIA GPUs, with one model replica per GPU. For a single GPU, set `gpus: [0]` in the YAML. Follow the [CV-Bench Handbook](docs/en/benchmarks/cv-bench.md) to prepare the environment, data, and weights, then run the [example config](examples/cv-bench/cosmos3-edge.yaml):
 
 ```bash
 worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
 ```
 
-Inspect accuracy in the cell's `result.json`. Remove `limit: 1` to evaluate the full split. See [Example Configs](examples/README.md) for more combinations.
+Inspect `official_combined_accuracy` in the cell's `result.json`. Add `--test` to the command above for a small subset. See [Example Configs](examples/README.md) for more combinations.
 
 ### 💡 Common Workflows
 
 | Goal | Approach |
 |---|---|
-| **Call deployed models or commercial APIs** | Serve local models via `worldaakit serve`, or connect to remote APIs via model plugins. [Remote Serving](docs/en/serving.md) · [Visual QA APIs](docs/en/understanding.md) · [Model Guides](docs/en/models/README.md) |
+| **Call deployed models or commercial APIs** | Serve local models via `worldaakit serve`, or connect to remote APIs via model plugins. [Remote Serving](docs/en/serving.md) · [Multimodal Chat APIs](docs/en/understanding.md) · [Model Guides](docs/en/models/README.md) |
 | **Split generation and scoring across machines** | Run with `--skip-score` on the first machine, copy the run directory to the scoring machine, and score with `--score-from DIR`. [Phased Evaluation](docs/en/phased-evaluation.md) |
 | **Resume after interruption** | Re-run with the same `output_dir` to reuse valid predictions per sample ID. Use a new output directory when changing prompts or parameters. [Outputs & Resume](docs/en/results.md) |
 | **Compare checkpoints of the same architecture** | Keep the same model ID, pass `checkpoint`, and distinguish runs with `--display-name`. |
@@ -204,7 +204,7 @@ In-repo plugins are auto-discovered, and external plugins register via Python en
 |---|---|
 | **Getting Started** | [Installation](docs/en/installation.md) · [CPU Quickstart](docs/en/quickstart.md) · [First Real Evaluation](docs/en/first-evaluation.md) · [Environments](docs/en/environments.md) |
 | **User Guide** | [Workflow](docs/en/workflow.md) · [Suites & Configuration](docs/en/configuration.md) · [CLI Reference](docs/en/cli.md) · [Outputs & Resume](docs/en/results.md) |
-| **Tracks, Models & Benchmarks** | [Visual Understanding](docs/en/understanding.md) · [Generation](docs/en/generation.md) · [Robotics](docs/en/robotics.md) · [Model Guides](docs/en/models/README.md) · [Benchmarks Handbook](docs/en/benchmarks/README.md) |
+| **Tracks, Models & Benchmarks** | [World Understanding](docs/en/understanding.md) · [Generation](docs/en/generation.md) · [Robotics](docs/en/robotics.md) · [Model Guides](docs/en/models/README.md) · [Benchmarks Handbook](docs/en/benchmarks/README.md) |
 | **Developer Guide** | [Core Concepts](docs/en/concepts.md) · [Python API](docs/en/api.md) · [Development & Docs](docs/en/development.md) |
 | **Troubleshooting** | [Troubleshooting](docs/en/troubleshooting.md) |
 

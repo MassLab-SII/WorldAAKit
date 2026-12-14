@@ -12,9 +12,9 @@ First identify what is ultimately being scored, then inspect the model endpoint.
 
 | WorldAA Task Category | Example Pairing |
 |---|---|
-| T1 World Understanding | PhysBench uses a visual question-answering model to reason over existing observations. |
+| T1 World Understanding | PhysBench uses a vision-language model to reason over existing observations. |
 | T2 World Generation & Prediction | PhyGround predicts future frames from an initial image and description to evaluate physical laws. WorldModelBench provides separate T2V and I2V protocols. |
-| T3 Interactive World Response | RBench specifies robot manipulation instructions and WBench provides multi-turn control commands, both evaluating the generated scene response. World-in-World evaluates action consequences predicted by a model across four closed-loop tasks (recognition, QA, navigation, and manipulation), listed together as a single T3 benchmark. |
+| T3 Interactive World Response | RBench specifies robot manipulation instructions and WBench provides multi-turn control commands, both evaluating the generated scene response. World-in-World evaluates action consequences predicted by a model across four closed-loop tasks (recognition, question answering, navigation, and manipulation), listed together as a single T3 benchmark. |
 | T4 Action, Planning & Utility | RoboDojo, RoboTwin 2.0, and LIBERO score closed-loop execution success rates of embodied policies and tool-calling agents. |
 
 For example, "a ball rolling down a ramp" can describe a T2 video generation prompt. Given the current scene and the instruction "push the cup to the right," evaluating the cup's visual response falls under T3. If the model must choose actions and physically push the cup to the target location, scoring execution success falls under T4.
@@ -37,7 +37,7 @@ Official RBench scoring is run through a separate scoring entry point. See its d
 
 ## Visual Understanding and Agents
 
-Visual understanding and QA benchmarks such as `physbench` use the unified `chat` protocol: local VLMs use their respective adapters, and `openai-chat` connects to OpenAI-compatible services for benchmarks matching its declared protocol flags. See [Visual Understanding & QA](understanding.md) and the [PhysBench Guide](benchmarks/physbench.md) for compatible pairings and data preparation.
+T1 benchmarks such as `physbench` use the unified `chat` protocol: local VLMs use their respective adapters, and `openai-chat` connects to OpenAI-compatible services for benchmarks matching its declared protocol flags. See [World Understanding](understanding.md) and the [PhysBench Guide](benchmarks/physbench.md) for compatible pairings and data preparation.
 
 `robodojo-roboprobe` fixes the agent scaffold and compares chat model behavior under that scaffold. The agent system, tools, and budgets affect results and should be recorded alongside the model.
 

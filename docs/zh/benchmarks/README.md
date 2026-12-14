@@ -34,11 +34,11 @@ mkdir -p "$WORLDAAKIT_DATA" "$WORLDAAKIT_MODELS"
 YAML 与下载命令使用相同的根目录名称。更换共享盘和指定单项资产的方式见[路径配置](../configuration.md#路径与变量展开)。
 受限资源先取得访问权限并执行 `hf auth login`。正式比较需记录数据、权重版本与评测参数。
 
-主环境默认提供各静态问答与规划任务的数据准备和评分依赖。World-in-World 的额外依赖见其手册。
+主环境默认提供T1 任务的数据准备和评分依赖。World-in-World 的额外依赖见其手册。
 
 ## Edge 基础权重
 
-生成与问答示例共用完整 HF snapshot：
+生成与 T1 示例共用完整 HF snapshot：
 
 ```bash
 hf download nvidia/Cosmos3-Edge --local-dir "$WORLDAAKIT_MODELS/nvidia/Cosmos3-Edge"
@@ -46,7 +46,7 @@ hf download nvidia/Cosmos3-Edge --local-dir "$WORLDAAKIT_MODELS/nvidia/Cosmos3-E
 
 保留配置、processor、tokenizer、索引及全部权重目录。LIBERO 动作策略使用[专用权重](libero.md#模型下载)。
 
-九项静态问答（Video-MME-v2、PhysBench、CV-Bench、EmbSpatial-Bench、PIO、CLEVRER、MMSI-Bench、VSI-Bench、VLABench）的示例都使用本地问答模型 `cosmos3-edge`，需要 CUDA GPU。在运行示例的 Python 环境中安装：
+九项 T1 示例均使用 `cosmos3-edge`，默认使用 0–7 号卡做数据并行，每卡一个副本。单卡运行时在 YAML 中设置 `gpus: [0]`。请在指定的推理环境（默认 `worldaakit-core`）中安装模型依赖。
 
 ```bash
 python -m pip install -e '.[hf]' 'transformers>=5.17.0'

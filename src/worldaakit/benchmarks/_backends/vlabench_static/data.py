@@ -5,7 +5,7 @@ No manifest is built: the adapter reads episodes directly, so ``validate`` mirro
 
 from pathlib import Path
 
-from ..._shared.qa_release import Release, hf_snapshot, link, raw_dir, record_release
+from ..._shared.data_release import Release, hf_snapshot, link, raw_dir, record_release
 
 DIMS = ("CommenSence", "Complex", "M&T", "PhysicsLaw", "Semantic", "Spatial")
 
@@ -56,6 +56,6 @@ def validate(dest):
 if __name__ == "__main__":
     import sys
     from pathlib import Path as _Path
-    from ..._shared.qa_release import run_data_cli
+    from ..._shared.data_release import run_data_cli
 
     run_data_cli("vlabench-static", sys.modules[__name__], _Path(__file__).resolve().parent)

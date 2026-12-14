@@ -1,17 +1,17 @@
 from dataclasses import replace
 
 from worldaakit.options import Option
-from ._shared.manifest_qa import ManifestQA
+from ._shared.manifest import ManifestBenchmark
 from ._backends.pio.geometry import declared_bbox_answer
 
 
-class Pio(ManifestQA):
+class Pio(ManifestBenchmark):
     massworld_entry = "PIO（S1/S2 视觉定位）"
     tags = ("T1",)
     id = "pio"
     name = "pio"
     test_group = "s1_or_s2"
-    runtime = replace(ManifestQA.runtime, imports=("numpy",))
+    runtime = replace(ManifestBenchmark.runtime, imports=("numpy",))
     options = {
         "data": Option(path=True, default="$WORLDAAKIT_DATA/pio"),
         "bbox_output_space": Option(str, default="per_axis_1000"),

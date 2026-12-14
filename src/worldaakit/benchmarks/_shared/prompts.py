@@ -1,4 +1,4 @@
-"""Formatting of inline options and ordered media references in QA manifests."""
+"""Formatting of inline options and ordered media references in question manifests."""
 
 import re
 

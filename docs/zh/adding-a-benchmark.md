@@ -15,7 +15,7 @@
 评分口径变化时提升 `version`。从骨架开始：
 
 ```bash
-worldaakit new benchmark my-qa --protocol chat           # T1 问答：写入 benchmarks/my_qa.py
+worldaakit new benchmark my-understanding --protocol chat           # T1 理解任务，写入 benchmarks/my_understanding.py
 worldaakit new benchmark my-bench --protocol TEXT_TO_VIDEO --judge   # 生成类，自带评分后端
 worldaakit new benchmark my-sim --harness                       # 官方 harness：HarnessBenchmark 骨架
 ```
@@ -30,8 +30,8 @@ worldaakit new benchmark my-sim --harness                       # 官方 harness
 from worldaakit import BenchmarkAdapter
 from worldaakit.protocols import CHAT
 
-class PhysicsQA(BenchmarkAdapter):
-    id = "physics-qa"
+class PhysicsUnderstanding(BenchmarkAdapter):
+    id = "physics-understanding"
     protocol = CHAT.flags("image")
     outputs = {"message": CHAT.outputs["message"]}
     targets = {"answer": "core.text"}
@@ -193,13 +193,13 @@ Registry 递归发现 `benchmarks/` 下模块中定义、声明了自己 `id` �
 
 ```toml
 [project.entry-points."worldaakit.benchmarks"]
-physics-qa = "my_package.benchmark:PhysicsQA"
+physics-understanding = "my_package.benchmark:PhysicsUnderstanding"
 ```
 
 ```bash
-worldaakit catalog show --benchmark physics-qa
-worldaakit plan --model openai-chat --benchmark physics-qa --model-option model=gpt-5
-worldaakit run --model cosmos3-edge --benchmark physics-qa --benchmark-option limit=2
+worldaakit catalog show --benchmark physics-understanding
+worldaakit plan --model openai-chat --benchmark physics-understanding --model-option model=gpt-5
+worldaakit run --model cosmos3-edge --benchmark physics-understanding --benchmark-option limit=2
 worldaakit catalog docs        # 更新 docs/{en,zh}/catalog.md（内置模型与 benchmark）
 ```
 

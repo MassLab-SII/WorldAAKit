@@ -192,7 +192,11 @@ You can run a single-sample check first with [physics-iq-verified-smoke.yaml](ph
 
 ## T1 World Understanding
 
-The YAML configs below use Cosmos3-Edge as an example and select one question or one complete question group by default. The nine static QA and planning examples load the full model via Transformers. Prepare the [model weights](../docs/en/benchmarks/README.md#edge-base-weights) first, then run from the `WorldAAKit/` root directory.
+All nine examples evaluate the full default split. Prepare the [model weights](../docs/en/benchmarks/README.md#edge-base-weights) and run from the `WorldAAKit/` root directory. Add `--test` to `suite run` for a small subset.
+
+Each `cosmos3-edge.yaml` uses the `chat` endpoint and reads weights from `$WORLDAAKIT_MODELS/nvidia/Cosmos3-Edge`. The default is data parallelism on GPUs 0–7 with one replica per GPU. For a single GPU, change `gpus` to `[0]`. Keep `environment: worldaakit-core` (or specify another inference environment) so the scheduler can launch workers.
+
+The CV-Bench Edge example uses `benchmark-v2`. If your output directory contains predictions from an older prompt, use `--no-cache` on the first run after switching.
 
 ```bash
 conda activate worldaakit-core
@@ -200,7 +204,7 @@ python -m pip install -e '.[hf]' 'transformers>=5.17.0'
 worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
 ```
 
-| Benchmark | Minimal Cosmos3-Edge YAML |
+| Benchmark | Cosmos3-Edge YAML |
 |---|---|
 | CLEVRER | [clevrer/cosmos3-edge.yaml](clevrer/cosmos3-edge.yaml) |
 | CV-Bench | [cv-bench/cosmos3-edge.yaml](cv-bench/cosmos3-edge.yaml) |
@@ -212,4 +216,4 @@ worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
 | VLABench Static Skill Sequence | [vlabench-static/cosmos3-edge.yaml](vlabench-static/cosmos3-edge.yaml) |
 | VSI-Bench | [vsi-bench/cosmos3-edge.yaml](vsi-bench/cosmos3-edge.yaml) |
 
-See the [Benchmarks Handbook](../docs/en/benchmarks/README.md) for each benchmark's data and scoring rules. For full details and sampling methodology across the nine static QA benchmarks, see [Visual Understanding & QA](../docs/en/understanding.md#unified-proportional-subsets).
+See the [Benchmarks Handbook](../docs/en/benchmarks/README.md) for each benchmark's data and scoring rules. For full details and sampling methodology across the nine T1 benchmarks, see [World Understanding](../docs/en/understanding.md#unified-proportional-subsets).

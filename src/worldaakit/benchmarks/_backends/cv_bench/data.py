@@ -5,7 +5,7 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from ..._shared.qa_release import Manifest, Release, hf_snapshot, link, raw_dir, record_release, write_config
+from ..._shared.data_release import Manifest, Release, hf_snapshot, link, raw_dir, record_release, write_config
 
 SPLIT_COUNTS = {"2D": 1438, "3D": 1200}
 METADATA_COLUMNS = ("type", "task", "source", "source_dataset", "filename", "source_filename")
@@ -133,6 +133,6 @@ def prepare(dest, resources):
 if __name__ == "__main__":
     import sys
     from pathlib import Path as _Path
-    from ..._shared.qa_release import run_data_cli
+    from ..._shared.data_release import run_data_cli
 
     run_data_cli("cv-bench", sys.modules[__name__], _Path(__file__).resolve().parent)

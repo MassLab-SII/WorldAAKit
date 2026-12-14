@@ -1,5 +1,5 @@
 from ..._shared.choice_scoring import choice_parser
-from ..._shared.qa import choice_accuracy
+from ..._shared.answer_scoring import choice_accuracy
 from .upstream.embspatial import _extract_answer_letter
 
 

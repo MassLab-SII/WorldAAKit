@@ -6,7 +6,7 @@ models:
     options:
       checkpoint: $WORLDAAKIT_MODELS/nvidia/Cosmos3-Edge
       environment: ${COSMOS_ENV:-worldaakit-cosmos3}
-      gpus: ${EDGE_GPU:-0}
+      gpus: [0]
     parameters: {frames: 81, fps: 16, height: 480, width: 832, steps: 20, guidance: 6.0}
 benchmarks:
   - id: world-in-world-ar

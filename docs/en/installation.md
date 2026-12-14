@@ -2,7 +2,7 @@
 
 ## Choose by Use Case
 
-WorldAAKit requires Python 3.10 or later. The base installation includes `jsonschema`, `PyYAML`, `python-dotenv`, `huggingface-hub`, PyAV, and Pillow, as well as pandas, PyArrow, NumPy, OpenCV (headless), NetworkX, Matplotlib, and Requests for QA data preparation and scoring.
+WorldAAKit requires Python 3.10 or later. The base installation includes `jsonschema`, `PyYAML`, `python-dotenv`, `huggingface-hub`, PyAV, and Pillow, as well as pandas, PyArrow, NumPy, OpenCV (headless), NetworkX, Matplotlib, and Requests for T1 data preparation and scoring.
 Dependencies for local models are provided via extras or isolated environments, depending on your use case:
 
 | Use Case | Installation | GPU |

@@ -166,6 +166,8 @@ benchmarks:
 
 ## GPU、副本与并发
 
+T1 的 Cosmos 3 Edge 示例通过 `environment: worldaakit-core` 启动独立推理进程。配合 `gpus: [0, 1, 2, 3, 4, 5, 6, 7]` 和 `gpus_per_worker: 1`，每张卡加载一份完整模型，分别处理不同样本。单卡运行时设置 `gpus: [0]`。该模型的 `chat` 端点省略 `environment` 时，Transformers 在主进程中使用 `device_map="auto"`，此时可在启动前用 `CUDA_VISIBLE_DEVICES` 限制可见设备。
+
 | 选项 | 放置位置 | 作用 |
 |---|---|---|
 | `gpus: [0, 1, 2, 3]` | 模型或裁判的 `options` | 明确可用 GPU 编号 |

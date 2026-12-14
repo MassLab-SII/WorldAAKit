@@ -1,9 +1,9 @@
 from worldaakit.protocols import CHAT
 from worldaakit.options import Option
-from ._shared.manifest_qa import ManifestQA
+from ._shared.manifest import ManifestBenchmark
 
 
-class Clevrer(ManifestQA):
+class Clevrer(ManifestBenchmark):
     protocol = CHAT.flags("video", "interleaved", "frame_labels")
     outputs = {"message": CHAT.outputs["message"]}
     massworld_entry = "CLEVRER"

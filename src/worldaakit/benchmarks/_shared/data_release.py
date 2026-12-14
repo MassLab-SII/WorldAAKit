@@ -232,7 +232,7 @@ class Manifest:
 
 
 def write_config(root, name, splits, *, default_split, output_protocol):
-    """Write configs/benchmark.json, which ManifestQA reads to locate split manifests."""
+    """Write configs/benchmark.json, which ManifestBenchmark reads to locate split manifests."""
     root = Path(root)
     path = root / "configs/benchmark.json"
     config = read_json(path) if path.exists() else {"name": name}

@@ -2,7 +2,7 @@
 
 ## 按用途选择
 
-框架要求 Python 3.10 或以上，基础安装包含 `jsonschema`、`PyYAML`、`python-dotenv`、`huggingface-hub`、PyAV 和 Pillow，以及 QA 数据准备和评分所需的 pandas、PyArrow、NumPy、OpenCV（headless）、NetworkX、Matplotlib 和 Requests。
+框架要求 Python 3.10 或以上，基础安装包含 `jsonschema`、`PyYAML`、`python-dotenv`、`huggingface-hub`、PyAV 和 Pillow，以及 T1 数据准备和评分所需的 pandas、PyArrow、NumPy、OpenCV（headless）、NetworkX、Matplotlib 和 Requests。
 本地模型的依赖由 extra 或独立环境提供，按用途选择：
 
 | 用途 | 安装 | GPU |

@@ -1,4 +1,4 @@
-from ..._shared.qa import choice_accuracy
+from ..._shared.answer_scoring import choice_accuracy
 from .mmsi_utils import extract
 
 

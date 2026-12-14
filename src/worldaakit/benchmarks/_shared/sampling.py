@@ -1,4 +1,4 @@
-"""Answer-independent, reproducible subset selection shared by QA benchmarks."""
+"""Answer-independent, reproducible subset selection shared by benchmarks with static inputs."""
 
 from collections import OrderedDict
 import hashlib

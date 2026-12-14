@@ -22,7 +22,7 @@
 
 ## 模型与环境
 
-示例使用本地问答模型 `cosmos3-edge`，需要 CUDA GPU。下载 `nvidia/Cosmos3-Edge`，并在运行评测的 Python 环境中安装 `hf` extra（Transformers ≥ 5.17.0）。[权重下载与 Transformers 兼容性检查](README.md#edge-基础权重)
+示例在 `worldaakit-core` 中运行 `cosmos3-edge`，默认使用 0–7 号卡，每卡一个副本。单卡运行时设置 `gpus: [0]`。下载 `nvidia/Cosmos3-Edge`，并在推理环境中安装 `hf` extra（Transformers ≥ 5.17.0）。[权重下载与 Transformers 兼容性检查](README.md#edge-基础权重)
 
 ## 数据
 
@@ -38,7 +38,7 @@ done
 
 ## 例子
 
-[示例 YAML](../../../examples/physbench/cosmos3-edge.yaml) 使用 `limit: 1` 评测第一道有效题目及其全部媒体。删除 `limit` 可运行上述默认 split。
+[示例 YAML](../../../examples/physbench/cosmos3-edge.yaml) 默认评测上述 split 的全部题目。在 `suite run` 命令中加 `--test` 可先跑小样本。
 
 ```bash
 CONFIG=examples/physbench/cosmos3-edge.yaml

@@ -1,11 +1,12 @@
-name: video-mme-v2-cosmos3-edge-smoke
+name: video-mme-v2-cosmos3-edge
 output_dir: ../../outputs
 models:
   - id: cosmos3-edge
     endpoint: chat
     options:
       checkpoint: $WORLDAAKIT_MODELS/nvidia/Cosmos3-Edge
-      gpus: ${EDGE_GPU:-0}
+      environment: worldaakit-core
+      gpus: [0, 1, 2, 3, 4, 5, 6, 7]
+      gpus_per_worker: 1
 benchmarks:
   - id: video-mme-v2
-    options: {limit: 1}

@@ -1,8 +1,8 @@
-# 视觉理解与问答评测
+# T1 世界基础理解
 
 视觉理解与静态规划属于 T1 世界基础理解任务。这类评测将图像、视频和问题按统一 `chat` 协议发送给被测模型，再依据参考答案或规则评分，只需标准的 `cases → predict → evaluate` 流程。涉及交互探索的世界模型任务见 [World-in-World](benchmarks/world-in-world.md)。
 
-## 涵盖的静态理解与问答 Benchmark
+## 评测基准与默认划分
 
 | Benchmark ID | 默认 split | 题数 | 说明 |
 |---|---|---:|---|
@@ -20,7 +20,7 @@
 
 ## 数据准备
 
-上述 9 项标准化问答与静态规划任务各自在所属后端提供独立的数据准备入口 `python -m worldaakit.benchmarks._backends.<module>.data`：
+每个 T1 基准都有独立的数据准备入口 `python -m worldaakit.benchmarks._backends.<module>.data`。
 
 ```bash
 export WORLDAAKIT_DATA=/path/to/worldaakit_data
@@ -38,27 +38,24 @@ python -m worldaakit.benchmarks._backends.mmsi_bench.data validate
 
 ## 使用本地 VLM
 
-控制环境安装 `pip install -e .`，模型侧按独立环境准备依赖（参考 [模型与评分环境](environments.md)）。
-
-单组合 CLI 示例（以 `cosmos3-edge` × `physbench` 为例）：
+九份 `examples/<benchmark-id>/cosmos3-edge.yaml` 示例默认在 0–7 号 GPU 上做数据并行。每卡在 `worldaakit-core` 环境中加载一个完整模型副本，分别处理不同样本。先在该环境安装[模型依赖](benchmarks/README.md#edge-基础权重)。单卡运行时将 `models[].options.gpus` 改为 `[0]`，其他卡数按实际分配的设备编号填写。
 
 ```bash
-worldaakit plan --model cosmos3-edge --benchmark physbench
-worldaakit doctor --model cosmos3-edge --benchmark physbench
-worldaakit run --model cosmos3-edge --benchmark physbench \
-  --model-option gpus='[0]' --benchmark-option split=val \
-  --benchmark-option limit=8 --output-dir outputs/physbench-local
+conda activate worldaakit-core
+worldaakit suite plan --config examples/cv-bench/cosmos3-edge.yaml
+worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --test
+worldaakit suite run --config examples/cv-bench/cosmos3-edge.yaml --preflight
 ```
 
-各任务在 `examples/<benchmark-id>/` 下提供即用的 YAML 配置（如 `edge.yaml`、`cosmos3-edge.yaml`），直接通过标准 `worldaakit` CLI 运行：
+示例从 `WORLDAAKIT_MODELS` 和 `WORLDAAKIT_DATA` 读取权重和数据。可在模型选项里指定 `checkpoint`、`environment`，在基准选项里指定 `data`。续跑历史实验时沿用原 `output_dir` 和评测参数。更换提示词或权重后，请使用新输出目录或加 `--no-cache`。
+
+也可以用单组合命令在一张卡上评测 PhysBench 验证集的 8 道题。
 
 ```bash
-export QA_CHECKPOINT=/path/to/model-checkpoint
-export QA_ENV=/path/to/model-environment
-export WORLDAAKIT_DATA=/path/to/worldaakit_data
-worldaakit suite plan --config examples/cv-bench/edge.yaml --test
-worldaakit suite run  --config examples/cv-bench/edge.yaml --test   # 真实小样本检查
-worldaakit suite run  --config examples/cv-bench/edge.yaml          # 运行当前 split 全量
+worldaakit run --model cosmos3-edge --benchmark physbench \
+  --model-option environment=worldaakit-core --model-option gpus='[0]' \
+  --benchmark-option split=val --benchmark-option limit=8 \
+  --output-dir outputs/physbench-local
 ```
 
 默认以 BF16 推理，不做量化或 CPU/disk offload，输入帧数、分辨率与生成预算不随 `--test` 缩水。视频默认取 32 个含首尾的均匀采样帧（最长边 768、JPEG quality 90）。`vlabench-static` 保留原始 PNG 双图（原图、编号图）不做缩放或重编码。
@@ -100,7 +97,7 @@ worldaakit suite run --config my-cv-bench.yaml --test
 ## 协议、评分口径与推理参数
 
 - **统一 `chat` 协议**：消息中的文本、图像与视频引用按原题面排序，媒体通过独立 artifacts 传输（索引从 0 开始）。原始回复和输入轨迹均写入预测记录。
-- **推理参数**：`enable_thinking` 为模型选项，`max_tokens` 为模型 `parameters`（常规问答建议 `512`，静态规划建议 `1024`）。未闭合的 thinking 不视为最终答案，超上下文或解码错误按任务失败处理，不生成伪预测。
+- **推理参数**：`enable_thinking` 为模型选项，`max_tokens` 为模型 `parameters`（短回答建议 `512`，静态规划建议 `1024`）。未闭合的 thinking 不视为最终答案，超上下文或解码错误按任务失败处理，不生成伪预测。
 - **可切换的评分版本**（仅影响 `evaluate` 阶段缓存，可复评）：
 
 | 选项 | 默认值 | 可选历史回放版本 |
@@ -116,7 +113,7 @@ worldaakit suite run --config my-cv-bench.yaml --test
 
 ## 统一比例子集
 
-九项标准化问答与静态规划入口支持统一的比例抽样与固定子集选项：
+九项 T1 评测支持统一的比例抽样与固定子集选项：
 
 ```yaml
 benchmark:
@@ -163,7 +160,7 @@ worldaakit run --model cosmos3-edge --benchmark clevrer \
   --benchmark-option sample_ratio=0.1 --benchmark-option sample_seed=2024
 worldaakit run --model cosmos3-edge --benchmark video-mme-v2 \
   --benchmark-option selection=pilot --benchmark-option sample_ratio=0.5 --benchmark-option sample_seed=2024
-worldaakit suite plan --config examples/cv-bench/edge.yaml
+worldaakit suite plan --config examples/cv-bench/cosmos3-edge.yaml
 ```
 
 - `sample_ratio`、`sample_seed` 与 `selection` 均属于 `cases` 作用域选项，变更会更新缓存身份。结果 `metadata.selection` 记录选中与实际评分样本 ID 及其 SHA-256，子集评测会标记 `partial_dataset: true`。

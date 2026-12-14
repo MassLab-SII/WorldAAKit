@@ -1,8 +1,8 @@
 from worldaakit.options import Option
-from ._shared.manifest_qa import ManifestQA
+from ._shared.manifest import ManifestBenchmark
 
 
-class EmbspatialBench(ManifestQA):
+class EmbspatialBench(ManifestBenchmark):
     massworld_entry = "EmbSpatial-Bench"
     tags = ("T1",)
     id = "embspatial-bench"

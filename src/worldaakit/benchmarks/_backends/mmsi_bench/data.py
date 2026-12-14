@@ -1,6 +1,6 @@
 """Pinned MMSI-Bench parquet -> ordered images and answer-separated manifests."""
 
-from ..._shared.qa_release import (
+from ..._shared.data_release import (
     Manifest, Release, hf_snapshot, image_file, jsonl, link, media, raw_dir, record_release,
     write_config, write_lines,
 )
@@ -65,6 +65,6 @@ def prepare(dest, resources):
 if __name__ == "__main__":
     import sys
     from pathlib import Path as _Path
-    from ..._shared.qa_release import run_data_cli
+    from ..._shared.data_release import run_data_cli
 
     run_data_cli("mmsi-bench", sys.modules[__name__], _Path(__file__).resolve().parent)

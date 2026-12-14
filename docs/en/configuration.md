@@ -161,6 +161,8 @@ To evaluate two checkpoints of the same model, set `model.options.checkpoint` an
 
 ## GPUs, Replicas, and Concurrency
 
+The T1 Cosmos 3 Edge examples set `environment: worldaakit-core` to launch isolated workers. With `gpus: [0, 1, 2, 3, 4, 5, 6, 7]` and `gpus_per_worker: 1`, each worker loads a full model and receives a different subset of requests. Use `gpus: [0]` for a single GPU. If you omit `environment` for this chat endpoint, Transformers runs in the main process with `device_map="auto"`. In that mode, set `CUDA_VISIBLE_DEVICES` before starting the process to restrict its GPUs.
+
 | Option | Where to Set | Effect |
 |---|---|---|
 | `gpus: [0, 1, 2, 3]` | Model or judge `options` | Explicitly assigns available GPU indices |

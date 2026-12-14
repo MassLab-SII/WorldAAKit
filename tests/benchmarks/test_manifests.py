@@ -8,8 +8,10 @@ from worldaakit import Artifact, ArtifactBundle
 from worldaakit.registry import Registry
 from worldaakit._engine.planner import Planner
 from worldaakit.benchmarks._backends.pio.geometry import declared_bbox_answer
-from worldaakit.benchmarks._shared.qa import final_answer
+from worldaakit.benchmarks._shared.answer_scoring import final_answer
 from worldaakit.benchmarks.physbench import PhysBench
+from worldaakit.runtime import gpu_ids
+from worldaakit.suite import SuiteRunner, load_suite
 
 IDS = (
     "video-mme-v2",
@@ -22,6 +24,31 @@ IDS = (
     "vsi-bench",
     "vlabench-static",
 )
+
+
+def test_edge_examples_use_full_splits_and_eight_single_gpu_replicas():
+    registry = Registry.discover(strict=True)
+    examples = Path(__file__).resolve().parents[2] / "examples"
+    for name in IDS:
+        path = examples / name / "cosmos3-edge.yaml"
+        config = load_suite(path, registry=registry)
+        cell, = SuiteRunner(config, registry)._cells()
+        assert cell.model.id == "cosmos3-edge" and cell.protocol == "chat"
+        spec = cell.model.execution["predict"]
+        assert spec.shard and spec.gpus_per_replica == 1
+        assert gpu_ids(spec.gpus) == tuple(map(str, range(8)))
+        assert cell.benchmark.id == name
+        assert cell.benchmark.option("selection") == "full"
+        assert cell.benchmark.option("sample_ratio") == 1.0
+        assert not cell.benchmark.option("test_subset")
+        assert "limit" not in cell.benchmark.options
+        if name == "cv-bench":
+            assert cell.benchmark.option("prompt_style") == "benchmark-v2"
+        if name == "vlabench-static":
+            assert cell.model.option("image_transport") == "original-png"
+            assert cell.model.option("max_image_edge") is None
+        test = load_suite(path, registry=registry, test_mode=True)
+        assert test.runs[0].benchmark.options["test_subset"]
 
 
 def test_pairings_and_physbench():
