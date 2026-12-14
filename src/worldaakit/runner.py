@@ -590,7 +590,6 @@ class EvaluationRunner(LocalContext):
         }
         scopes = stage_contexts(self, provenance)
         provenance["cache_contexts"] = scopes
-        write_json(self.run_dir / "evidence" / "provenance.json", provenance)
         services = {
             "run": self,
             "model": self.model,
@@ -619,6 +618,7 @@ class EvaluationRunner(LocalContext):
             resume=self.reuse_results,
             reuse_only=reuse_only,
         )
+        write_json(self.run_dir / "evidence" / "provenance.json", provenance)
         self._active_executors = executors
         started = False
         prepared = set()

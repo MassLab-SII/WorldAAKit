@@ -67,6 +67,10 @@ class BenchmarkCasesHandler:
 class ModelPredictHandler:
     uses_model = True
 
+    @staticmethod
+    def _request_id(case_id, endpoint, parameters):
+        return stable_hash([case_id, endpoint, parameters])[:24]
+
     def run(self, stage, inputs, dependencies, context):
         cases = tuple(
             Case.from_dict(item)
@@ -94,7 +98,7 @@ class ModelPredictHandler:
             except ValueError as error:
                 raise ValueError(f"case {case.id}: {error}") from error
             request = Request(
-                id=stable_hash([case.id, endpoint.id, parameters])[:24],
+                id=self._request_id(case.id, endpoint.id, parameters),
                 case_id=case.id,
                 endpoint=endpoint.id,
                 inputs={
@@ -130,8 +134,10 @@ class ModelPredictHandler:
                 exclusions.append({"case_id": request.case_id, "request_id": request.id, **asdict(bundle)})
                 continue
             endpoint.validate_bundle(request, bundle)
+            # On resume, keep the ID and parameters of the call that generated the answer.
+            parameters = dict(bundle.provenance.get("parameters", request.parameters))
             rebound = ArtifactBundle(
-                request_id=bundle.request_id or request.id,
+                request_id=self._request_id(request.case_id, request.endpoint, parameters),
                 case_id=bundle.case_id,
                 outputs={
                     benchmark_name: bundle.outputs[model_name]
@@ -147,7 +153,7 @@ class ModelPredictHandler:
                     "endpoint": endpoint.id,
                     "protocol": binding.protocol,
                     "output_binding": dict(binding.outputs),
-                    "parameters": dict(bundle.provenance.get("parameters", request.parameters)),
+                    "parameters": parameters,
                 },
             )
             store = context.services.get("artifact_store")

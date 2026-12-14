@@ -8,11 +8,12 @@ from urllib.error import HTTPError
 
 import pytest
 
-from worldaakit import Artifact, Request, Runtime
+from worldaakit import Artifact, BenchmarkAdapter, Request, Runtime
 from worldaakit._engine.rollout import _lane_models, lane_specs
 from worldaakit.api.http import HttpClient
 from worldaakit.api.vllm import VllmServer
 from worldaakit.models.qwen import Qwen35_9B
+from worldaakit.protocols import CHAT
 from worldaakit.registry import Registry
 from worldaakit.runner import EvaluationRunner, LocalContext, ScoringSession
 
@@ -411,3 +412,62 @@ def test_failed_start_reaps_server(checkpoint, tmp_path):
         process.terminate.assert_called_once()
         process.kill.assert_called_once()
         assert process.wait.call_count == 2
+
+
+class Question(BenchmarkAdapter):
+    id = "one-question"
+    protocol = CHAT.flags()
+
+    def cases(self, context):
+        for i in range(self.option("limit") or 1):
+            yield self.case(str(i), inputs={"messages": MESSAGES})
+
+
+def question_runner(tmp_path, options, **kwargs):
+    registry = Registry()
+    registry.register_model(Qwen35_9B, source="test")
+    registry.register_benchmark(Question, source="test")
+    return EvaluationRunner(model=Qwen35_9B.id, benchmark=Question.id, model_options=options,
+                            registry=registry, output_dir=tmp_path, stop_after="predict", **kwargs)
+
+
+def test_resume_reuses_existing_samples_across_deployments(checkpoint, tmp_path, monkeypatch, calls):
+    monkeypatch.setattr(VllmServer, "runtime", Runtime())
+
+    with patch.object(VllmServer, "start", return_value=HttpClient(API["base_url"])):
+        assert question_runner(tmp_path, {"checkpoint": checkpoint}).run()["success"]
+    assert question_runner(tmp_path, API).run()["stages"]["predict"]["status"] == "cached"
+    assert len(calls) == 1
+    extended = question_runner(tmp_path, {**API, "model": "new"}, benchmark_options={"limit": 2},
+                               parameters={"seed": 7})
+    assert extended.run()["success"]
+    rows = (extended.run_dir / "artifacts/predictions.jsonl").read_text().splitlines()
+    assert [json.loads(row)["provenance"]["backend"] for row in rows] == ["vllm", "api"]
+    assert [body["model"] for _, body in calls] == [Qwen35_9B.id, "new"]
+
+
+def test_resume_separates_named_experiments(tmp_path, calls):
+    def run(alias, name, root=tmp_path):
+        runner = question_runner(root, {**API, "model": alias}, display_name=name)
+        assert runner.run()["success"]
+        row = json.loads((runner.run_dir / "artifacts/predictions.jsonl").read_text())
+        return row["provenance"]["served_model"]
+
+    assert run("first", "baseline") == "first"
+    assert run("second", "baseline") == "first"
+    assert run("second", "comparison") == "second"
+    assert run("third", "baseline", tmp_path / "new-output") == "third"
+    assert [body["model"] for _, body in calls] == ["first", "second", "third"]
+
+
+def test_fixed_record_dir_preserves_the_original_experiment(tmp_path, calls):
+    fixed = tmp_path / "fixed"
+    assert question_runner(tmp_path, API, record_dir=fixed).run()["success"]
+    predictions = (fixed / "artifacts/predictions.jsonl").read_bytes()
+    assert question_runner(tmp_path, {**API, "model": "new"}, record_dir=fixed, parameters={"seed": 7}).run()["success"]
+    assert (fixed / "artifacts/predictions.jsonl").read_bytes() == predictions
+    original = (fixed / "evidence/provenance.json").read_bytes()
+    with pytest.raises(ValueError, match="record_dir belongs to another experiment"):
+        question_runner(tmp_path, API, display_name="comparison", record_dir=fixed).run()
+    assert (fixed / "evidence/provenance.json").read_bytes() == original
+    assert len(calls) == 1

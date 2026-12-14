@@ -231,6 +231,11 @@ class StageHistory:
         self.destination = destination
         self.case_files = case_files
         self.provenance = provenance
+        self.cell = self._cell(provenance)
+        # A fixed record_dir may resume one experiment but cannot replace its immutable artifacts.
+        existing = destination / "evidence/provenance.json"
+        if existing.is_file() and self._cell(read_json(existing)) != self.cell:
+            raise ValueError(f"record_dir belongs to another experiment: {destination}. Use a new record_dir.")
         self.reason = "no matching successful stage"
         self.rejections = []
         def newest(paths):
@@ -248,11 +253,10 @@ class StageHistory:
                 pattern = "**/" + pattern
             self.replay_records[stage] = newest(archive.glob(pattern))
         self.previous = {}
-        current = self._cell(provenance)
         for run in dict.fromkeys(path.parents[2] for path in self.records):
             try:
                 saved = read_json(run / "evidence/provenance.json")
-                if self._cell(saved) == current and (
+                if self._cell(saved) == self.cell and (
                     run.parent.name != "cells" or destination.parent.name != "cells"
                     or run.name == destination.name
                 ):
@@ -276,7 +280,7 @@ class StageHistory:
             # Older archives still match by the stage fingerprints alone.
             try:
                 evidence = read_json(source / "evidence" / "provenance.json")
-                if self._cell(evidence) != self._cell(self.provenance):
+                if self._cell(evidence) != self.cell:
                     continue
                 recorded = evidence["cache_contexts"][stage.id]
             except (OSError, ValueError, KeyError, TypeError):
@@ -305,7 +309,7 @@ class StageHistory:
                 strict = bool(self.replay_records)
                 if strict:
                     source_evidence = read_json(source / "evidence/provenance.json")
-                    if self._cell(source_evidence) != self._cell(self.provenance):
+                    if self._cell(source_evidence) != self.cell:
                         self.reason = "archived model, benchmark or protocol differs; generate this route separately"
                         continue
                     if saved.get("fingerprint") != fingerprint:
