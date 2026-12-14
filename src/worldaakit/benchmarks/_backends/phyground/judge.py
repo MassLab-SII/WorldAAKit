@@ -1,14 +1,20 @@
-"""Qwen3.5 chat models served by vLLM: Qwen3.5-35B-A3B and PhyJudge-9B (Qwen3.5-9B with the
-released PhyJudge LoRA merged), a video judge that scores general quality and physical laws."""
+"""PhyJudge-9B inference, official prompts, parse retries and per-video scores."""
 from __future__ import annotations
 
 from dataclasses import replace
+import json
 from pathlib import Path
+import re
 
 from worldaakit.api.vllm import VllmChat
-from ..._shared.chat_judges import ChatJudge
 from worldaakit.options import Option
+from ..._shared.chat_judges import ChatJudge, OpenAIChat
 from ..._shared.judge_formats import VISION_CHAT
+from ._vendor import REVISION
+from ._vendor.eval_types import LawScore, PhysicalSummary
+from ._vendor.physics_criteria import CRITERIA
+from ._vendor.prompts import PromptConfig
+from ._vendor.vlm_common import parse_single_general_score
 
 
 PHYJUDGE_REVISION = "222c77403e30f7fa1b663834379cac1d5122fc42"  # the released LoRA and its merge recipe
@@ -59,3 +65,101 @@ class PhyJudge9B(VllmChat, ChatJudge):
         return ["--enforce-eager", "--limit-mm-per-prompt", '{"video": 1}', "--reasoning-parser", "deepseek_r1"]
 
 
+SCORERS = {
+    "judge": (
+        (PhyJudge9B, "default", ('text',)),
+        (OpenAIChat, "default", ('text',)),
+    ),
+}
+JUDGE_ATTEMPTS = 3
+
+
+def recover_general_score(row: dict, metric: str) -> float | None:
+    raw = row.get("raw_response_general")
+    if not isinstance(raw, str):
+        return None
+    try:
+        responses = json.loads(raw)
+    except json.JSONDecodeError:
+        return None
+    response = responses.get(metric) if isinstance(responses, dict) else None
+    if not isinstance(response, str):
+        return None
+    match = re.fullmatch(
+        rf"\s*{re.escape(metric)}\s*[.:=]?\s*([1-5])\s*",
+        response,
+        flags=re.IGNORECASE,
+    )
+    return float(match.group(1)) if match else None
+
+
+def evaluate(judge, pairs, entries, *, max_tokens, prompt_config):
+    if max_tokens < 1:
+        raise ValueError("PhyGround requires positive max_tokens")
+    cfg = PromptConfig.load(prompt_config)
+    # One judge request per (video, general metric) and per (video, physical law).
+    items = []  # (case index, "general" | "law", key, prompt)
+    for index, (case, _) in enumerate(pairs):
+        text = entries[case.id]["prompt"]
+        for metric in cfg.general_keys:
+            items.append((index, "general", metric, cfg.build_eval_prompt(text, metric)))
+        for law in entries[case.id]["physical_laws"]:
+            items.append((index, "law", law, cfg.build_physical_prompt(text, law, CRITERIA[law])))
+    answers: dict[int, tuple] = {}  # item index -> (score, raw text, rationale, usage)
+    pending = list(range(len(items)))
+    for attempt in range(JUDGE_ATTEMPTS):
+        if not pending:
+            break
+        replies = judge.invoke_many(
+            [{"system": cfg.system_prompt, "prompt": items[i][3],
+              "video": pairs[items[i][0]][1].outputs["video"]} for i in pending],
+            parameters=[{"max_tokens": max_tokens, **({"seed": attempt} if attempt else {})} for _ in pending])
+        retry = []
+        for i, reply in zip(pending, replies, strict=True):
+            raw = reply.outputs["text"].data
+            score, rationale = parse_single_general_score(raw, items[i][2])
+            answers[i] = (score, raw, rationale, dict(reply.usage))
+            if score is None:
+                retry.append(i)
+        pending = retry
+    results = []
+    for index, (case, _) in enumerate(pairs):
+        mine = [(i, kind, key) for i, (owner, kind, key, _) in enumerate(items) if owner == index]
+        general = {key: answers[i][0] for i, kind, key in mine if kind == "general"}
+        if all(value is None for value in general.values()):
+            raise RuntimeError(f"PhyJudge gave no parseable general score for {case.id}")
+        law_scores = {}
+        for i, kind, law in mine:
+            if kind != "law":
+                continue
+            score = answers[i][0]
+            law_scores[law] = (LawScore.failed(law) if score is None
+                               else LawScore.not_observed(law) if score == "na"
+                               else LawScore.scored(law, int(score)))
+        physical = PhysicalSummary.from_law_scores(law_scores, len(entries[case.id]["physical_laws"]))
+        values = [value for value in general.values() if isinstance(value, (int, float))]
+        usage = {"general": {}, "physical": {}}
+        for i, kind, key in mine:
+            if answers[i][3]:
+                usage["general" if kind == "general" else "physical"][key] = answers[i][3]
+        results.append({
+            **general, "general_avg": sum(values) / len(values) if values else None,
+            "physical": physical.to_dict(),
+            "raw_response_general": json.dumps({key: answers[i][1] for i, kind, key in mine if kind == "general"}),
+            "raw_response_physical": json.dumps({key: answers[i][1] for i, kind, key in mine if kind == "law"}),
+            "rationale_general": json.dumps({key: answers[i][2] for i, kind, key in mine if kind == "general"}),
+            "rationale_physical": json.dumps({key: answers[i][2] for i, kind, key in mine if kind == "law"}),
+            "usage": usage,
+            "video": case.id, "prompt": entries[case.id]["prompt"],
+            "physical_laws": entries[case.id]["physical_laws"],
+        })
+    return {
+        "results": results,
+        "expected_laws": {stem: entry["physical_laws"] for stem, entry in entries.items()},
+        "inference_config": {
+            "max_tokens": max_tokens,
+            "prompt_config": prompt_config,
+            "prompt_revision": REVISION,
+            "attempts": JUDGE_ATTEMPTS,
+        },
+    }

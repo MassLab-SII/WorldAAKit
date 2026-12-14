@@ -8,20 +8,17 @@ both halves ran.
 """
 from __future__ import annotations
 
-import math
 from dataclasses import replace
 from pathlib import Path
 
 from ._shared.scoring import ScoredBenchmark
-from ._backends.dreamgenbench.qwen_judge import DreamGenQwenJudge
-from ._backends.dreamgenbench.physics_judge import VideoConPhysics
 from worldaakit.contracts import ArtifactBundle, Case, EvaluationResult
 from worldaakit.io import write_json
 from worldaakit.options import Option
 from worldaakit.protocols import IMAGE_TEXT_TO_VIDEO
 from worldaakit.runtime import Runtime
 
-from ._backends.dreamgenbench import judge as native_judge
+from ._backends.dreamgenbench import judge
 from ._shared.official import file_artifact, stage_prediction
 
 SOURCE = {"id": "dreamgenbench-source", "url": "https://github.com/NVIDIA/GR00T-Dreams.git",
@@ -58,14 +55,7 @@ class DreamGenBench(ScoredBenchmark):
         environment="worldaakit-dreamgen", sources=(SOURCE,), isolate=False,
         imports=("cv2", "numpy", "decord", "PIL"),
     )
-    scorers = {
-        "judge": (
-            (DreamGenQwenJudge, "default", ('text', 'sampling_state')),
-        ),
-        "physics_judge": (
-            (VideoConPhysics, "default", ('probabilities', 'tables')),
-        ),
-    }
+    scorers = judge.SCORERS
     official_splits = ("gr1_object", "gr1_behavior", "gr1_env")
 
     def _root(self) -> Path:
@@ -149,19 +139,6 @@ class DreamGenBench(ScoredBenchmark):
                 metadata={"split": split, "stem": stem, "instruction": instruction},
             )
 
-    def _pa_two(self, context, videos: dict[str, str]) -> float:
-        ordered = sorted(videos.items())
-        result = self.judges["physics_judge"].invoke({
-            "videos": [Path(video) for video, _ in ordered],
-            "captions": [caption for _, caption in ordered],
-        })
-        values = result.outputs["probabilities"].data
-        if (not isinstance(values, list) or len(values) != len(ordered)
-                or any(not isinstance(value, (int, float)) or not math.isfinite(value)
-                       or not 0 <= value <= 1 for value in values)):
-            raise RuntimeError("VideoCon-Physics did not score every video")
-        return 100 * mean(values)
-
     def evaluate(
         self,
         cases: tuple[Case, ...],
@@ -176,8 +153,11 @@ class DreamGenBench(ScoredBenchmark):
             stage_prediction(prediction, "video", video)
             staged.setdefault(split, {})[str(video)] = str(case.metadata["instruction"])
 
-        instruction, physics_one = native_judge.evaluate(self, context, official, staged)
-        physics_two = {split: self._pa_two(context, videos) for split, videos in sorted(staged.items())}
+        instruction, physics_one = judge.evaluate(self, context, official, staged)
+        physics_two = {
+            split: judge.score_physics(self.judges["physics_judge"], videos)
+            for split, videos in sorted(staged.items())
+        }
 
         weights = {split: len(videos) for split, videos in staged.items()}
         metrics = {
@@ -218,13 +198,6 @@ class DreamGenBench(ScoredBenchmark):
         if not total:
             raise RuntimeError("DreamGen Bench produced no scored videos")
         return sum(values[split] * weights[split] for split in values) / total
-
-
-def mean(values):
-    values = [float(value) for value in values]
-    if not values:
-        raise RuntimeError("cannot average an empty metric list")
-    return sum(values) / len(values)
 
 
 __all__ = ["DreamGenBench"]

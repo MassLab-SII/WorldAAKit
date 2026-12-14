@@ -9,6 +9,7 @@ against its counterparts; the ``TODO`` marks say what is left to write.
 """
 from __future__ import annotations
 
+from contextlib import ExitStack
 import re
 from pathlib import Path
 
@@ -20,6 +21,7 @@ PROTOCOLS: dict[str, protocols.Protocol] = {
     if isinstance(value, protocols.Protocol) and value.kind == "call"
 }
 FILES = {"core.video": "video.mp4", "core.image": "image.png"}
+JUDGE_TEMPLATE = Path(__file__).resolve().parent / "benchmarks" / "_judge_template.py"
 
 
 def _name_parts(identifier: str) -> list[str]:
@@ -136,13 +138,14 @@ class {cls}(ModelAdapter):
 '''
 
 
-def benchmark_source(identifier: str, protocol: str, *, judge: bool = False, spec=None) -> str:
+def benchmark_source(identifier: str, protocol: str, *, judge: bool = False, standalone: bool = False,
+                     spec=None) -> str:
     spec = spec or PROTOCOLS[protocol]
     inputs, outputs = _ports(spec)
     cls, label = class_name(identifier), title(identifier)
     chat = spec is protocols.CHAT
     output = next(iter(outputs))
-    names = ["BenchmarkAdapter", "Option", "Runtime"]
+    names = ["Option", "Runtime"] if judge else ["BenchmarkAdapter", "Option", "Runtime"]
     imports = [protocol]
     declaration, target = "", ""
     if len(outputs) > 1:
@@ -159,20 +162,8 @@ def benchmark_source(identifier: str, protocol: str, *, judge: bool = False, spe
         decision = '''            reply = prediction.outputs["message"].data["content"].strip()
             correct = reply.casefold() == case.targets["answer"].data.strip().casefold()'''
         if judge:
-            declaration += '    scorers = {"judge": ((Qwen3VL8BInstruct, "default", ("text",)),)}\n'
-            judge_input = {
-                "core.image": '            judge_input["images"] = [answer]',
-                "core.video": '            judge_input["video"] = answer',
-            }.get(outputs[output].type_id, '            judge_input["prompt"] += f"\\nCandidate: {answer.data}"')
-            decision = f'''            answer = prediction.outputs["{output}"]
-            rubric = case.targets["rubric"].data
-            judge_input = {{"prompt": f"Does the candidate satisfy this rubric? Reply YES or NO.\\n{{rubric}}"}}
-{judge_input}
-            verdict = self.judges["judge"].invoke(judge_input)
-            reply = verdict.outputs["text"].data.strip().upper()
-            if reply not in ("YES", "NO"):
-                raise ValueError(f"case {{case.id}}: expected YES or NO, got {{reply!r}}")
-            correct = reply == "YES"'''
+            declaration += "    scorers = judge.SCORERS\n"
+            decision = f'            reply, correct = judge.evaluate(self.judges["judge"], case, prediction.outputs["{output}"])'
         scoring = f'''        if not cases:
             raise ValueError("no cases to score")
         samples = []
@@ -184,16 +175,32 @@ def benchmark_source(identifier: str, protocol: str, *, judge: bool = False, spe
         return EvaluationResult(metrics={{"{metric}": sum(s["correct"] for s in samples) / len(samples)}},
                                 samples=tuple(samples))'''
     base = "ScoredBenchmark" if judge else "BenchmarkAdapter"
-    judge_imports = ("from worldaakit.benchmarks._shared.scoring import ScoredBenchmark\n"
-                     "from worldaakit.benchmarks._shared.qwen3_judges import Qwen3VL8BInstruct" if judge else "")
+    needs_root = any(port.type_id in FILES or port.type_id.startswith("control.") for port in inputs.values())
+    root = '        root = self.path("data")\n' if needs_root else ""
+    judge_imports = "\n"
+    if judge:
+        name = module_name(identifier)
+        judge_imports = "from worldaakit.benchmarks._shared.scoring import ScoredBenchmark\n"
+        if not standalone:
+            judge_imports += f"from ._backends.{name} import judge\n"
+        else:
+            judge_imports += f'''
+if __package__:
+    from ._backends.{name} import judge
+else:
+    # A standalone entry loaded by file path has no parent package.
+    from importlib import import_module
+    from pathlib import Path
+
+    __path__ = [str(Path(__file__).parent)]
+    judge = import_module("._backends.{name}.judge", __name__)
+'''
     return f'''"""{label}: scores {spec.name} outputs ({_summary(spec)})."""
 from __future__ import annotations
 
 from worldaakit import {", ".join(names)}
 from worldaakit.io import read_json
 from worldaakit.protocols import {", ".join(imports)}
-
-
 {judge_imports}
 
 class {cls}({base}):
@@ -210,8 +217,7 @@ class {cls}({base}):
 
     def cases(self, context):
         del context
-        root = self.path("data")
-        rows = read_json(self.case_files()["cases"])
+{root}        rows = read_json(self.case_files()["cases"])
         for row in rows[: self.options.get("limit")]:
 {_row_inputs(inputs)}
             yield self.case(str(row["id"]), inputs=inputs{target}, parameters={parameters})
@@ -344,7 +350,7 @@ def _service_source(kind, identifier, module, symbol):
 
 
 def render(kind: str, identifier: str, *, protocol: str | None = None, harness: bool = False,
-           judge: bool = False) -> str:
+           judge: bool = False, standalone: bool = False) -> str:
     if kind not in {"model", "benchmark"}:
         raise ValueError("kind must be model or benchmark")
     if not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", identifier):
@@ -365,9 +371,11 @@ def render(kind: str, identifier: str, *, protocol: str | None = None, harness: 
         if not isinstance(spec, protocols.Protocol):
             raise ValueError(f"{protocol} is not a Protocol")
         if spec.kind == "service":
+            if judge:
+                raise ValueError("--judge applies to a call benchmark")
             return _service_source(kind, identifier, module, symbol)
         source = (model_source(identifier, symbol, spec) if kind == "model"
-                  else benchmark_source(identifier, symbol, judge=judge, spec=spec))
+                  else benchmark_source(identifier, symbol, judge=judge, standalone=standalone, spec=spec))
         return source.replace(f"from worldaakit.protocols import {symbol}", f"from {module} import {symbol}")
     if protocol:
         protocol = next((key for key, p in PROTOCOLS.items() if p.name == protocol), protocol)
@@ -377,23 +385,36 @@ def render(kind: str, identifier: str, *, protocol: str | None = None, harness: 
         return (policy_source if kind == "model" else harness_source)(identifier)
     if kind == "model":
         return model_source(identifier, protocol)
-    return benchmark_source(identifier, protocol, judge=judge)
+    return benchmark_source(identifier, protocol, judge=judge, standalone=standalone)
 
 
 def scaffold(kind: str, identifier: str, *, protocol: str | None = None, harness: bool = False,
              judge: bool = False, output: str | Path | None = None) -> Path:
-    """Write the generated file and return its path; an existing file is never overwritten."""
-    source = render(kind, identifier, protocol=protocol, harness=harness, judge=judge)
+    """Write the private judge before the discoverable entry and return the entry path."""
+    package_dir = Path(__file__).resolve().parent / f"{kind}s"
     if output is not None:
         path = Path(output).expanduser()
         if path.is_dir():
             path = path / f"{module_name(identifier)}.py"
     else:
-        path = Path(__file__).resolve().parent / f"{kind}s" / f"{module_name(identifier)}.py"
-    if path.exists():
-        raise FileExistsError(f"{path} exists; choose another id or remove it first")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(source)
+        path = package_dir / f"{module_name(identifier)}.py"
+    source = render(kind, identifier, protocol=protocol, harness=harness, judge=judge,
+                    standalone=judge and path.parent.resolve() != package_dir.resolve())
+    files = {}
+    if judge:
+        backend = path.parent / "_backends" / module_name(identifier) / "judge.py"
+        files[backend] = JUDGE_TEMPLATE.read_text(encoding="utf-8")
+    files[path] = source
+    for target in files:
+        if target.exists() or target.is_symlink():
+            raise FileExistsError(f"{target} exists; choose another id or remove it first")
+    with ExitStack() as rollback:
+        for target, content in files.items():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("x", encoding="utf-8") as stream:
+                rollback.callback(target.unlink, missing_ok=True)
+                stream.write(content)
+        rollback.pop_all()
     return path
 
 

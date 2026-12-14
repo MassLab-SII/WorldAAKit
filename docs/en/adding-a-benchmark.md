@@ -14,7 +14,9 @@ worldaakit new benchmark my-bench --protocol TEXT_TO_VIDEO --judge   # Generativ
 worldaakit new benchmark my-sim --harness                       # Official harness: HarnessBenchmark scaffold
 ```
 
-The `--judge` scaffold reads a private `rubric` from each row of `cases.json` and expects YES/NO judge replies. When implementing a real benchmark, replace this with the official definition and verify scoring semantics.
+The `--judge` command above creates `benchmarks/my_bench.py` and a private `benchmarks/_backends/my_bench/judge.py`. The entry reads a private `rubric` from each row of `cases.json`. Edit the generated `judge.py` to customize Qwen3-VL inference, the prompt and YES/NO parsing independently of other benchmarks.
+
+With `--output`, the `_backends/` directory sits next to the entry file. Its subdirectory name comes from the benchmark ID. If either file already exists, the command stops without overwriting it.
 
 ## Minimal Example
 
@@ -77,7 +79,9 @@ Reuse official CLIs whenever available. If none exists, add a thin entry script 
 
 ## Judges
 
-Judge prompts, input conversions, model selection, dependencies, and checkpoints are maintained by the benchmark. Call your scoring backend directly from `evaluate()`. For persistent judges or multi-GPU sharding, see `ScoredBenchmark` in [WorldModelBench](../../src/worldaakit/benchmarks/worldmodelbench.py). Expose accepted judge backends and weights through `benchmark.options.judge`. Multiple benchmarks can share a judge config via YAML anchors:
+Keep each benchmark's default judge, prompts, media preprocessing, inference settings, retries and response parsing in `benchmarks/_backends/<name>/`. Benchmarks using the same checkpoint can then change their sampling and scoring rules independently. The framework manages sessions, concurrency and caching.
+
+For example, the [WorldModelBench judge](../../src/worldaakit/benchmarks/_backends/worldmodelbench/judge.py) lists the default judge first in `SCORERS`, followed by the supported alternatives. The [benchmark entry](../../src/worldaakit/benchmarks/worldmodelbench.py) uses `scorers = judge.SCORERS` and calls its backend from `evaluate()`. The `benchmark.options.judge.model` setting accepts only IDs declared for that role.
 
 ```yaml
 benchmarks:

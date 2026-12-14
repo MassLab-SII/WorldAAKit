@@ -1,8 +1,40 @@
 """Official StEvo prompts and voting using an injected judge role."""
 
+from hashlib import sha256
+from pathlib import Path
 import re
 
+from ..._shared.chat_judges import OpenAIChat
 from .protocol import VOTE_MODES, parse_label, vote
+from .qwen_judge import QwenNativeVideo
+
+
+SCORERS = {
+    "judge": (
+        (OpenAIChat, "default", ('text',)),
+        (QwenNativeVideo, "default", ('text',)),
+    ),
+}
+
+
+class Query:
+    """Allocate a deterministic sequence of judge requests for a single task."""
+
+    def __init__(self, judge, case_id):
+        self.judge = judge
+        self.counter = int.from_bytes(sha256(case_id.encode()).digest()[:4], "big") << 8
+
+    def __call__(self, prompt, media, kind):
+        return self.many([(prompt, media, kind)])[0]
+
+    def many(self, jobs):
+        batch, params = [], []
+        for prompt, media, kind in jobs:
+            inputs = {"video": Path(media)} if kind == "video" else {"images": [Path(media)]}
+            batch.append({"prompt": prompt, **inputs})
+            params.append({"seed": self.counter})
+            self.counter += 1
+        return [r.outputs["text"].data for r in self.judge.invoke_many(batch, parameters=params)]
 
 
 def score_one(row, funcs, query, *, ensemble_size=3, camera_controlled=False):

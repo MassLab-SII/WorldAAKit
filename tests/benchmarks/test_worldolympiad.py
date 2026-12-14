@@ -258,7 +258,7 @@ class CoverageTest(unittest.TestCase):
             write_jsonl(summary, [{"id": "case1"}])
             with patch.object(benchmark, "_validate_services"), patch.object(
                 benchmark, "_stage", return_value=[{"id": "case1"}]
-            ), patch("worldaakit.benchmarks.worldolympiad.serve", return_value=nullcontext("http://fixture")), patch.object(
+            ), patch("worldaakit.benchmarks._backends.worldolympiad.judge.serve", return_value=nullcontext("http://fixture")), patch.object(
                 benchmark, "_start_service", return_value=("http://fixture",)
             ), patch.object(benchmark, "_score", return_value=summary), patch.object(
                 benchmark, "_aggregate", return_value=({}, summary, summary)

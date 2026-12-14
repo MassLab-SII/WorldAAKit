@@ -7,11 +7,13 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from worldaakit.adapter import BenchmarkAdapter, ModelAdapter
 from worldaakit.cli import main
+from worldaakit.contracts import Artifact
 from worldaakit.registry import Registry
 from worldaakit.runner import EvaluationRunner
 from worldaakit.scaffold import PROTOCOLS, class_name, module_name, render, scaffold
@@ -99,6 +101,65 @@ class ScaffoldTest(unittest.TestCase):
             benchmark = harness.MySim({"data": directory})
             self.assertEqual([case.id for case in benchmark.cases(None)], ["task-0"])
             self.assertEqual(benchmark.options["lanes"], [{"gpu": "0", "model": {"gpus": "0"}}])
+
+    def test_judged_benchmarks_own_independent_backends(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "generated_package"
+            with patch("worldaakit.scaffold.__file__", str(root / "scaffold.py")):
+                entry = scaffold("benchmark", "first-bench", protocol="TEXT_TO_VIDEO", judge=True)
+            self.assertEqual(entry, root.resolve() / "benchmarks/first_bench.py")
+            other = entry.parent / "custom.py"
+            self.assertEqual(main(["new", "benchmark", "second-bench", "--judge", "--output", str(other)]), 0)
+            first = entry.parent / "_backends/first_bench/judge.py"
+            second = entry.parent / "_backends/second_bench/judge.py"
+            self.assertEqual(first.read_text(), second.read_text())
+            first.write_text(first.read_text().replace('reply == "YES"', 'reply == "NO"'))
+            with patch.dict(sys.modules), patch.object(sys, "path", [directory, *sys.path]):
+                a = importlib.import_module("generated_package.benchmarks.first_bench")
+                b = importlib.import_module("generated_package.benchmarks.custom")
+                self.assertIsNot(a.FirstBench.scorers["judge"][0][0], b.SecondBench.scorers["judge"][0][0])
+                case = SimpleNamespace(id="one", targets={"rubric": Artifact.value("core.text", "a ball")})
+                session = Mock()
+                session.invoke.return_value.outputs = {"text": Artifact.value("core.text", "yes")}
+                answer = Artifact.file("core.video", root / "ball.mp4")
+                self.assertEqual(a.judge.evaluate(session, case, answer), ("YES", False))
+                self.assertEqual(b.judge.evaluate(session, case, answer), ("YES", True))
+                self.assertIs(session.invoke.call_args.args[0]["video"], answer)
+                image = Artifact.file("core.image", root / "ball.png")
+                session.invoke.return_value.outputs["text"] = Artifact.value("core.text", "uncertain")
+                with self.assertRaisesRegex(ValueError, "expected YES or NO"):
+                    b.judge.evaluate(session, case, image)
+                self.assertEqual(session.invoke.call_args.args[0]["images"], [image])
+
+    def test_judge_scaffold_never_overwrites_either_file(self):
+        for existing in ("bench.py", "_backends/bench/judge.py"):
+            with self.subTest(existing=existing), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                path = root / existing
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("keep")
+                with self.assertRaises(FileExistsError):
+                    scaffold("benchmark", "bench", protocol="TEXT_TO_VIDEO", output=root, judge=True)
+                self.assertEqual(path.read_text(), "keep")
+                self.assertEqual(list(root.rglob("*.py")), [path])
+
+    def test_judge_requires_call_protocol(self):
+        with self.assertRaisesRegex(ValueError, "call benchmark"):
+            render("benchmark", "service", protocol="SERVICE_OPENAI_CHAT_COMPLETIONS", judge=True)
+
+    def test_failed_entry_write_removes_only_the_new_judge(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            original = Path.open
+
+            def fail_entry(path, *args, **kwargs):
+                if path == root / "bench.py":
+                    raise PermissionError("entry is read-only")
+                return original(path, *args, **kwargs)
+
+            with patch.object(Path, "open", fail_entry), self.assertRaises(PermissionError):
+                scaffold("benchmark", "bench", protocol="TEXT_TO_VIDEO", output=root, judge=True)
+            self.assertEqual(list(root.rglob("*.py")), [])
 
     def test_interleaved_pair_runs_with_inline_content_media_and_a_private_judge_rubric(self):
         from worldaakit.benchmarks._shared.judge_formats import VISION_CHAT

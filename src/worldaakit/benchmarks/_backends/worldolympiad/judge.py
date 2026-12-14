@@ -6,6 +6,16 @@ import threading
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from ..._shared.chat_judges import OpenAIChat
+from .qwen_judge import Qwen3VLNative
+
+SCORERS = {
+    "judge": (
+        (Qwen3VLNative, "default", ('message', 'usage')),
+        (OpenAIChat, "chat", ('message', 'usage')),
+    ),
+}
+
 
 @contextmanager
 def serve(judge):

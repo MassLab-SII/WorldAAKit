@@ -11,7 +11,8 @@ from worldaakit.api.chat import ChatCompletions, candidate_scores
 from worldaakit.api.vllm import VllmChat
 from worldaakit.benchmarks._shared.chat_judges import ChatJudge, OpenAIChat, conversation
 from worldaakit.benchmarks._backends.phyground.judge import PHYJUDGE_REVISION, PhyJudge9B
-from worldaakit.benchmarks._shared.qwen3_judges import Qwen3VL8BInstruct, Qwen3VLNative
+from worldaakit.benchmarks._judge_template import Qwen3VL8BInstruct
+from worldaakit.benchmarks._backends.worldolympiad.qwen_judge import Qwen3VLNative
 from worldaakit.benchmarks._backends.worldmodelbench.judge import VilaEWM
 from worldaakit.options import Option
 

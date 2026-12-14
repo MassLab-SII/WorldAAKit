@@ -15,6 +15,34 @@ from pathlib import Path
 
 from worldaakit.io import stable_hash, write_json
 
+from ..._shared.chat_judges import OpenAIChat
+from .qwen_judge import Qwen3VLNative
+from .visual_judge import PAVRM
+
+SCORERS = {
+    "vlm_judge": (
+        (OpenAIChat, "chat", ('message',)),
+        (Qwen3VLNative, "default", ('message',)),
+    ),
+    "visual_judge": (
+        (PAVRM, "default", ('scores',)),
+    ),
+}
+
+
+def visual_plausibility(session, model_dir: Path) -> None:
+    videos = sorted((model_dir / "videos").glob("case_*_combined.mp4"))
+    answers = session.invoke_many([{"video": video} for video in videos])
+    for video, answer in zip(videos, answers, strict=True):
+        case_id = video.stem.removeprefix("case_").removesuffix("_combined")
+        scores = answer.outputs["scores"].data
+        write_json(model_dir / "evaluation" / "visual_plausibility" / f"case_{case_id}.json", {
+            "case_id": case_id, "video_path": str(video), "score": scores["score"],
+            "details": {"raw_score": scores["raw_score"]},
+            "params": {"method": "pavrm_qwen3vl_a3b", "scale": "raw/5"},
+            "error": None,
+        })
+
 
 def functions(path, *, names=None, namespace=None):
     """Load pinned functions/constants without importing GPU libraries or API clients."""

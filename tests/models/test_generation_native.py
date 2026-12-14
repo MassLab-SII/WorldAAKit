@@ -20,7 +20,8 @@ from worldaakit.runner import EvaluationRunner
 from worldaakit.suite import load_suite
 from worldaakit.registry import Registry
 from worldaakit.benchmarks.phyground import PhyGround
-from worldaakit.benchmarks.worldmodelbench import WorldModelBenchT2V, score_videos
+from worldaakit.benchmarks.worldmodelbench import WorldModelBenchT2V
+from worldaakit.benchmarks._backends.worldmodelbench.judge import score_videos
 from worldaakit._engine.planner import bind
 from worldaakit.io import write_json
 

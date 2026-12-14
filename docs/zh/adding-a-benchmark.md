@@ -20,7 +20,9 @@ worldaakit new benchmark my-bench --protocol TEXT_TO_VIDEO --judge   # 生成类
 worldaakit new benchmark my-sim --harness                       # 官方 harness：HarnessBenchmark 骨架
 ```
 
-带 `--judge` 的示例从每行 `cases.json` 读取私有评分标准 `rubric`，裁判返回 YES 或 NO。替换为真实任务时，按官方定义实现并验证评分口径。
+上面的 `--judge` 命令生成入口 `benchmarks/my_bench.py` 和独立的 `benchmarks/_backends/my_bench/judge.py`。入口从 `cases.json` 每行读取私有评分标准 `rubric`。在生成的 `judge.py` 中修改 Qwen3-VL 推理、提示词和 YES/NO 解析，其他 benchmark 不受影响。
+
+使用 `--output` 时，`_backends/` 位于入口文件所在目录，子目录名由 benchmark ID 转换而来。两个文件中任一已存在，命令都会停止并保留原文件。
 
 ## 最小示例
 
@@ -89,7 +91,9 @@ class OfficialBenchmark(BenchmarkAdapter):
 
 ## 裁判
 
-裁判的提示词、输入转换、模型选择、依赖与权重由 benchmark 维护。直接在 `evaluate()` 调用自己的评分 backend 即可。需要常驻裁判或多 GPU 分片时，可参考 [WorldModelBench](../../src/worldaakit/benchmarks/worldmodelbench.py) 的 `ScoredBenchmark`。用 `benchmark.options.judge` 配置它接受的 backend 与权重。多个 benchmark 复用同一配置可以使用 YAML anchor。
+把默认裁判、提示词、媒体预处理、推理参数、重试和答复解析放在各自的 `benchmarks/_backends/<name>/` 中。即使两个 benchmark 使用相同权重，也要让它们能独立调整采样和判分规则。框架负责会话、并发和缓存。
+
+例如 [WorldModelBench 的裁判](../../src/worldaakit/benchmarks/_backends/worldmodelbench/judge.py) 在 `SCORERS` 中声明默认裁判及已有的备选项。[评测入口](../../src/worldaakit/benchmarks/worldmodelbench.py) 通过 `scorers = judge.SCORERS` 使用该声明，在 `evaluate()` 中调用本地评分逻辑。`benchmark.options.judge.model` 只接受该角色声明的 ID。
 
 ```yaml
 benchmarks:

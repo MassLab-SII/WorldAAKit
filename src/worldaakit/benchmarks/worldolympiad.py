@@ -23,15 +23,13 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from ._shared.scoring import ScoredBenchmark
-from ._shared.qwen3_judges import Qwen3VLNative
-from ._shared.chat_judges import OpenAIChat
 from worldaakit.protocols.generation import GENERATION_WORLDOLYMPIAD_CHUNKED_ROLLOUT
 from worldaakit.contracts import Artifact, ArtifactBundle, Case, EvaluationResult
 from worldaakit.io import link_or_copy, read_json, read_jsonl, write_json, write_jsonl
 from worldaakit.options import Option
 from worldaakit.runtime import OFFLINE, Runtime
 
-from ._backends.worldolympiad.judge import serve
+from ._backends.worldolympiad import judge
 from ._shared.official import file_artifact, local_artifact, stage_prediction
 
 SOURCE = {"id": "worldolympiad-source", "url": "https://github.com/alibaba-damo-academy/WorldOlympiad.git",
@@ -83,12 +81,7 @@ class WorldOlympiad(ScoredBenchmark):
         imports=("torch", "transformers", "cv2", "numpy", "requests"),
         binaries=("ffmpeg",),
     )
-    scorers = {
-        "judge": (
-            (Qwen3VLNative, "default", ('message', 'usage')),
-            (OpenAIChat, "chat", ('message', 'usage')),
-        ),
-    }
+    scorers = judge.SCORERS
     output_prefix = "worldaakit"
     official_domains = ("general", "gaming", "embodied")
     service_scripts = {
@@ -540,7 +533,7 @@ class WorldOlympiad(ScoredBenchmark):
         write_jsonl(manifest_path, manifest)
         resolved: dict[str, tuple[str, ...]] = {"sam3": (), "reward_3d": ()}
         with ExitStack() as stack:
-            resolved["qwen"] = (stack.enter_context(serve(self.judges["judge"])),)
+            resolved["qwen"] = (stack.enter_context(judge.serve(self.judges["judge"])),)
             for name in self._active_services():
                 resolved[name] = self._start_service(context, name, stack, resolved)
             summary = self._score(context, official, manifest_path, resolved)

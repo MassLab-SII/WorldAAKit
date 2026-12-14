@@ -27,7 +27,7 @@ def phyground_row(video, laws):
 
 class ScoreAggregationTest(unittest.TestCase):
     def test_worldmodelbench_responses_keep_sample_order_and_weighting(self):
-        from worldaakit.benchmarks.worldmodelbench import judge_questions, score_responses
+        from worldaakit.benchmarks._backends.worldmodelbench.judge import judge_questions, score_responses
 
         rows = [{"first_frame": f"images/{i}.jpg", "text_instruction": "A ball falls."} for i in range(3)]
         templates = {

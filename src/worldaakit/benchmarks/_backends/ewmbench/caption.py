@@ -7,6 +7,13 @@ import os
 from pathlib import Path
 
 from worldaakit.io import write_json
+from .qwen_judge import EWMCaptionJudge
+
+SCORERS = {
+    "caption_judge": (
+        (EWMCaptionJudge, "frames", ('text',)),
+    ),
+}
 
 
 def _functions(source):

@@ -2,9 +2,21 @@
 from __future__ import annotations
 
 import ast
+import math
 from pathlib import Path
 
 from worldaakit.io import write_json
+from .physics_judge import VideoConPhysics
+from .qwen_judge import DreamGenQwenJudge
+
+SCORERS = {
+    "judge": (
+        (DreamGenQwenJudge, "default", ('text', 'sampling_state')),
+    ),
+    "physics_judge": (
+        (VideoConPhysics, "default", ('probabilities', 'tables')),
+    ),
+}
 
 
 def prompt(repo, kind, instruction, zeroshot):
@@ -46,6 +58,20 @@ def prepare_frames(payload):
         Image.fromarray(frame).save(path)
         paths.append(str(path))
     return paths
+
+
+def score_physics(session, videos: dict[str, str]) -> float:
+    ordered = sorted(videos.items())
+    result = session.invoke({
+        "videos": [Path(video) for video, _ in ordered],
+        "captions": [caption for _, caption in ordered],
+    })
+    values = result.outputs["probabilities"].data
+    if (not isinstance(values, list) or not values or len(values) != len(ordered)
+            or any(not isinstance(value, (int, float)) or not math.isfinite(value)
+                   or not 0 <= value <= 1 for value in values)):
+        raise RuntimeError("VideoCon-Physics did not score every video")
+    return 100 * (sum(values) / len(values))
 
 
 def evaluate(benchmark, context, official, staged):

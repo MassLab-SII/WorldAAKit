@@ -11,9 +11,6 @@ from pathlib import Path
 import runpy
 
 from ._shared.scoring import ScoredBenchmark
-from ._shared.chat_judges import OpenAIChat
-from ._shared.qwen3_judges import Qwen3VLNative
-from ._backends.wbench.visual_judge import PAVRM
 from worldaakit.contracts import ArtifactBundle, Case, EvaluationResult
 from worldaakit.io import link_or_copy, read_json, write_json
 from worldaakit.options import Option
@@ -83,15 +80,7 @@ class WBench(ScoredBenchmark):
         sources=(SOURCE,),
         isolate=False,
     )
-    scorers = {
-        "vlm_judge": (
-            (OpenAIChat, "chat", ('message',)),
-            (Qwen3VLNative, "default", ('message',)),
-        ),
-        "visual_judge": (
-            (PAVRM, "default", ('scores',)),
-        ),
-    }
+    scorers = judge.SCORERS
     dimensions = {
         "quality": (
             "aesthetic_quality",
@@ -348,20 +337,6 @@ class WBench(ScoredBenchmark):
             timeout_seconds=self.options.get("timeout_seconds"),
         )
 
-    def _visual_plausibility(self, context, official: Path) -> None:
-        model_dir = official / "work_dirs" / self._model_name()
-        videos = sorted((model_dir / "videos").glob("case_*_combined.mp4"))
-        answers = self.judges["visual_judge"].invoke_many([{"video": video} for video in videos])
-        for video, answer in zip(videos, answers, strict=True):
-            case_id = video.stem.removeprefix("case_").removesuffix("_combined")
-            scores = answer.outputs["scores"].data
-            write_json(model_dir / "evaluation" / "visual_plausibility" / f"case_{case_id}.json", {
-                "case_id": case_id, "video_path": str(video), "score": scores["score"],
-                "details": {"raw_score": scores["raw_score"]},
-                "params": {"method": "pavrm_qwen3vl_a3b", "scale": "raw/5"},
-                "error": None,
-            })
-
     def _summarize(self, report: dict, cases: int) -> dict[str, float]:
         metrics: dict[str, float] = {}
         for section in ("full", "navi"):
@@ -425,7 +400,7 @@ class WBench(ScoredBenchmark):
                 self._phase(context, "gpu", work_dir)
             skip_vp = "visual_judge" not in self.scorers
             if not skip_vp:
-                self._visual_plausibility(context, official)
+                judge.visual_plausibility(self.judges["visual_judge"], model_dir)
             if vlm is None:
                 judge.evaluate(self, context, official, cases)
             else:

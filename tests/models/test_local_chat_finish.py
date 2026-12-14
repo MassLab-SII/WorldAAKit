@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from worldaakit.benchmarks._shared.qwen3_judges import Qwen3VL8BInstruct
+from worldaakit.benchmarks._judge_template import Qwen3VL8BInstruct
 from worldaakit.contracts import Artifact, Request
 from worldaakit.models.cosmos3 import Cosmos3Edge
 from worldaakit.models.hf_chat import HFChat

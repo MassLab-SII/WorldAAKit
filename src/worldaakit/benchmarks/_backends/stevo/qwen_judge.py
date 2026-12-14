@@ -1,4 +1,4 @@
-"""Local SGLang client with native video input."""
+"""StEvo's local SGLang judge with native video input."""
 from __future__ import annotations
 
 import base64
@@ -8,9 +8,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
-from .chat import ParallelChat, Reply
+from worldaakit.api.chat import Reply
 from worldaakit.options import Option
 from worldaakit.runtime import Runtime
+from ..._shared.chat_judges import ChatJudge
 
 
 def qwen_video_body(model, prompt, media, kind, *, fps=1.0, max_pixels=200704):
@@ -43,7 +44,8 @@ def validate_model_listing(listing, model, checkpoint):
     return cards[0]
 
 
-class QwenVideoService(ParallelChat):
+class QwenNativeVideo(ChatJudge):
+    id = "qwen-native-video-api"
     name = 'Qwen SGLang native video API'
     version = 'sglang-video-fps1-v2'
     options = {'model': Option(str, required=True),

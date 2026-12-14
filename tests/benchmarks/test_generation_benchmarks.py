@@ -221,7 +221,7 @@ class GenerationBenchmarkIntegrationTest(unittest.TestCase):
             )
             import hashlib
             from unittest.mock import patch
-            import worldaakit.benchmarks.worldmodelbench as wmb_mod
+            from worldaakit.benchmarks._backends.worldmodelbench import judge as wmb_mod
 
             def judge(inputs, parameters):
                 self.assertEqual(Path(inputs["video"].uri).name, "v.mp4")

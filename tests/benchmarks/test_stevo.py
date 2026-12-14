@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from worldaakit.api.qwen_video import qwen_video_body
+from worldaakit.benchmarks._backends.stevo.qwen_judge import qwen_video_body, validate_model_listing
 from worldaakit.benchmarks._backends.stevo import protocol
 from worldaakit.benchmarks._backends.stevo.evaluator import score_one
 from worldaakit.contracts import Artifact, ArtifactBundle
@@ -236,14 +236,13 @@ class QwenVideoBodyTest(unittest.TestCase):
         opener = Opener()
         model = QwenNativeVideo({'model': 'test'})
         messages = [{'role': 'user', 'content': [{'type': 'video', 'path': Path('/tmp/video.mp4')}, {'type': 'text', 'text': 'prompt'}]}]
-        with patch('worldaakit.api.qwen_video.build_opener', return_value=opener):
+        with patch('worldaakit.benchmarks._backends.stevo.qwen_judge.build_opener', return_value=opener):
             result = model.complete(messages, {}, SimpleNamespace())
         self.assertEqual(opener.timeouts, [1800, 1800])
         self.assertIn('answer', result.text)
         self.assertEqual(result.provenance['earlier_responses'], replies[:1])
 
     def test_service_model_identity_must_match_checkpoint(self):
-        from worldaakit.api.qwen_video import validate_model_listing
         listing = {'data': [{'id': 'served', 'root': '/models/expected'}]}
         self.assertEqual(validate_model_listing(listing, 'served', '/models/expected')['id'], 'served')
         with self.assertRaisesRegex(ValueError, 'checkpoint'):

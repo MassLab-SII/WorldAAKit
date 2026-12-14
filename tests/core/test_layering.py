@@ -22,8 +22,10 @@ from __future__ import annotations
 import ast
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 PACKAGE = Path(__file__).resolve().parents[2] / "src" / "worldaakit"
 SIDES = ("models", "benchmarks")
@@ -218,6 +220,19 @@ def public_modules_without_adapters() -> list[str]:
 class LayeringTest(unittest.TestCase):
     def test_models_and_benchmarks_meet_only_in_core(self):
         self.assertEqual(violations(), [])
+
+    def test_generated_judged_benchmarks_respect_layering(self):
+        from worldaakit.scaffold import render, scaffold
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve() / "worldaakit"
+            with patch("worldaakit.scaffold.__file__", str(root / "scaffold.py")):
+                entry = scaffold("benchmark", "my-bench", protocol="TEXT_TO_VIDEO", judge=True)
+                scaffold("benchmark", "other-bench", protocol="worldaakit.protocols:CHAT",
+                         judge=True, output=entry.parent)
+            self.assertEqual(entry.read_text(), render("benchmark", "my-bench", protocol="TEXT_TO_VIDEO", judge=True))
+            with patch.object(sys.modules[__name__], "PACKAGE", root):
+                self.assertEqual(violations(), [])
 
     def test_public_modules_define_adapters_and_helpers_are_private(self):
         self.assertEqual(public_modules_without_adapters(), [])

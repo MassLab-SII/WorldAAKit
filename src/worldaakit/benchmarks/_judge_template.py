@@ -1,11 +1,14 @@
-"""Native Qwen-VL weights, processors and generation shared by model and judge adapters."""
-from .chat import Reply, generation_finish_reason
+"""Private Qwen3-VL judge. Adapt the prompt and parser to the benchmark's scoring rules."""
+from dataclasses import replace
 
+from worldaakit.api.chat import Reply, generation_finish_reason
 from worldaakit.options import Option
 from worldaakit.runtime import OFFLINE, Runtime
+from worldaakit.benchmarks._shared.chat_judges import ChatJudge
 
 
-class Qwen3Weights:
+class Qwen3VL8BInstruct(ChatJudge):
+    id = "qwen3-vl-8b"
     name = "Qwen3-VL-8B-Instruct"
     version = "Qwen/Qwen3-VL-8B-Instruct"
     runtime = Runtime(environment="worldaakit-core", assets=("{checkpoint}",), shard=True, variables=OFFLINE, checks=(
@@ -58,43 +61,37 @@ class Qwen3Weights:
         return processor.apply_chat_template(self._messages(messages), tokenize=True, add_generation_prompt=True,
                                              return_dict=True, return_tensors="pt")
 
+    def complete(self, messages, parameters, request):
+        candidates = parameters.get("candidates")
+        reply, logits = self.generate(messages, parameters, scores=bool(candidates))
+        scores = None
+        if candidates:
+            import torch
+
+            logprobs = torch.log_softmax(logits.float(), dim=-1)
+            scores = {candidate: logprobs[self._processor.tokenizer.encode(candidate)[0]].item()
+                      for candidate in candidates}
+        return replace(reply, scores=scores)
+
     def close(self):
         self._model = self._processor = None
         super().close()
 
 
-_NATIVE_SOURCE = {
-    "id": "qwen3-vl-native-source",
-    "url": "https://github.com/alibaba-damo-academy/WorldOlympiad.git",
-    "revision": "bb2e240918d15d822250a33b3504672be545d10d",
-}
+SCORERS = {"judge": ((Qwen3VL8BInstruct, "default", ("text",)),)}
 
 
-class NativeQwenChat:
-    name = "Qwen3-VL-8B-Instruct (native WorldOlympiad backend)"
-    version = _NATIVE_SOURCE["revision"] + "+worldaakit1"
-    options = {"checkpoint": Option(path=True, default="$WORLDAAKIT_MODELS/Qwen/Qwen3-VL-8B-Instruct")}
-    runtime = Runtime(
-        environment="worldaakit-worldolympiad", sources=(_NATIVE_SOURCE,), shard=True,
-        python_paths=("{source:qwen3-vl-native-source}",),
-        imports=("torch", "transformers", "cv2", "numpy", "requests"),
-        checks=("from transformers import Qwen3VLForConditionalGeneration",),
-        assets=("{checkpoint}",), variables=OFFLINE,
-    )
-
-    def start(self, context):
-        super().start(context)
-        from model import qwenvl
-        self.native = qwenvl
-
-    def predict(self, request):
-        response = self.native.chat_qwenvl_call(
-            messages=request.inputs["messages"].data, model_name=str(self.path("checkpoint")), max_retries=1)
-        outputs = {"message": response["choices"][0]["message"], "usage": response.get("usage", {})}
-        return {name: outputs[name] for name in request.outputs}
-
-    def close(self):
-        if getattr(self, "native", None) is not None:
-            self.native.clear_qwenvl_model_cache()
-            self.native = None
-        super().close()
+def evaluate(session, case, answer):
+    rubric = case.targets["rubric"].data
+    inputs = {"prompt": f"Does the candidate satisfy this rubric? Reply YES or NO.\n{rubric}"}
+    if answer.type_id == "core.image":
+        inputs["images"] = [answer]
+    elif answer.type_id == "core.video":
+        inputs["video"] = answer
+    else:
+        inputs["prompt"] += f"\nCandidate: {answer.data}"
+    verdict = session.invoke(inputs)
+    reply = verdict.outputs["text"].data.strip().upper()
+    if reply not in ("YES", "NO"):
+        raise ValueError(f"case {case.id}: expected YES or NO, got {reply!r}")
+    return reply, reply == "YES"

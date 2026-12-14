@@ -13,7 +13,6 @@ from pathlib import Path
 import yaml
 
 from ._shared.scoring import ScoredBenchmark
-from ._backends.ewmbench.qwen_judge import EWMCaptionJudge
 from worldaakit.contracts import ArtifactBundle, Case, EvaluationResult
 from worldaakit.io import read_json, slugify, write_json
 from worldaakit.options import Option
@@ -81,11 +80,7 @@ class EWMBench(ScoredBenchmark):
         sources=(SOURCE,),
         isolate=False,
     )
-    scorers = {
-        "caption_judge": (
-            (EWMCaptionJudge, "frames", ('text',)),
-        ),
-    }
+    scorers = caption.SCORERS
     dataset_name = "worldaakit"
     dimension_columns = {
         "scene_consistency": ("scene_consistency",),

@@ -4,14 +4,11 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import replace
-import json
 import math
 from pathlib import Path
-import re
 
 from ._shared.scoring import ScoredBenchmark
-from ._backends.phyground.judge import PhyJudge9B
-from ._shared.chat_judges import OpenAIChat
+from ._backends.phyground import judge
 from worldaakit.contracts import ArtifactBundle, Case, EvaluationResult
 from worldaakit.io import read_json, write_json
 from worldaakit.options import Option
@@ -20,13 +17,7 @@ from worldaakit.runtime import Runtime
 
 from ._shared.official import file_artifact, local_artifact
 from ._backends.phyground import PROMPTS
-from ._backends.phyground._vendor import PROMPT_CONFIG, REVISION
-from ._backends.phyground._vendor.eval_types import LawScore, PhysicalSummary
-from ._backends.phyground._vendor.physics_criteria import CRITERIA
-from ._backends.phyground._vendor.prompts import PromptConfig
-from ._backends.phyground._vendor.vlm_common import parse_single_general_score
-
-JUDGE_ATTEMPTS = 3  # the official evaluator re-asks an unparseable response up to three times
+from ._backends.phyground._vendor import PROMPT_CONFIG
 
 
 class PhyGround(ScoredBenchmark):
@@ -41,12 +32,7 @@ class PhyGround(ScoredBenchmark):
         'max_tokens': Option(int, default=1024, scope='evaluate'),
         'prompt_config': Option(str, default=PROMPT_CONFIG, scope='evaluate'),
     }
-    scorers = {
-        "judge": (
-            (PhyJudge9B, "default", ('text',)),
-            (OpenAIChat, "default", ('text',)),
-        ),
-    }
+    scorers = judge.SCORERS
     runtime = Runtime()
     id = "phyground"
     name = "PhyGround"
@@ -149,25 +135,6 @@ class PhyGround(ScoredBenchmark):
         return sum(map(float, values)) / len(values)
 
     @staticmethod
-    def _recover_general_score(row: dict, metric: str) -> float | None:
-        raw = row.get("raw_response_general")
-        if not isinstance(raw, str):
-            return None
-        try:
-            responses = json.loads(raw)
-        except json.JSONDecodeError:
-            return None
-        response = responses.get(metric) if isinstance(responses, dict) else None
-        if not isinstance(response, str):
-            return None
-        match = re.fullmatch(
-            rf"\s*{re.escape(metric)}\s*[.:=]?\s*([1-5])\s*",
-            response,
-            flags=re.IGNORECASE,
-        )
-        return float(match.group(1)) if match else None
-
-    @staticmethod
     def _valid_score(value) -> bool:
         return (
             isinstance(value, (int, float))
@@ -195,7 +162,7 @@ class PhyGround(ScoredBenchmark):
             for name in self.general_keys:
                 value = row.get(name)
                 if value is None:
-                    value = self._recover_general_score(row, name)
+                    value = judge.recover_general_score(row, name)
                 if not self._valid_score(value):
                     missing.append(f"{stem}/{name}")
                 else:
@@ -289,11 +256,6 @@ class PhyGround(ScoredBenchmark):
         predictions: tuple[ArtifactBundle, ...],
         context,
     ) -> EvaluationResult:
-        max_tokens = int(self.options.get("max_tokens", 1024))
-        prompt_config = self.options.get("prompt_config", PROMPT_CONFIG)
-        if max_tokens < 1:
-            raise ValueError("PhyGround requires positive max_tokens")
-        cfg = PromptConfig.load(prompt_config)
         official = context.run_dir / "official" / self.id
         # The dataset is a list; the official evaluator keys videos by stem and keeps the laws.
         entries = {}
@@ -318,73 +280,8 @@ class PhyGround(ScoredBenchmark):
             local_artifact(prediction, "video")
             entries[case.id] = {"prompt": prompt, "physical_laws": laws, "video": case.id}
 
-        # One judge request per (video, general metric) and per (video, physical law).
-        items = []  # (case index, "general" | "law", key, prompt)
-        for index, (case, _) in enumerate(pairs):
-            text = entries[case.id]["prompt"]
-            for metric in cfg.general_keys:
-                items.append((index, "general", metric, cfg.build_eval_prompt(text, metric)))
-            for law in entries[case.id]["physical_laws"]:
-                items.append((index, "law", law, cfg.build_physical_prompt(text, law, CRITERIA[law])))
-        judge = self.judges["judge"]
-        answers: dict[int, tuple] = {}  # item index -> (score, raw text, rationale, usage)
-        pending = list(range(len(items)))
-        for attempt in range(JUDGE_ATTEMPTS):
-            if not pending:
-                break
-            replies = judge.invoke_many(
-                [{"system": cfg.system_prompt, "prompt": items[i][3],
-                  "video": pairs[items[i][0]][1].outputs["video"]} for i in pending],
-                parameters=[{"max_tokens": max_tokens, **({"seed": attempt} if attempt else {})} for _ in pending])
-            retry = []
-            for i, reply in zip(pending, replies, strict=True):
-                raw = reply.outputs["text"].data
-                score, rationale = parse_single_general_score(raw, items[i][2])
-                answers[i] = (score, raw, rationale, dict(reply.usage))
-                if score is None:
-                    retry.append(i)
-            pending = retry
-        results = []
-        for index, (case, _) in enumerate(pairs):
-            mine = [(i, kind, key) for i, (owner, kind, key, _) in enumerate(items) if owner == index]
-            general = {key: answers[i][0] for i, kind, key in mine if kind == "general"}
-            if all(value is None for value in general.values()):
-                raise RuntimeError(f"PhyJudge gave no parseable general score for {case.id}")
-            law_scores = {}
-            for i, kind, law in mine:
-                if kind != "law":
-                    continue
-                score = answers[i][0]
-                law_scores[law] = (LawScore.failed(law) if score is None
-                                   else LawScore.not_observed(law) if score == "na"
-                                   else LawScore.scored(law, int(score)))
-            physical = PhysicalSummary.from_law_scores(law_scores, len(entries[case.id]["physical_laws"]))
-            values = [value for value in general.values() if isinstance(value, (int, float))]
-            usage = {"general": {}, "physical": {}}
-            for i, kind, key in mine:
-                if answers[i][3]:
-                    usage["general" if kind == "general" else "physical"][key] = answers[i][3]
-            results.append({
-                **general, "general_avg": sum(values) / len(values) if values else None,
-                "physical": physical.to_dict(),
-                "raw_response_general": json.dumps({key: answers[i][1] for i, kind, key in mine if kind == "general"}),
-                "raw_response_physical": json.dumps({key: answers[i][1] for i, kind, key in mine if kind == "law"}),
-                "rationale_general": json.dumps({key: answers[i][2] for i, kind, key in mine if kind == "general"}),
-                "rationale_physical": json.dumps({key: answers[i][2] for i, kind, key in mine if kind == "law"}),
-                "usage": usage,
-                "video": case.id, "prompt": entries[case.id]["prompt"],
-                "physical_laws": entries[case.id]["physical_laws"],
-            })
-        raw = {
-            "results": results,
-            "expected_laws": {stem: entry["physical_laws"] for stem, entry in entries.items()},
-            "inference_config": {
-                "max_tokens": max_tokens,
-                "prompt_config": prompt_config,
-                "prompt_revision": REVISION,
-                "attempts": JUDGE_ATTEMPTS,
-            },
-        }
+        raw = judge.evaluate(self.judges["judge"], pairs, entries,
+                             max_tokens=int(self.option("max_tokens")), prompt_config=self.option("prompt_config"))
         scores = official / "scores"
         raw_path = scores / "raw.json"
         write_json(raw_path, raw)

@@ -79,6 +79,7 @@ def test_pyproject_pep639_and_required_notice_texts():
 
 def test_externalized_restricted_texts_are_not_bundled_in_source():
     wmb_text = (SRC / "benchmarks" / "worldmodelbench.py").read_text(encoding="utf-8")
+    wmb_text += (SRC / "benchmarks" / "_backends" / "worldmodelbench" / "judge.py").read_text(encoding="utf-8")
     assert "Violation of Newton's Law" not in wmb_text
     assert "Poor Aesthetics:" not in wmb_text
     lingbot_text = (SRC / "models" / "lingbot_world_v2.py").read_text(encoding="utf-8")
@@ -188,6 +189,7 @@ def test_sdist_and_wheel_carry_pep639_licenses_and_exclude_forbidden_paths(tmp_p
     wheel_path = wheel_dir / wheel_name
     with zipfile.ZipFile(wheel_path, "r") as zf:
         names = zf.namelist()
+        assert "worldaakit/benchmarks/_judge_template.py" in names
         meta_name = next(n for n in names if n.endswith(".dist-info/METADATA"))
         metadata = zf.read(meta_name).decode("utf-8")
         assert (

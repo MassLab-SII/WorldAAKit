@@ -1,18 +1,14 @@
 """StEvo tasks and five-criterion judge, using WorldAAKit's judge role."""
-from hashlib import sha256
 from pathlib import Path
 
 from ._shared.scoring import ScoredBenchmark
-from ._shared.chat_judges import OpenAIChat
-from ._backends.stevo import QwenNativeVideo
 from worldaakit.contracts import EvaluationResult
 from worldaakit.io import write_json
 from worldaakit.options import Option
 from worldaakit.protocols import CAMERA_TO_VIDEO, IMAGE_TEXT_TO_VIDEO
-from ._backends.stevo import CAMERA_PROFILES, VENDOR_ROOT
+from ._backends.stevo import CAMERA_PROFILES, VENDOR_ROOT, evaluator
 from ._shared.official import file_artifact, local_artifact
 from ._backends.stevo.protocol import aggregate, discover_tasks, upstream_functions, upstream_statistics
-from ._backends.stevo.evaluator import score_one
 
 
 class STEVOI2V(ScoredBenchmark):
@@ -21,12 +17,7 @@ class STEVOI2V(ScoredBenchmark):
     protocol = IMAGE_TEXT_TO_VIDEO
     massworld_entry = "STEVO-Bench"
     tags = ("T3", "video-generation", "state-evolution")
-    scorers = {
-        "judge": (
-            (OpenAIChat, "default", ('text',)),
-            (QwenNativeVideo, "default", ('text',)),
-        ),
-    }
+    scorers = evaluator.SCORERS
     options = {
         'data': Option(path=True, required=True),
         'repo': Option(path=True, default=str(VENDOR_ROOT), scope='evaluate'),
@@ -74,21 +65,10 @@ class STEVOI2V(ScoredBenchmark):
                 raise ValueError('STEVO prediction case ID mismatch')
             video = local_artifact(prediction, 'video')
             source = {**case.metadata, 'video': str(video)}
-            class Query:
-                def __init__(self):
-                    self.counter = int.from_bytes(sha256(case.id.encode()).digest()[:4], 'big') << 8
-                def __call__(self, prompt, media, kind):
-                    return self.many([(prompt, media, kind)])[0]
-                def many(self, jobs):
-                    batch, params = [], []
-                    for prompt, media, kind in jobs:
-                        batch.append({'prompt': prompt, 'video': Path(media)} if kind == 'video'
-                                     else {'prompt': prompt, 'images': [Path(media)]})
-                        params.append({'seed': self.counter})
-                        self.counter += 1
-                    return [r.outputs['text'].data for r in judge.invoke_many(batch, parameters=params)]
-            row = score_one(source, funcs, Query(), ensemble_size=self.option('ensemble_size'),
-                            camera_controlled=self.option('camera_controlled'))
+            row = evaluator.score_one(
+                source, funcs, evaluator.Query(judge, case.id),
+                ensemble_size=self.option("ensemble_size"), camera_controlled=self.option("camera_controlled"),
+            )
             rows.append(row)
             write_json(root / 'per_task' / case.id / 'labels.json', row)
         summary = aggregate(rows, available=len(discover_tasks(self.path('data'))))

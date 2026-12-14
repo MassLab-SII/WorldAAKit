@@ -239,7 +239,7 @@ def build_parser() -> argparse.ArgumentParser:
     shape.add_argument("--protocol", help="a shared protocol: " + ", ".join(sorted(PROTOCOL_NAMES)))
     shape.add_argument("--harness", action="store_true",
                        help="an embodied pair: a policy, or an official harness (HarnessBenchmark) calling one")
-    new.add_argument("--judge", action="store_true", help="benchmark: generate a private scoring backend example")
+    new.add_argument("--judge", action="store_true", help="benchmark: also create _backends/<name>/judge.py")
     new.add_argument("--output", metavar="PATH",
                      help="write here (a file or directory) instead of models/<id>.py or benchmarks/<id>.py")
 
