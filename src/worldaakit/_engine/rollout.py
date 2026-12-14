@@ -7,7 +7,6 @@ mappings that pin each lane to a device and override runtime-scoped model option
 as a policy server address.
 """
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
 from pathlib import Path
 
 from ..contracts import ArtifactBundle, Case, Endpoint
@@ -99,22 +98,35 @@ def lane_cases(cases, specs, pending):
     return lanes
 
 
+def _lane_models(model, specs):
+    """Reserve explicit pins first, then give each automatic lane one replica."""
+    overrides = [lane.get("model", {}) for lane in specs]
+    reserved = {gpu for opts in overrides if opts.get("gpus") is not None for gpu in gpu_ids(opts["gpus"])}
+    spec = execution_spec(model, "predict")
+    devices = gpu_ids(spec.gpus) if spec is not None and spec.gpus is not None else ()
+    available = [gpu for gpu in devices if gpu not in reserved]
+    workers = []
+    for opts in overrides:
+        options = model.lane_options(opts)
+        if devices and "gpus" not in opts:
+            size = options.get("gpus_per_worker", spec.gpus_per_replica) if spec.shard else len(devices)
+            if type(size) is not int or size < 1:
+                raise ValueError("gpus_per_worker must be a positive integer")
+            if len(available) < size:
+                raise ValueError("rollout lanes exceed the configured model GPU replicas")
+            options["gpus"] = ",".join(available[:size])
+            del available[:size]
+        workers.append(type(model)(options))
+    return workers
+
+
 def run_rollouts(context, benchmark, model, cases, endpoint, binding, parameters, *, previous=(),
                  configuration=""):
     specs = lane_specs(benchmark, model)
     count = min(len(specs), len(cases))
     if not count:
         return ()
-    spec = execution_spec(model, "predict")
-    groups = (None,)
-    if spec is not None and spec.gpus is not None:
-        devices = gpu_ids(spec.gpus)
-        size = spec.gpus_per_replica if spec.shard else len(devices)
-        if len(devices) % size:
-            raise ValueError("rollout GPUs must form complete replica groups")
-        groups = tuple(",".join(devices[index:index + size]) for index in range(0, len(devices), size))
-        if count > len(groups):
-            raise ValueError("rollout lanes exceed the configured model GPU replicas")
+    workers = _lane_models(model, specs[:count])
     root = Path(context.run_dir) / "rollouts" / benchmark.id
     previous = tuple(Path(item) for item in previous)
     benchmark_spec = benchmark.run_spec()
@@ -137,19 +149,12 @@ def run_rollouts(context, benchmark, model, cases, endpoint, binding, parameters
         # A lane copy derives its own single lane from its device.
         lane_benchmark = type(benchmark)({**{key: value for key, value in benchmark.options.items() if key != "lanes"},
                                           **({"gpu": lane_spec["gpu"]} if "gpu" in lane_spec else {})})
-        implementation = type(model)({**model.options, **lane_spec.get("model", {})})
+        implementation = workers[index]
         implementation.bound_protocol = lane_benchmark.bound_protocol = binding.protocol
         lane_context.protocol = binding.protocol
         rollout_spec = execution_spec(lane_benchmark, "rollout")
         if rollout_spec is not None and (rollout_spec.shard or rollout_spec.launcher != "python"):
             raise ValueError("generic rollout uses one environment process per lane")
-        if "gpus" in lane_spec.get("model", {}):  # the lane pins its own model devices
-            local_spec = execution_spec(implementation, "predict")
-        elif spec is not None:
-            # Resolve resources without mutating adapter options or cache identity.
-            local_spec = replace(spec, gpus=groups[index] if groups != (None,) else spec.gpus)
-        else:
-            local_spec = None
         session = environment = None
         results, errors = [], []
         assigned = shares[index]
@@ -178,8 +183,6 @@ def run_rollouts(context, benchmark, model, cases, endpoint, binding, parameters
                     if session is None:
                         session = ModelSession(implementation, lane_context, endpoint=endpoint,
                             binding=binding, benchmark=benchmark, force_process=rollout_spec is not None)
-                        if local_spec is not None:
-                            session.spec = local_spec
                     session_id = f"lane-{index}:{case.id}"
                     session.reset(session_id)
                     if rollout_spec is None:

@@ -58,10 +58,19 @@ def rewrite(profile, body):
 
 
 def messages_request(body):
-    """A rewritten chat-completions request as an Anthropic Messages request."""
+    """Apply the published Claude feedback profile to the converted messages."""
+    return {**messages_payload(body), "stream": True,
+            "thinking": {"type": "adaptive", "display": "summarized"},
+            "output_config": {"effort": body.get("reasoning_effort", "high")}}
+
+
+def messages_payload(body):
+    """Convert system, text and image blocks independently of sampling and streaming."""
     system, messages = [], []
     for message in body["messages"]:
-        content = message["content"]
+        content = message.get("content")
+        if content is None:
+            continue
         if message["role"] == "system":
             system.append(content if isinstance(content, str)
                           else "".join(part["text"] for part in content if part["type"] == "text"))
@@ -83,9 +92,7 @@ def messages_request(body):
         messages.append({"role": message["role"], "content": content})
     if (body.get("response_format") or {}).get("type") == "json_object" and system and "JSON" not in system[-1]:
         system[-1] += "\nReturn one JSON object."
-    request = {"model": body["model"], "max_tokens": body["max_tokens"], "messages": messages, "stream": True,
-               "thinking": {"type": "adaptive", "display": "summarized"},
-               "output_config": {"effort": body.get("reasoning_effort", "high")}}
+    request = {"model": body["model"], "max_tokens": body["max_tokens"], "messages": messages}
     if system:
         request["system"] = "\n".join(system)
     return request
@@ -96,17 +103,30 @@ def headers(api_key):
     return {"Content-Type": "application/json", "x-api-key": api_key, "anthropic-version": ANTHROPIC_VERSION}
 
 
+class StreamOverloaded(ValueError):
+    """The provider reported temporary overload after opening the event stream."""
+
+
+class IncompleteStream(ValueError):
+    """The connection ended before the provider supplied a stop reason."""
+
+
 def read_stream(lines):
     """The message a streamed Messages reply (server-sent event lines) assembles to."""
     message, blocks, event = None, {}, None
     for raw in lines:
-        line = (raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else raw).rstrip("\r\n")
+        line = raw.decode("utf-8", errors="replace") if isinstance(raw, bytes) else raw
         if line.startswith("event:"):
             event = line[6:].strip()
             continue
         if not line.startswith("data:"):
             continue
-        data = json.loads(line[5:].strip())
+        try:
+            data = json.loads(line[5:])
+        except json.JSONDecodeError:
+            if line.endswith(("\r", "\n")):
+                raise
+            break  # EOF partway through the last event.
         kind = data.get("type", event)
         if kind == "message_start":
             message = dict(data["message"], content=[])
@@ -124,13 +144,35 @@ def read_stream(lines):
             message.update({k: v for k, v in (data.get("delta") or {}).items() if v is not None})
             message["usage"] = {**(message.get("usage") or {}), **(data.get("usage") or {})}
         elif kind == "error":
-            raise ValueError("stream error: " + json.dumps(data.get("error"))[:300])
+            error = data.get("error")
+            detail = "stream error: " + json.dumps(error)[:300]
+            if isinstance(error, dict) and error.get("type") == "overloaded_error":
+                raise StreamOverloaded(detail)
+            raise ValueError(detail)
         elif kind == "message_stop":
+            if not message or not message.get("stop_reason"):
+                raise ValueError("stream received message_stop without a stop reason")
             break
-    if message is None or not message.get("stop_reason"):
-        raise ValueError("stream ended without a complete message")
+    if not message or not message.get("stop_reason"):
+        raise IncompleteStream("stream ended without a complete message")
     message["content"] = [blocks[index] for index in sorted(blocks)]
     return message
+
+
+def token_usage(usage):
+    """Map native token counts to Chat Completions, preserving reported zeros."""
+    counts = {key: value for key, value in (usage or {}).items() if type(value) is int and value >= 0}
+    result = {}
+    if "input_tokens" in counts:
+        result["prompt_tokens"] = sum(counts.get(key, 0) for key in (
+            "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+    if "output_tokens" in counts:
+        result["completion_tokens"] = counts["output_tokens"]
+    if "total_tokens" in counts:
+        result["total_tokens"] = counts["total_tokens"]
+    elif "prompt_tokens" in result and "completion_tokens" in result:
+        result["total_tokens"] = result["prompt_tokens"] + result["completion_tokens"]
+    return result
 
 
 def completion(message):
@@ -140,8 +182,6 @@ def completion(message):
     text = "".join(b.get("text", "") for b in message.get("content", []) if b.get("type") == "text")
     thinking = "\n".join(b["thinking"] for b in message.get("content", [])
                          if b.get("type") == "thinking" and b.get("thinking"))
-    usage = message.get("usage") or {}
-    prompt = sum(usage.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
     reply = {"role": "assistant", "content": text}
     if thinking:
         reply["reasoning_content"] = thinking
@@ -149,6 +189,5 @@ def completion(message):
         message.get("stop_reason"), message.get("stop_reason"))
     return {"id": message.get("id"), "object": "chat.completion", "model": message.get("model"),
             "choices": [{"index": 0, "message": reply, "finish_reason": finish}],
-            "usage": {"prompt_tokens": prompt, "completion_tokens": usage.get("output_tokens"),
-                      "total_tokens": prompt + (usage.get("output_tokens") or 0)},
+            "usage": token_usage(message.get("usage")),
             "stop_reason": message.get("stop_reason")}

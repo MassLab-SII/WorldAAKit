@@ -141,6 +141,13 @@ class HttpClient:
             raise ValueError(f"{method} {path}: response is not a JSON object")
         return value
 
+    def stream(self, method: str, path: str, body, read, *, timeout: float | None = None):
+        """Pass redacted event lines to the decoder while the response is open."""
+        data = json.dumps(body, ensure_ascii=False, allow_nan=False).encode()
+        headers = {**self.headers, "Accept": "text/event-stream"}
+        return self._open(method, self.url(path), data, headers, timeout,
+                          lambda response: read(self.redact(line.decode(errors="replace")) for line in response))
+
     def put_file(self, path: str, source: str | Path, *, timeout: float | None = None) -> str:
         """Upload a file's bytes with PUT; the redacted response text."""
         headers = {**self.headers, "Content-Type": "application/octet-stream"}

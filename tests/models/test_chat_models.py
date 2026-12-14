@@ -76,7 +76,8 @@ class ChatCompletionsTest(unittest.TestCase):
                                          {"token": "Yes", "logprob": -0.1}, {"token": " yes", "logprob": -2.5},
                                          {"token": "No", "logprob": -3.0}]}]}}]}
             http = FakeHttp([response])
-            client = ChatCompletions(http, model="gpt", frames_dir=root / "frames", extra_body={"top_k": 20})
+            client = ChatCompletions(http, model="gpt", frames_dir=root / "frames",
+                                     extra_body={"top_k": 20, "max_tokens": 900, "temperature": 1.0})
             reply = client.complete(conversation(request), request.parameters)
             method, path, body = http.calls[0]
             self.assertEqual((method, path), ("POST", "/chat/completions"))

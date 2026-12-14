@@ -11,6 +11,19 @@ from worldaakit.protocols.chat import ordered_parts
 from .chat_media import image_url, sample_video
 
 
+def checkpoint_content(checkpoint):
+    """Identify local chat weights across inference engines."""
+    p = checkpoint.resolve()
+    identity = {"checkpoint": str(p)}
+    config = p / "config.json"
+    if config.is_file():
+        identity["config_sha256"] = digest_file(config)
+    weights = verified_checkpoint(p)
+    if weights is not None:
+        identity["weights"] = weights
+    return identity
+
+
 class LocalChatModel(ModelAdapter):
     protocol = CHAT.flags("image", "multi_image", "video", "interleaved", "frame_labels")
     endpoint_aliases = {"interleaved": "default"}
@@ -38,18 +51,7 @@ class LocalChatModel(ModelAdapter):
         self.model = None
 
     def content_identity(self):
-        checkpoint = self.options.get("checkpoint")
-        if not checkpoint:
-            return None
-        p = self.path("checkpoint").resolve()
-        identity = {"checkpoint": str(p)}
-        config = p / "config.json"
-        if config.is_file():
-            identity["config_sha256"] = digest_file(config)
-        weights = verified_checkpoint(p)
-        if weights is not None:
-            identity["weights"] = weights
-        return identity
+        return checkpoint_content(self.path("checkpoint")) if self.options.get("checkpoint") else None
 
     def load(self):
         import torch

@@ -270,10 +270,9 @@ def predict_batch(context, model, requests, *, fail_fast=False, path=None, call_
 
 
 def record_prediction(context, request, result):
+    """Standalone invoke_many calls have no batch to checkpoint."""
     recorder = getattr(context, "_prediction_recorder", None)
-    if recorder is None:
-        raise RuntimeError("record_prediction is only available during prediction")
-    return recorder.record(request, result)
+    return recorder.record(request, result) if recorder is not None else result
 
 
 def completed_predictions(context, stage, dependencies, model, requests, invoke):

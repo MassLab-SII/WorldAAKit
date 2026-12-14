@@ -17,6 +17,8 @@ DEFAULT_BASE_URL = "https://api.openai.com/v1"
 
 
 class OpenAIConnection(ModelAdapter):
+    client_type = ChatCompletions
+    key_env = "OPENAI_API_KEY"
     name = "OpenAI-compatible chat completions"
     options = {
         "model": Option(str, required=True, description="model name sent in each request"),
@@ -41,21 +43,23 @@ class OpenAIConnection(ModelAdapter):
         providers.check(self.options.get("request_profile"))
 
     def _api_key_env(self, url):
-        """The variable holding the credential: ``api_key_env``, else ``OPENAI_API_KEY`` unless
-        the API is on this machine."""
-        return self.options.get("api_key_env", None if urlsplit(url).hostname in LOOPBACK else "OPENAI_API_KEY")
+        """Use the provider's default credential for remote services unless explicitly configured."""
+        return self.options.get("api_key_env", None if urlsplit(url).hostname in LOOPBACK else self.key_env)
+
+    def connect(self, context):
+        url = str(self.option("base_url"))
+        return HttpClient(url, api_key_env=self._api_key_env(url),
+                          allow_http=self.options.get("allow_http", False),
+                          timeout=self.options.get("request_timeout_seconds", 300))
 
     def start(self, context):
-        super().start(context)
-        url = str(self.option("base_url"))
-        self.client = ChatCompletions(
-            HttpClient(url, api_key_env=self._api_key_env(url),
-                       allow_http=self.options.get("allow_http", False),
-                       timeout=self.options.get("request_timeout_seconds", 300)),
+        self.client = self.client_type(
+            self.connect(context),
             model=str(self.options["model"]), frames_dir=context.work_dir / "frames" / self.id,
             frame_count=self.option("frame_count"), max_retries=self.option("max_retries"),
             top_logprobs=self.option("top_logprobs"), extra_body=self.option("extra_body"),
             record_exchange=self.option("record_exchange"), request_profile=self.options.get("request_profile"))
+        super().start(context)
 
     def complete(self, messages, parameters, request):
         return self.client.complete(messages, parameters)

@@ -3,6 +3,46 @@
     "endpoint": "default",
     "status": "runnable"
   },
+  "claude-fable-5.2 x clevrer": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "claude-fable-5.2 x cv-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "claude-fable-5.2 x embspatial-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "claude-fable-5.2 x libero": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "claude-fable-5.2 x mmsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "claude-fable-5.2 x physbench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "claude-fable-5.2 x pio": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "claude-fable-5.2 x video-mme-v2": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "claude-fable-5.2 x vlabench-static": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "claude-fable-5.2 x vsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
   "cosmos3-edge x clevrer": {
     "endpoint": "chat",
     "status": "runnable"
@@ -855,6 +895,86 @@
     "endpoint": "robot.robotwin.joint",
     "status": "runnable"
   },
+  "deepseek-v4.1-flash x clevrer": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "deepseek-v4.1-flash x cv-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "deepseek-v4.1-flash x embspatial-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "deepseek-v4.1-flash x libero": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "deepseek-v4.1-flash x mmsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "deepseek-v4.1-flash x physbench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "deepseek-v4.1-flash x pio": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "deepseek-v4.1-flash x video-mme-v2": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "deepseek-v4.1-flash x vlabench-static": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "deepseek-v4.1-flash x vsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x clevrer": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x cv-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x embspatial-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x libero": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x mmsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x physbench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x pio": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x video-mme-v2": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x vlabench-static": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "gpt-6-astra x vsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
   "hf-chat x clevrer": {
     "endpoint": "default",
     "status": "runnable"
@@ -1521,6 +1641,86 @@
   },
   "pi05 x robotwin2": {
     "endpoint": "robot.robotwin.joint",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x clevrer": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x cv-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x embspatial-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x libero": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x mmsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x physbench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x pio": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x video-mme-v2": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x vlabench-static": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.5-9b x vsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x clevrer": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x cv-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x embspatial-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x libero": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x mmsi-bench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x physbench": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x pio": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x video-mme-v2": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x vlabench-static": {
+    "endpoint": "chat",
+    "status": "runnable"
+  },
+  "qwen3.8-27b x vsi-bench": {
+    "endpoint": "chat",
     "status": "runnable"
   },
   "recorded-i2v x cosmos-world-in-world-aeqa": {

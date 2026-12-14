@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
+import warnings
 from typing import Any, Mapping, Sequence
 
 from worldaakit.adapter import ModelAdapter
@@ -134,6 +135,8 @@ class ChatCompletions:
     ``video_input="video_url"``, as a base64 MP4 (downscaled to ``video_max_height``)."""
 
     RETRYABLE = frozenset({408, 409, 425, 429, 500, 502, 503, 504})
+    route = "/chat/completions"
+    omitted_parameters: tuple[str, ...] = ()
 
     def __init__(self, http, *, model: str, frames_dir: Path, frame_count: int = 8, max_retries: int = 2,
                  top_logprobs: int = 20, extra_body: Mapping[str, Any] | None = None,
@@ -183,22 +186,18 @@ class ChatCompletions:
                 for m in messages]
 
     def body(self, messages: list[dict[str, Any]], parameters: Mapping[str, Any]) -> dict[str, Any]:
-        body: dict[str, Any] = {"model": self.model, "messages": self.messages(messages)}
-        for name in ("temperature", "max_tokens", "seed"):
+        body = {**self.extra_body, "model": self.model, "messages": self.messages(messages)}
+        for name in ("temperature", "max_tokens", "seed", "reasoning_effort"):
             if parameters.get(name) is not None:
                 body[name] = parameters[name]
         if parameters.get("candidates"):
             body.update(logprobs=True, top_logprobs=self.top_logprobs)
-        body.update(self.extra_body)
         return body
 
     def complete(self, messages: list[dict[str, Any]], parameters: Mapping[str, Any]) -> Reply:
-        body = self.body(messages, parameters)
-        response, attempts = self.post(body)
-        reply = self.reply(response, parameters, attempts=attempts)
-        if self.record_exchange:
-            reply = replace(reply, provenance={**reply.provenance, "exchange": {"request": body, "response": response}})
-        return reply
+        response, info = self._exchange(self.body(messages, parameters))
+        reply = self.reply(response, parameters, attempts=info["attempts"])
+        return replace(reply, provenance={**reply.provenance, **info})
 
     def chat(self, messages: list[dict[str, Any]], images: Sequence[Path], tools: list[dict[str, Any]] | None,
              parameters: Mapping[str, Any]) -> Turn:
@@ -210,14 +209,13 @@ class ChatCompletions:
                 return part
             return {**part, "image_url": {**part["image_url"], "url": image_uri(images[int(url[len("image:"):])])}}
 
-        body: dict[str, Any] = {"model": self.model, "messages": [
+        body = {**self.extra_body, "model": self.model, "messages": [
             {**message, "content": [inline(part) for part in message["content"]]}
             if isinstance(message.get("content"), list) else message for message in messages]}
         if tools:
             body["tools"] = tools
         body.update({name: value for name, value in parameters.items() if value is not None})
-        body.update(self.extra_body)
-        response, attempts = self.post(body)
+        response, info = self._exchange(body)
         try:
             choice = response["choices"][0]
             message = choice["message"]
@@ -226,11 +224,46 @@ class ChatCompletions:
         return Turn(message, dict(response.get("usage") or {}), provenance={
             "response_model": response.get("model"), "response_id": response.get("id"),
             "finish_reason": choice.get("finish_reason"), "system_fingerprint": response.get("system_fingerprint"),
-            "attempts": attempts,
-            **({"exchange": {"request": body, "response": response}} if self.record_exchange else {})})
+            **info})
+
+    def encode_request(self, body):
+        return body
+
+    def decode_response(self, response):
+        return response
+
+    def send(self, payload):
+        return self.http.json("POST", self.route, payload)
+
+    def _exchange(self, body):
+        """Keep the wire JSON local to this call, including during concurrent predictions."""
+        # Profiles drop template arguments. Keep a template-only effort in its original
+        # location otherwise, and never mutate the shared defaults on a request override.
+        template = body.get("chat_template_kwargs") or {}
+        if "reasoning_effort" in template and (self.request_profile or "reasoning_effort" in body):
+            remaining = dict(template)
+            body.setdefault("reasoning_effort", remaining.pop("reasoning_effort"))
+            if remaining:
+                body["chat_template_kwargs"] = remaining
+            else:
+                del body["chat_template_kwargs"]
+        omitted = {name: body.pop(name) for name in self.omitted_parameters if name in body}
+        if omitted:
+            warnings.warn(f"{self.model} {self.route} omits parameters: {', '.join(omitted)}", stacklevel=2)
+        payload = self.encode_request(body)
+        raw, attempts = self.post(payload)
+        info: dict[str, Any] = {"attempts": attempts}
+        effort = body.get("reasoning_effort", template.get("reasoning_effort"))
+        if effort is not None:
+            info["reasoning_effort"] = effort
+        if omitted:
+            info["omitted_parameters"] = omitted
+        if self.record_exchange:
+            info["exchange"] = {"request": payload, "response": raw}
+        return self.decode_response(raw), info
 
     def post(self, body: Mapping[str, Any]) -> tuple[Mapping[str, Any], int]:
-        """POST ``body`` to /chat/completions, retrying transient failures; the response and attempts.
+        """POST ``body``, retrying transient failures; the response and attempts.
         A ``request_profile`` rewrites the body in place first (``api.providers``)."""
         from worldaakit.api import providers
         from worldaakit.api.http import HttpStatusError, HttpTransportError
@@ -240,17 +273,19 @@ class ChatCompletions:
                 raise ValueError("the claude request profile applies to clients that send their own requests "
                                  "(an agent harness through the service endpoint or LIBERO's chat-feedback client)")
             rewritten = providers.rewrite(self.request_profile, body)
+            if "reasoning_effort" in body:
+                rewritten["reasoning_effort"] = body["reasoning_effort"]
             body.clear()
             body.update(rewritten)
 
         attempt = 0
         while True:
             try:
-                return self.http.json("POST", "/chat/completions", body), attempt + 1
+                return self.send(body), attempt + 1
             except HttpStatusError as error:
                 if error.status not in self.RETRYABLE or attempt >= self.max_retries:
                     raise
-            except HttpTransportError:
+            except (HttpTransportError, providers.StreamOverloaded, providers.IncompleteStream):
                 if attempt >= self.max_retries:
                     raise
             attempt += 1

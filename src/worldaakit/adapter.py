@@ -183,6 +183,11 @@ class ModelAdapter(ABC):
     @classmethod
     def implementation_for(cls, protocol):
         return cls
+
+    def lane_options(self, overrides):
+        """Resolve runtime overrides before the scheduler assigns a lane's devices."""
+        return {**self.options, **overrides}
+
     tags: ClassVar[tuple[str, ...]] = ()
     metadata: ClassVar[Mapping[str, Any]] = {}
     # Where predict runs and what it needs there (None: the core process, no requirements).

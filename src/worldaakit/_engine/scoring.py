@@ -71,7 +71,7 @@ class ScoringSession:
 
         def record(request, bundle):
             if request.id not in answers:
-                self.endpoint.validate_bundle(request, bundle)
+                bundle = self.model._bundle(request, bundle)
                 if bundle.status not in {"completed", "cached"}:
                     raise RuntimeError(f"{self.name} request {bundle.status}: {bundle.error}")
                 row = bundle.to_dict()

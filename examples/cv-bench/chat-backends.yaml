@@ -1,0 +1,26 @@
+# One image question per deployment. Keep only the models you plan to call.
+# Hosted APIs may incur charges. The service must accept image inputs.
+name: cv-bench-chat-backends
+output_dir: ../../outputs/cv-bench-chat-backends
+models:
+  - id: gpt-6-astra
+    options: {backend: api, api_key_env: OPENAI_API_KEY}
+  - id: claude-fable-5.2
+    options: {backend: api, api_key_env: ANTHROPIC_API_KEY}
+  - id: deepseek-v4.1-flash
+    options: {backend: api, api_key_env: DEEPSEEK_API_KEY}
+  - id: qwen3.5-9b
+    display_name: qwen3.5-9b-api
+    options:
+      backend: api
+      base_url: ${QWEN_BASE_URL:-http://127.0.0.1:8000/v1}
+      model: ${QWEN_SERVED_MODEL:-qwen3.5-9b}
+  - id: qwen3.5-9b
+    display_name: qwen3.5-9b-vllm
+    options:
+      backend: vllm
+      checkpoint: $WORLDAAKIT_MODELS/Qwen/Qwen3.5-9B
+      gpus: '0'
+benchmarks:
+  - id: cv-bench
+    options: {limit: 1}

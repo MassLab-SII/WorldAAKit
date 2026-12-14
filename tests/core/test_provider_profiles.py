@@ -9,8 +9,11 @@ from unittest.mock import patch
 
 from worldaakit.api import providers
 from worldaakit.api.chat import ChatCompletions
+from worldaakit.models.claude import ClaudeFable52
 from worldaakit.models._shared.chat_api import ExternalChatAPI, NO_THINKING
 from worldaakit.models.openai_chat import OpenAIChat
+from worldaakit.runner import LocalContext
+from worldaakit import Artifact, Request
 
 SCHEMA = {"type": "object", "properties": {"program": {"type": "string"}}, "required": ["program"]}
 IMAGE = "data:image/png;base64,iVBORw0KGgo="
@@ -155,6 +158,25 @@ class ProviderClientTest(unittest.TestCase):
         })
         reply = client.complete(body)
         return client, reply, body
+
+    def test_native_claude_streams_through_the_shared_http_client(self):
+        self.server.reasoning = [None]
+        options = {"base_url": self.url, "api_key_env": "PROVIDER_KEY", "stream": True, "record_exchange": True}
+        with ClaudeFable52(options) as model:
+            model.start(LocalContext(self.tmp.name, history_root=self.tmp.name))
+            messages = [{"role": "system"}, {"role": "user", "content": "test"}]
+            result = model.invoke(Request("one", "chat", {"messages": Artifact.value("core.json", messages)},
+                                          ("message",), {"reasoning_effort": "low", "max_tokens": 512}))
+        (path, headers, body), = self.server.seen
+        self.assertEqual((path, headers["x-api-key"]), ("/v1/messages", "secret"))
+        self.assertNotIn("authorization", headers)
+        self.assertTrue(body["stream"])
+        self.assertEqual(body["output_config"], {"effort": "low"})
+        self.assertNotIn("thinking", body)
+        self.assertNotIn("system", body)
+        self.assertEqual(result.usage, {"completion_tokens": 3})
+        self.assertEqual(result.provenance["exchange"]["response"]["stop_reason"], "end_turn")
+        self.assertIn("move_eef", result.outputs["message"].data["content"])
 
     def test_provider_client_sends_the_rewritten_request_and_retries_missing_reasoning(self):
         self.server.reasoning = [None, "red implies upward"]

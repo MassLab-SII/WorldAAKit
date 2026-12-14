@@ -7,6 +7,7 @@
 | ID | 名称 | 实现的契约 |
 |---|---|---|
 | `calvin-feedback-responses` | CALVIN measured-feedback controller (Responses API) | robot.calvin.feedback |
+| `claude-fable-5.2` | Claude Fable 5.2 | chat[frame_labels, image, interleaved, multi_image, usage, video] |
 | `cosmos3-edge` | Cosmos3-Edge | chat[frame_labels, image, interleaved, multi_image, video]<br>generation.text_to_image<br>generation.text_to_video<br>generation.image_text_to_video |
 | `cosmos3-edge-i2v-official` | Cosmos3 Edge Image2Video (official backend) | generation.image_text_to_video |
 | `cosmos3-edge-policy` | Cosmos 3 Edge action policy | robot.libero.osc_pose<br>robot.robodojo.joint<br>robot.robotwin.joint |
@@ -17,6 +18,8 @@
 | `cosmos3-super-i2v-official` | Cosmos3 Super Image2Video (official backend) | generation.image_text_to_video |
 | `cosmos3-super-image2video` | Cosmos3-Super-Image2Video | generation.image_text_to_video |
 | `cosmos3-super-policy` | Cosmos 3 Super action policy | robot.libero.osc_pose<br>robot.robodojo.joint<br>robot.robotwin.joint |
+| `deepseek-v4.1-flash` | DeepSeek V4.1 Flash | chat[frame_labels, image, interleaved, multi_image, usage, video] |
+| `gpt-6-astra` | GPT-6 Astra | chat[frame_labels, image, interleaved, multi_image, usage, video] |
 | `hf-chat` | Hugging Face Local Chat | chat[frame_labels, image, interleaved, multi_image, video] |
 | `hy-embodied-vlm-1.0-a3b` | hy-embodied-vlm-1.0-a3b | chat[frame_labels, image, interleaved, multi_image, video] |
 | `internw0-delta` | InternW0-Delta | robot.libero.osc_pose_joints<br>robot.robotwin.joint<br>robot.robodojo.joint |
@@ -32,6 +35,8 @@
 | `openwam-alpha-robodojo` | OpenWAM-alpha RoboDojo | robot.robodojo.eef |
 | `openwam-alpha-robotwin` | OpenWAM-alpha RoboTwin | robot.robotwin.eef |
 | `pi05` | π0.5 | robot.libero.osc_pose<br>robot.robotwin.joint<br>robot.robodojo.joint |
+| `qwen3.5-9b` | Qwen3.5-9B | chat[frame_labels, image, interleaved, multi_image, video] |
+| `qwen3.8-27b` | Qwen3.8-27B | chat[frame_labels, image, interleaved, multi_image, video] |
 | `recorded-i2v` | Recorded I2V videos (no generation) | generation.image_text_to_video |
 | `seedance2.5` | Doubao Seedance 2.5 | generation.text_to_video<br>generation.image_text_to_video |
 | `vpp2` | VPP2 | robot.libero.osc_pose<br>robot.robotwin.joint<br>robot.robodojo.eef |
