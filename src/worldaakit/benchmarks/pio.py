@@ -17,6 +17,13 @@ class Pio(ManifestBenchmark):
         "bbox_output_space": Option(str, default="per_axis_1000"),
     }
 
+    def __init__(self, options=None):
+        super().__init__(options)
+        spaces = ("per_axis_1000", "normalized", "pixels")
+        space = self.option("bbox_output_space")
+        if space not in spaces:
+            raise ValueError(f"{self.id}: bbox_output_space must be one of {spaces}, got {space!r}")
+
     def instruction(self, question, protocol):
         if protocol != "normalized_bbox":
             return super().instruction(question, protocol)

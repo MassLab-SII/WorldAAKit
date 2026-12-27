@@ -10,6 +10,7 @@ from worldaakit._engine.planner import Planner
 from worldaakit.benchmarks._backends.pio.geometry import declared_bbox_answer
 from worldaakit.benchmarks._shared.answer_scoring import final_answer
 from worldaakit.benchmarks.physbench import PhysBench
+from worldaakit.benchmarks.pio import Pio
 from worldaakit.runtime import gpu_ids
 from worldaakit.suite import SuiteRunner, load_suite
 
@@ -200,9 +201,28 @@ def test_cv_scoring_membership():
         CvBench.score(qs, ans, pred[:1], {})
 
 
+def test_pio_rejects_unknown_bbox_output_space():
+    with pytest.raises(ValueError, match="bbox_output_space"):
+        Pio({"bbox_output_space": "pixel"})
+
+
+@pytest.mark.parametrize(
+    ("space", "raw"),
+    [
+        ("per_axis_1000", '[{"bbox_2d": [100, 200, 700, 800]}]'),
+        ("normalized", "[0.1, 0.2, 0.7, 0.8]"),
+        ("pixels", "[10, 10, 70, 40]"),
+    ],
+)
+def test_pio_bbox_output_spaces(space, raw):
+    task = Pio({"bbox_output_space": space})
+    question = {"metadata": {"width": 100, "height": 50}}
+    assert task.prediction_value(raw, question) == [0.1, 0.2, 0.7, 0.8]
+    assert task.prediction_value("not a box", question) is None
+
+
 def test_pio_invalid_zero():
     pytest.importorskip("numpy")
-    from worldaakit.benchmarks.pio import Pio
 
     q = [{"id": "a", "metadata": {"s1_or_s2": "s1", "subclasses": "x"}}]
     out = Pio.score(
