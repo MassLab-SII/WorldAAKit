@@ -262,7 +262,10 @@ class LocalChatModel(ModelAdapter):
         final = self.processor.decode(
             tokens, skip_special_tokens=True, clean_up_tokenization_spaces=False
         )
-        if self.option("enable_thinking"):
+        # Decoding without special tokens can hide an unfinished block.
+        if raw.rfind("<think>") > raw.rfind("</think>"):
+            final = ""
+        elif self.option("enable_thinking"):
             if "</think>" in raw:
                 end = self.processor.tokenizer.convert_tokens_to_ids("</think>")
                 pos = max(i for i, t in enumerate(tokens.tolist()) if t == end)
