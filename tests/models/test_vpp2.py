@@ -2,7 +2,6 @@
 import argparse
 from dataclasses import replace
 import hashlib
-from pathlib import Path
 import shutil
 import sys
 from types import ModuleType, SimpleNamespace
@@ -10,19 +9,18 @@ from types import ModuleType, SimpleNamespace
 import pytest
 from PIL import Image
 
+from repo_paths import EXAMPLES
 from worldaakit.contracts import Artifact, Request
 from worldaakit.models import vpp2
 from worldaakit.models.vpp2 import VPP2Stage1
-from worldaakit.registry import Registry
 from worldaakit.suite import load_suite
 
 
-def test_stage1_contract_and_full_rbench_config(monkeypatch):
-    root = Path(__file__).resolve().parents[2]
+def test_stage1_contract_and_full_rbench_config(monkeypatch, registry):
     for key in ("VPP2_REPO", "VPP2_CHECKPOINT", "VPP2_WAN_MODEL_DIR", "VPP2_ENV", "RBENCH_DATA"):
         monkeypatch.setenv(key, "/data/" + key)
-    run = load_suite(root / "examples/rbench/vpp2-stage1.yaml").runs[0]
-    assert Registry.discover(strict=True).model(run.model.id) is VPP2Stage1
+    run = load_suite(EXAMPLES / "rbench/vpp2-stage1.yaml").runs[0]
+    assert registry.model(run.model.id) is VPP2Stage1
     assert run.benchmark.id == "rbench-i2v" and not run.benchmark.options.get("limit")
     assert run.model.parameters["seed"] == 42
     endpoint = VPP2Stage1.spec().endpoint("i2v")
@@ -120,10 +118,9 @@ def test_physics_iq_config_generates_33_frames_and_scores_first_five_seconds(nat
     import av
     from worldaakit.benchmarks._backends.physics_iq._evaluator.run_physics_iq import prepare_generations
 
-    root = Path(__file__).resolve().parents[2]
     for key in ("VPP2_REPO", "VPP2_CHECKPOINT", "VPP2_WAN_MODEL_DIR", "VPP2_ENV", "PHYSICS_IQ_ENV"):
         monkeypatch.setenv(key, "/data/" + key)
-    run = load_suite(root / "examples/physics-iq-verified/physics-iq-vpp2-stage1-verified.yaml").runs[0]
+    run = load_suite(EXAMPLES / "physics-iq-verified/physics-iq-vpp2-stage1-verified.yaml").runs[0]
     assert run.model.id == "vpp2-stage1-49f" and run.benchmark.id == "physics-iq-verified"
     assert not run.benchmark.options.get("limit") and run.benchmark.options["prompt_setting"] == "bpp"
     adapter, request, calls = native

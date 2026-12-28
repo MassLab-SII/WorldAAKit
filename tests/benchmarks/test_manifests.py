@@ -1,11 +1,12 @@
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+
 import pytest
+
+from repo_paths import EXAMPLES, SRC
 from worldaakit import Artifact, ArtifactBundle
-from worldaakit.registry import Registry
 from worldaakit._engine.planner import Planner
 from worldaakit.benchmarks._backends.pio.geometry import declared_bbox_answer
 from worldaakit.benchmarks._shared.answer_scoring import final_answer
@@ -27,11 +28,22 @@ IDS = (
 )
 
 
-def test_edge_examples_use_full_splits_and_eight_single_gpu_replicas():
-    registry = Registry.discover(strict=True)
-    examples = Path(__file__).resolve().parents[2] / "examples"
+@pytest.mark.parametrize("id", IDS)
+def test_common_options_and_mode_conflicts(registry, id):
+    cls = registry.benchmark(id)
+    cls({"sample_ratio": 0.1, "sample_seed": 17})
+    schema = cls.option_schema()
+    for key in ("sample_ratio", "sample_seed", "selection"):
+        assert schema[key].scope == "cases"
+    with pytest.raises(ValueError):
+        cls.test_options({"sample_ratio": 0.1})
+    with pytest.raises(ValueError):
+        cls({"selection": "unknown"})
+
+
+def test_edge_examples_use_full_splits_and_eight_single_gpu_replicas(registry):
     for name in IDS:
-        path = examples / name / "cosmos3-edge.yaml"
+        path = EXAMPLES / name / "cosmos3-edge.yaml"
         config = load_suite(path, registry=registry)
         cell, = SuiteRunner(config, registry)._cells()
         assert cell.model.id == "cosmos3-edge" and cell.protocol == "chat"
@@ -52,9 +64,8 @@ def test_edge_examples_use_full_splits_and_eight_single_gpu_replicas():
         assert test.runs[0].benchmark.options["test_subset"]
 
 
-def test_pairings_and_physbench():
-    r = Registry.discover(strict=True)
-    assert "physbench-curated" not in r.benchmark_ids()
+def test_pairings_and_physbench(registry):
+    assert "physbench-curated" not in registry.benchmark_ids()
     for model in (
         "cosmos3-edge",
         "cosmos3-nano",
@@ -63,9 +74,9 @@ def test_pairings_and_physbench():
         "hf-chat",
     ):
         for bench in IDS:
-            p = Planner().plan(r.model(model).spec(), r.benchmark(bench).spec())
+            p = Planner().plan(registry.model(model).spec(), registry.benchmark(bench).spec())
             assert p.status != "not_applicable" and p.binding.protocol == "chat"
-    api_plan = Planner().plan(r.model("openai-chat").spec(), r.benchmark("physbench").spec())
+    api_plan = Planner().plan(registry.model("openai-chat").spec(), registry.benchmark("physbench").spec())
     assert api_plan.status == "not_applicable"
 
 
@@ -81,27 +92,21 @@ def test_order():
     assert c[1]["frame_labels"] is True
 
 
-def test_scoring_options_belong_to_the_task():
-    registry = Registry.discover(strict=True)
-    protocols = {
-        "choice_score_protocol",
-        "mmsi_score_protocol",
-        "vsi_score_protocol",
-        "bbox_output_space",
-        "scoring_protocol",
-    }
-    expected = {
-        "cv-bench": {"choice_score_protocol"},
-        "embspatial-bench": {"choice_score_protocol"},
-        "mmsi-bench": {"mmsi_score_protocol"},
-        "vsi-bench": {"vsi_score_protocol"},
-        "pio": {"bbox_output_space"},
-        "vlabench-static": {"scoring_protocol"},
-    }
+PROTOCOL_OPTIONS = {
+    "cv-bench": "choice_score_protocol",
+    "embspatial-bench": "choice_score_protocol",
+    "mmsi-bench": "mmsi_score_protocol",
+    "vsi-bench": "vsi_score_protocol",
+    "pio": "bbox_output_space",
+    "vlabench-static": "scoring_protocol",
+}
+
+
+def test_scoring_options_belong_to_the_task(registry):
+    protocols = set(PROTOCOL_OPTIONS.values())
     for name in IDS:
-        assert registry.benchmark(name).option_schema().keys() & protocols == expected.get(
-            name, set()
-        )
+        expected = {PROTOCOL_OPTIONS[name]} if name in PROTOCOL_OPTIONS else set()
+        assert registry.benchmark(name).option_schema().keys() & protocols == expected
     with pytest.raises(ValueError, match="unknown option"):
         registry.benchmark("cv-bench")({"mmsi_score_protocol": "author_regex_v2"})
 
@@ -122,8 +127,8 @@ def test_scoring_options_belong_to_the_task():
         ),
     ],
 )
-def test_benchmark_prompt_preserves_released_wording(benchmark, text):
-    task = Registry.discover(strict=True).benchmark(benchmark)({"prompt_style": "benchmark-v2"})
+def test_benchmark_prompt_preserves_released_wording(benchmark, text, registry):
+    task = registry.benchmark(benchmark)({"prompt_style": "benchmark-v2"})
     question = {
         "question": "Which?",
         "media": [{"type": "video", "index": 0}],
@@ -135,8 +140,7 @@ def test_benchmark_prompt_preserves_released_wording(benchmark, text):
     ]
 
 
-def test_manifest_files_use_selected_split_and_private_scoring_sources(tmp_path):
-    registry = Registry.discover(strict=True)
+def test_manifest_files_use_selected_split_and_private_scoring_sources(tmp_path, registry):
     (tmp_path / "configs").mkdir()
     config = tmp_path / "configs/benchmark.json"
     config.write_text(
@@ -201,24 +205,15 @@ def test_cv_scoring_membership():
         CvBench.score(qs, ans, pred[:1], {})
 
 
-def test_pio_rejects_unknown_bbox_output_space():
-    with pytest.raises(ValueError, match="bbox_output_space"):
-        Pio({"bbox_output_space": "pixel"})
-
-
-@pytest.mark.parametrize(("name", "key"), [
-    ("cv-bench", "choice_score_protocol"),
-    ("embspatial-bench", "choice_score_protocol"),
-    ("mmsi-bench", "mmsi_score_protocol"),
-    ("vsi-bench", "vsi_score_protocol"),
-    ("vlabench-static", "scoring_protocol"),
-])
-def test_score_protocol_checked_before_inference(name, key):
-    cls = Registry.discover(strict=True).benchmark(name)
+@pytest.mark.parametrize(("name", "key"), PROTOCOL_OPTIONS.items())
+def test_score_protocol_checked_before_inference(name, key, registry):
+    cls = registry.benchmark(name)
     with pytest.raises(ValueError, match=key):
-        cls({key: "typo"})
+        cls({key: "pixel" if name == "pio" else "typo"})
     option = cls.option_schema()[key]
-    assert option.scope == "evaluate"
+    # PIO also changes the generated instruction.
+    assert option.scope == ("cases" if name == "pio" else "evaluate")
+    assert option.choices
     for choice in option.choices:
         assert cls({key: choice}).option(key) == choice
 
@@ -280,6 +275,7 @@ def test_pio_invalid_zero():
     assert out["mean_iou_normalized"] == 0 and out["invalid_predictions"] == 1
 
 
+@pytest.mark.slow
 def test_static_parser_score():
     pytest.importorskip("networkx")
     pytest.importorskip("matplotlib")
@@ -306,9 +302,8 @@ def test_static_parser_score():
 
 
 def test_vlabench_data_cli(tmp_path):
-    src = Path(__file__).resolve().parents[2] / "src"
     env = {k: v for k, v in os.environ.items() if k != "WORLDAAKIT_DATA"}
-    env["PYTHONPATH"] = str(src)
+    env["PYTHONPATH"] = str(SRC)
     result = subprocess.run(
         [sys.executable, "-m", "worldaakit.benchmarks._backends.vlabench_static.data", "validate"],
         cwd=tmp_path,

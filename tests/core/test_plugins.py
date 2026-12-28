@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
-import unittest
+from pathlib import Path
 
-PACKAGE = Path(__file__).resolve().parents[2] / "src" / "worldaakit"
+import pytest
+from repo_paths import PACKAGE
 
 # One plugin of each shape: a model family with a backend, a model on shared bases, a benchmark
 # family sharing one backend, and a benchmark with vendored official code.
@@ -41,7 +41,8 @@ from pathlib import Path
 from worldaakit.registry import Registry
 from worldaakit.suite import SuiteRunner, load_suite
 registry = Registry.discover(strict=True)
-root = Path(tempfile.mkdtemp())
+scratch = tempfile.TemporaryDirectory()
+root = Path(scratch.name)
 (root / "samples.json").write_text(json.dumps([{"id": "a", "prompt": "hi", "answer": "hi"}]))
 (root / "suite.yaml").write_text("name: probe\\noutput_dir: results\\nmodels: [mock]\\n"
                                  "benchmarks:\\n  - id: mock\\n    options:\\n      dataset: ./samples.json\\n")
@@ -61,35 +62,30 @@ def survey(root: Path) -> dict:
     return json.loads(output.stdout.strip().splitlines()[-1])
 
 
-class PluginIndependenceTest(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.directory = tempfile.TemporaryDirectory()
-        cls.full = survey(PACKAGE.parent)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.directory.cleanup()
-
-    def test_deleting_any_plugin_leaves_the_others_running(self):
-        for plugin, paths in PLUGINS.items():
-            with self.subTest(plugin=plugin):
-                root = Path(self.directory.name) / plugin
-                shutil.copytree(PACKAGE, root / "worldaakit", ignore=shutil.ignore_patterns("__pycache__"))
-                for path in paths:
-                    target = root / "worldaakit" / path
-                    self.assertTrue(target.exists(), path)
-                    shutil.rmtree(target) if target.is_dir() else target.unlink()
-                rest = survey(root)
-                self.assertTrue(rest["ran"])
-                removed = {"module:worldaakit." + path[:-3].replace("/", ".")
-                           for path in paths if path.endswith(".py")}
-                discovered = set(self.full["models"].values()) | set(self.full["benchmarks"].values())
-                self.assertLessEqual(removed, discovered)
-                for side in ("models", "benchmarks"):
-                    expected = {name: source for name, source in self.full[side].items() if source not in removed}
-                    self.assertEqual(rest[side], expected)
+@pytest.fixture(scope="module")
+def full_catalog():
+    return survey(PACKAGE.parent)
 
 
-if __name__ == "__main__":
-    unittest.main()
+@pytest.mark.slow
+@pytest.mark.parametrize("plugin", tuple(PLUGINS))
+def test_deleting_any_plugin_leaves_the_others_running(plugin, full_catalog):
+    paths = PLUGINS[plugin]
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        package = root / "worldaakit"
+        shutil.copytree(PACKAGE, package, ignore=shutil.ignore_patterns("__pycache__"))
+        for path in paths:
+            target = package / path
+            assert target.exists(), path
+            shutil.rmtree(target) if target.is_dir() else target.unlink()
+        rest = survey(root)
+
+    assert rest["ran"]
+    removed = {"module:worldaakit." + path[:-3].replace("/", ".")
+               for path in paths if path.endswith(".py")}
+    discovered = set(full_catalog["models"].values()) | set(full_catalog["benchmarks"].values())
+    assert removed <= discovered
+    for side in ("models", "benchmarks"):
+        expected = {name: source for name, source in full_catalog[side].items() if source not in removed}
+        assert rest[side] == expected

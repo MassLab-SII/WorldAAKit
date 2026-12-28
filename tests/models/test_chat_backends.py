@@ -22,11 +22,6 @@ MESSAGES = [{"role": "user", "content": "A rolling ball"}]
 QUESTION = Request("one", "chat", {"messages": Artifact.value("core.json", MESSAGES)}, ("message",), {})
 
 
-@pytest.fixture(scope="module")
-def registry():
-    return Registry.discover(strict=True)
-
-
 @pytest.fixture
 def checkpoint(tmp_path):
     path = tmp_path / "weights"

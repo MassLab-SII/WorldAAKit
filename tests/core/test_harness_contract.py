@@ -10,6 +10,7 @@ import pytest
 from worldaakit.harness.benchmark import HarnessBenchmark, positive_int
 from worldaakit.interaction import BoundModel
 from worldaakit.protocols import Protocol
+from worldaakit.suite import SuiteRunner, load_suite
 from worldaakit._engine.invocation import target_name
 
 EXTERNAL = Protocol("external-fixture-v1", kind="service")
@@ -97,3 +98,31 @@ def test_a_policy_that_skips_the_protocol_schema_is_rejected_before_anything_sta
     context = SimpleNamespace(parameters={}, work_dir=tmp_path, run_dir=tmp_path)
     with pytest.raises(ValueError, match="'state_dim' is a required property"):
         benchmark.rollout(next(benchmark.cases(None)), Model(), context)
+
+
+@pytest.mark.parametrize(("name", "example", "total"), [
+    ("libero", "pi05_libero_unified", 40),
+    ("robotwin2", "pi05_robotwin2", 50),
+    ("robodojo", "pi05_robodojo", 54),
+])
+def test_harness_limits_apply_to_tasks_and_preserve_episodes(registry, examples_root, name, example, total):
+    path = examples_root / name / f"{example}.yaml"
+    config = load_suite(path, registry=registry, test_mode=True)
+    cell, = SuiteRunner(config, registry)._cells()
+    bench = cell.benchmark
+    definitions = bench.task_definitions()
+    full = list(definitions)
+    assert len(full) == total
+    cases = list(bench.cases(None))
+    assert [case.id for case in cases] == full[:8]
+    assert all(case.metadata["episodes"] == definitions[case.id]["episodes"] for case in cases)
+    bench.validate_case_ids(full[:8])
+    with pytest.raises(ValueError, match="limit"):
+        bench.validate_case_ids(full)
+    one = type(bench)({"tasks": [full[2], full[0]], "limit": 1})
+    assert [case.id for case in one.cases(None)] == [full[2]]
+    for tasks in ([], ["invented"], [full[0], full[0]]):
+        with pytest.raises(ValueError, match="tasks"):
+            type(bench)({"tasks": tasks}).selected_tasks()
+    with pytest.raises(ValueError, match="unknown tasks"):
+        type(bench)({"tasks": [full[2], "typo"], "limit": 1}).selected_tasks()

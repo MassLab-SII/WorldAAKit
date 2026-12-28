@@ -8,6 +8,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+from repo_paths import EXAMPLES
+from registry_fixture import builtin_registry
 from worldaakit.benchmarks.physics_iq import PhysicsIQVerified
 from worldaakit.benchmarks.physics_iq import PhysicsIQOriginal
 from worldaakit.contracts import Artifact, ArtifactBundle, Request
@@ -19,11 +21,7 @@ from worldaakit.models.minimax_h3 import MiniMaxH3FL2VA
 from worldaakit.models.seedance2p5 import Seedance2p5
 from worldaakit.models.wan2p2 import _wan_random_seed
 from worldaakit._engine.planner import Planner
-from worldaakit.registry import Registry
 from worldaakit.suite import load_suite
-
-
-KIT = Path(__file__).resolve().parents[2]
 
 
 class PhysicsIQIntegrationTest(unittest.TestCase):
@@ -56,11 +54,11 @@ class PhysicsIQIntegrationTest(unittest.TestCase):
         )
 
     def test_registry_and_all_physics_iq_examples_remain_compatible(self):
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         self.assertIs(registry.model("seedance2.5"), Seedance2p5)
         self.assertIs(registry.model("minimax-h3-fl2va"), MiniMaxH3FL2VA)
         self.assertIs(registry.benchmark("physics-iq-original"), PhysicsIQOriginal)
-        configs = sorted((KIT / "examples" / "physics-iq-verified").glob("*.yaml"))
+        configs = sorted((EXAMPLES / "physics-iq-verified").glob("*.yaml"))
         self.assertTrue({
             "physics-iq-verified-smoke.yaml",
             "physics-iq-cosmos3-verified.yaml", "physics-iq-cosmos3-edge-verified.yaml",

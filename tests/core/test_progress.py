@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import pytest
+
 from worldaakit._engine.progress import StageProgress, progress
 from worldaakit._engine.runtime import ProgressReader, RuntimeExecutor
 from worldaakit.contracts import RuntimeSpec
@@ -104,6 +106,7 @@ class ProgressTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0)
                 self.assertEqual(events, [{"completed": None, "description": "loading"}, {"completed": 1}])
 
+    @pytest.mark.slow
     def test_startup_only_watchdog_stops_after_first_progress(self):
         with tempfile.TemporaryDirectory() as directory:
             result = RuntimeExecutor(RuntimeSpec()).run(

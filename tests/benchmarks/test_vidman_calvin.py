@@ -18,16 +18,12 @@ from vidman_calvin_fixture import (
     exercise_loop,
     initial_state,
     reference_loop,
+    result,
 )
 
 from worldaakit._engine.planner import Planner
 from worldaakit.benchmarks._backends.vidman_calvin import (
-    CALVIN,
-    CHAIN_LENGTH,
-    MANIFEST_SHA256,
     POPULATION,
-    SCHEMA,
-    SOURCE_SHA256,
     VIDMAN,
     sequence_manifest,
 )
@@ -42,49 +38,7 @@ from worldaakit.benchmarks._backends.vidman_calvin.results import (
 )
 from worldaakit.benchmarks.vidman_calvin import VidManCalvin
 from worldaakit.io import write_json
-from worldaakit.registry import Registry
 from worldaakit.runner import EvaluationRunner
-
-
-def result(counts=(2, 5, 0), max_steps=2, first=0):
-    manifest = sequence_manifest()
-    rows = []
-    for index, count in enumerate(counts, first):
-        tasks = manifest[index]["tasks"]
-        subtasks = [
-            {
-                "task": tasks[i],
-                "steps": 1 if i < count else max_steps,
-                "success": i < count,
-            }
-            for i in range(min(count + 1, 5))
-        ]
-        rows.append(
-            {
-                "episode_id": f"calvin/{index:04d}",
-                "sequence_index": index,
-                "sequence": tasks,
-                "initial_condition": manifest[index]["initial_condition"],
-                "completed": count,
-                "subtasks": subtasks,
-                "steps": sum(s["steps"] for s in subtasks),
-            }
-        )
-    return {
-        "schema_version": SCHEMA,
-        "vidman_revision": VIDMAN["revision"],
-        "calvin_revision": CALVIN["revision"],
-        "population": POPULATION,
-        "chain_length": CHAIN_LENGTH,
-        "replan_steps": 1,
-        "first": first,
-        "last": first + len(counts),
-        "max_steps": max_steps,
-        "sequence_manifest_sha256": MANIFEST_SHA256,
-        "source_sha256": dict(SOURCE_SHA256),
-        "policy": {"id": "fixture-policy", "version": "1"},
-        "episode_records": rows,
-    }
 
 
 def parse(tmp_path, value):
@@ -94,8 +48,7 @@ def parse(tmp_path, value):
     return parse_result(path, definition=definition)
 
 
-def test_discovery_keeps_dependencies_out_of_controller_and_declares_pins():
-    registry = Registry.discover(strict=True)
+def test_discovery_keeps_dependencies_out_of_controller_and_declares_pins(registry):
     assert registry.benchmark("vidman-calvin") is VidManCalvin
     benchmark = VidManCalvin()
     tasks = benchmark.task_definitions()
@@ -351,14 +304,14 @@ def test_model_failure_closes_simulator_and_never_becomes_a_zero(tmp_path):
     assert env.closed
 
 
-def test_kit_native_channel_scoring_trace_and_cache(tmp_path):
-    registry = Registry()
-    registry.register_model(Policy, source="CPU fixture")
-    registry.register_benchmark(Benchmark, source="CPU fixture")
+@pytest.mark.slow
+def test_kit_native_channel_scoring_trace_and_cache(tmp_path, isolated_registry):
+    isolated_registry.register_model(Policy, source="CPU fixture")
+    isolated_registry.register_benchmark(Benchmark, source="CPU fixture")
     runner = EvaluationRunner(
         model=Policy.id,
         benchmark=Benchmark.id,
-        registry=registry,
+        registry=isolated_registry,
         output_dir=tmp_path,
         benchmark_options={"limit": 3, "shard_size": 2, "max_steps": 2},
     )

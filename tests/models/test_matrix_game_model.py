@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
+from registry_fixture import builtin_registry
 from worldaakit.contracts import Artifact, Request
-from worldaakit.registry import Registry
 
 
 class MatrixGameModelTest(unittest.TestCase):
@@ -62,7 +62,7 @@ class MatrixGameModelTest(unittest.TestCase):
             self.assertEqual(argv[argv.index("--seed") + 1], "3407")
             self.assertEqual(kwargs["runtime"], "runtime-matrix-game-3.5-base")
             self.assertTrue(Path(result.outputs["video"].uri).is_file())
-            self.assertEqual(Registry.discover(strict=True).model(model.id).spec().endpoint("camera").protocol,
+            self.assertEqual(builtin_registry().model(model.id).spec().endpoint("camera").protocol,
                              "generation.camera_to_video")
 
     def test_rejects_camera_missing_intrinsics_before_native_inference(self):

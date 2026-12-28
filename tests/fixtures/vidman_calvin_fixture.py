@@ -259,3 +259,44 @@ def exercise_loop(tmp_path, loop):
         assert sum(event["kind"] == "calvin.oracle.result" for event in events) == 4
         assert events[-1]["kind"] == "simulator.close.completed"
         assert rows[0]["sequence"] == manifest[0]["tasks"]
+
+
+def result(counts=(2, 5, 0), max_steps=2, first=0):
+    manifest = sequence_manifest()
+    rows = []
+    for index, count in enumerate(counts, first):
+        tasks = manifest[index]["tasks"]
+        subtasks = [
+            {
+                "task": tasks[i],
+                "steps": 1 if i < count else max_steps,
+                "success": i < count,
+            }
+            for i in range(min(count + 1, 5))
+        ]
+        rows.append(
+            {
+                "episode_id": f"calvin/{index:04d}",
+                "sequence_index": index,
+                "sequence": tasks,
+                "initial_condition": manifest[index]["initial_condition"],
+                "completed": count,
+                "subtasks": subtasks,
+                "steps": sum(s["steps"] for s in subtasks),
+            }
+        )
+    return {
+        "schema_version": SCHEMA,
+        "vidman_revision": VIDMAN["revision"],
+        "calvin_revision": CALVIN["revision"],
+        "population": POPULATION,
+        "chain_length": CHAIN_LENGTH,
+        "replan_steps": 1,
+        "first": first,
+        "last": first + len(counts),
+        "max_steps": max_steps,
+        "sequence_manifest_sha256": MANIFEST_SHA256,
+        "source_sha256": dict(SOURCE_SHA256),
+        "policy": {"id": "fixture-policy", "version": "1"},
+        "episode_records": rows,
+    }

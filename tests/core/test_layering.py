@@ -27,7 +27,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-PACKAGE = Path(__file__).resolve().parents[2] / "src" / "worldaakit"
+from repo_paths import PACKAGE
+
 SIDES = ("models", "benchmarks")
 VENDORED = ("_vendor", "_evaluator")
 HARNESS_NAMES = re.compile(

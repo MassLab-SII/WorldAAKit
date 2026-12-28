@@ -7,11 +7,11 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from registry_fixture import builtin_registry
 from worldaakit.benchmarks.robodojo import RoboDojo
 from worldaakit.models.openwam import OpenWAMRoboDojo
 from worldaakit.models.pi05 import Pi05RoboDojo
 from worldaakit.models.pi05 import Pi05RoboTwin
-from worldaakit.registry import Registry
 from worldaakit.io import digest_file
 from worldaakit._engine.planner import bind
 from worldaakit.models._shared.xpolicylab import robot_action_dimensions
@@ -19,7 +19,7 @@ from worldaakit.models._shared.xpolicylab import robot_action_dimensions
 
 class NewRoboticsPoliciesTests(unittest.TestCase):
     def test_discovery_and_full_scope(self):
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         self.assertIs(registry.model("pi05").implementation_for("robot.robotwin.joint"), Pi05RoboTwin)
         self.assertIs(registry.model("pi05").implementation_for("robot.robodojo.joint"), Pi05RoboDojo)
         self.assertIs(registry.model("openwam-alpha-robodojo"), OpenWAMRoboDojo)
@@ -36,7 +36,7 @@ class NewRoboticsPoliciesTests(unittest.TestCase):
             InternW0DeltaLibero, InternW0DeltaRoboDojo, InternW0DeltaRoboTwin)
         from worldaakit.models.vpp2 import VPP2Libero, VPP2RoboDojo, VPP2RoboTwin
 
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         expected = {
             "vpp2": {"libero": ("robot.libero.osc_pose", VPP2Libero),
                      "robotwin2": ("robot.robotwin.joint", VPP2RoboTwin),

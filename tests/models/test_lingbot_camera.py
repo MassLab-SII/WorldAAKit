@@ -11,13 +11,13 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
+from registry_fixture import builtin_registry
 from worldaakit.contracts import Artifact, Request
 from worldaakit.models import lingbot_world_v2 as worker
 from worldaakit.models.lingbot_world_v2 import LingBotWorldV2CausalFast, camera_arrays
 from worldaakit.models._shared.video_evidence import check_input_cache
 from worldaakit._engine.planner import Planner, bind
 from worldaakit.benchmarks.stevo import STEVOCamera, STEVOI2V
-from worldaakit.registry import Registry
 
 
 class LingBotCameraTest(unittest.TestCase):
@@ -40,7 +40,7 @@ class LingBotCameraTest(unittest.TestCase):
         self.assertEqual(bind(LingBotWorldV2CausalFast.spec(), STEVOCamera.spec()).endpoint, 'camera')
 
     def test_fixed_camera_lengths_match_by_shape_for_local_and_wire_endpoints(self):
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         matrix = registry.model("matrix-game-3.5-base").spec()
         model = LingBotWorldV2CausalFast.spec()
         camera = model.endpoint("camera")

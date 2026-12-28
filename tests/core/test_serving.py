@@ -15,6 +15,8 @@ from worldaakit.contracts import Request
 from worldaakit.registry import Registry
 from worldaakit.runner import EvaluationRunner
 
+pytestmark = pytest.mark.slow
+
 
 class FileModel(ModelAdapter):
     id = "serve-file-model"

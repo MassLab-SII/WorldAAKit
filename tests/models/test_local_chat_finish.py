@@ -7,7 +7,6 @@ from worldaakit.benchmarks._judge_template import Qwen3VL8BInstruct
 from worldaakit.contracts import Artifact, Request
 from worldaakit.models.cosmos3 import Cosmos3Edge
 from worldaakit.models.hf_chat import HFChat
-from worldaakit.registry import Registry
 
 
 @pytest.mark.parametrize("adapter", [Cosmos3Edge.implementation_for("chat"), HFChat, Qwen3VL8BInstruct])
@@ -60,8 +59,7 @@ def test_local_chat_records_generation_end(adapter, generated, eos, forced_eos, 
     assert prediction.provenance["finish_reason"] == reason
 
 
-def test_hf_chat_registry_and_checkpoint_identity(tmp_path):
-    registry = Registry.discover(strict=True)
+def test_hf_chat_registry_and_checkpoint_identity(tmp_path, registry):
     assert "hf-chat" in registry.model_ids()
     assert registry.model("hf-chat") is HFChat
 

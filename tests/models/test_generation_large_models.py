@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 from PIL import Image
 
 from model_fixtures import as_request, model_call
-from benchmarks.test_generation_benchmarks import FakeContext
+from model_fixtures import FakeContext
 from worldaakit.contracts import Artifact, Request
 from worldaakit.io import read_json, write_json
 from worldaakit._engine.invocation import invoke_model

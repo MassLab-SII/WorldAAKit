@@ -36,11 +36,12 @@ def compat() -> dict:
 
     registry = Registry.discover(strict=True)
     planner = Planner()
+    benchmarks = {name: registry.benchmark(name).spec() for name in registry.benchmark_ids()}
     result = {}
     for model in registry.model_ids():
         model_spec = registry.model(model).spec()
-        for benchmark in registry.benchmark_ids():
-            decision = planner.plan(model_spec, registry.benchmark(benchmark).spec())
+        for benchmark, spec in benchmarks.items():
+            decision = planner.plan(model_spec, spec)
             if decision.status == "not_applicable":
                 continue
             result[f"{model} x {benchmark}"] = {

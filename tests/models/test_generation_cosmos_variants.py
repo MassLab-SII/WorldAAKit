@@ -8,11 +8,11 @@ from model_fixtures import as_request
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+from registry_fixture import builtin_registry
 from worldaakit.models.cosmos3 import Cosmos3Edge
 from worldaakit.models.cosmos3 import Cosmos3Super
 from worldaakit.models.cosmos3 import Cosmos3SuperImage2Video
 from worldaakit._engine.planner import bind
-from worldaakit.registry import Registry
 from worldaakit.models import cosmos3
 
 
@@ -62,7 +62,7 @@ class CosmosVariantTest(unittest.TestCase):
             id = "fixture-t2i"
             protocol = TEXT_TO_IMAGE
 
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         for adapter in (Cosmos3Edge, Cosmos3Super):
             for benchmark_id, benchmark_spec, endpoint_id in (
                 ("fixture-t2i", TextToImageBenchmark.spec(), "t2i"),
@@ -111,7 +111,7 @@ class CosmosVariantTest(unittest.TestCase):
             )
 
     def test_super_image2video_binds_i2v_without_advertising_t2v(self):
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         model = registry.model("cosmos3-super-image2video").spec()
         self.assertEqual(set(model.endpoints), {"i2v"})
         self.assertEqual(registry.model("cosmos3-super-image2video").default_checkpoint_repo, "nvidia/Cosmos3-Super-Image2Video")

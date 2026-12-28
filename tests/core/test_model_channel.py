@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
+from repo_paths import SRC
 from worldaakit.adapter import ModelAdapter
 from worldaakit.api.channel import connect
 from worldaakit.contracts import Endpoint
@@ -20,7 +21,6 @@ from worldaakit.interaction import BoundModel
 from worldaakit._engine.planner import bind
 from worldaakit._engine.sessions import ModelSession
 
-SRC = Path(__file__).resolve().parents[2] / "src"
 STATE = {"type": "core.state", "constraints": {"components": {"position": 3, "gripper": 1}}}
 ACTION = {"type": "core.action", "constraints": {"space": "eef_pose", "reference": "delta", "chunk": 2},
           "schema": {"type": "array", "items": {"type": "array", "minItems": 4, "maxItems": 4,

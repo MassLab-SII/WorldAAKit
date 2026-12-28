@@ -18,9 +18,7 @@ else:
 import numpy as np
 import pytest
 
-
-ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "src" / "worldaakit"
+from repo_paths import PACKAGE, ROOT
 
 FORBIDDEN_ARCHIVE_SUBSTRINGS = (
     "resources/licenses",
@@ -37,11 +35,11 @@ def test_minimal_root_license_layout_and_no_scattered_package_licenses():
     assert (ROOT / "THIRD-PARTY-NOTICES.md").is_file()
     assert not (ROOT / "LICENSES").exists()
     assert not (ROOT / "REUSE.toml").exists()
-    assert not (SRC / "resources").exists()
+    assert not (PACKAGE / "resources").exists()
 
     stray = [
         str(p.relative_to(ROOT))
-        for p in SRC.rglob("*")
+        for p in PACKAGE.rglob("*")
         if p.is_file()
         and re.match(r"^(?:LICEN[CS]E|NOTICE|COPYING|THIRD[-_]PARTY)", p.name, re.I)
     ]
@@ -78,11 +76,11 @@ def test_pyproject_pep639_and_required_notice_texts():
 
 
 def test_externalized_restricted_texts_are_not_bundled_in_source():
-    wmb_text = (SRC / "benchmarks" / "worldmodelbench.py").read_text(encoding="utf-8")
-    wmb_text += (SRC / "benchmarks" / "_backends" / "worldmodelbench" / "judge.py").read_text(encoding="utf-8")
+    wmb_text = (PACKAGE / "benchmarks" / "worldmodelbench.py").read_text(encoding="utf-8")
+    wmb_text += (PACKAGE / "benchmarks" / "_backends" / "worldmodelbench" / "judge.py").read_text(encoding="utf-8")
     assert "Violation of Newton's Law" not in wmb_text
     assert "Poor Aesthetics:" not in wmb_text
-    lingbot_text = (SRC / "models" / "lingbot_world_v2.py").read_text(encoding="utf-8")
+    lingbot_text = (PACKAGE / "models" / "lingbot_world_v2.py").read_text(encoding="utf-8")
     assert "色调艳丽" not in lingbot_text
 
 
@@ -128,6 +126,7 @@ def test_epipolar_match_guards_invalid_flow_and_decoder_length_mismatch():
             assert evaluate_epipolar_consistency("short11.mp4", -1, 40, 20.0, 16.0) == -1
 
 
+@pytest.mark.slow
 def test_sdist_and_wheel_carry_pep639_licenses_and_exclude_forbidden_paths(tmp_path):
     from setuptools import build_meta
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from repo_paths import SRC
 from worldaakit.benchmarks.mock import MockBenchmark
 from worldaakit.models.wan2p2 import Wan2p2TI2V5B
 from worldaakit.runner import LocalContext, runtime_executors
@@ -24,7 +25,7 @@ class RuntimeChecksTest(unittest.TestCase):
             runtime = Runtime(isolate=False, imports=("json",), checks=(check,))
 
         with tempfile.TemporaryDirectory() as directory, patch.dict(
-            os.environ, {"PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src")}
+            os.environ, {"PYTHONPATH": str(SRC)}
         ):
             root = Path(directory)
             env = root / "official"

@@ -115,6 +115,7 @@ addopts = "-q --strict-markers"
 testpaths = ["tests/core", "tests/models", "tests/benchmarks"]
 pythonpath = ["src", "tests", "tests/fixtures"]
 markers = [
+  "slow: CPU checks with expensive workloads or process lifecycle tests (included by default)",
   "integration: CPU integration tests requiring optional heavy dependencies (torch, jax, ffmpeg, etc.)",
   "gpu: Hardware GPU smoke and integration tests (opt-in)",
   "external: Tests requiring pinned external upstream checkouts or live API credentials",

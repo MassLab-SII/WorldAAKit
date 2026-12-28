@@ -14,6 +14,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
+
 from worldaakit._engine.runtime import CommandFailed, RuntimeExecutor, managed_runtimes
 from worldaakit.contracts import RuntimeSpec
 from worldaakit.runner import LocalContext, runtime_executors
@@ -135,6 +137,7 @@ class RuntimeTest(unittest.TestCase):
                     name="timeout",
                 )
 
+    @pytest.mark.slow
     def test_sigterm_records_cancellation_and_reaps_service(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -180,6 +183,7 @@ class RuntimeTest(unittest.TestCase):
         listener.settimeout(5)
         return listener
 
+    @pytest.mark.slow
     def test_background_child_cleaned_after_success_failure_and_timeout(self):
         for mode in ("success", "failure", "timeout"):
             with (
@@ -246,6 +250,7 @@ class RuntimeTest(unittest.TestCase):
                             except ProcessLookupError:
                                 pass
 
+    @pytest.mark.slow
     def test_signals_cancel_threaded_shards_without_killing_unrelated_process(self):
         for number in (signal.SIGINT, signal.SIGTERM):
             with (

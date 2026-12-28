@@ -43,3 +43,23 @@ def model_call(arguments, generate_batch):
         model.close()
     write_json(job["result"], {"protocol": job["protocol"], "call_id": job["call_id"],
                               "status": "completed", "value": [bundle.to_dict() for bundle in bundles]})
+
+
+class FakeContext:
+    def __init__(self, root: Path, callback):
+        self.run_dir = root
+        self.model_spec = SimpleNamespace(id="fixture-model")
+        self.callback = callback
+        self.commands = []
+        self.progress = []
+
+    def report_progress(self, completed, total=None, **kwargs):
+        self.progress.append((completed, total, kwargs))
+
+    def command(self, arguments, **kwargs):
+        self.commands.append((arguments, kwargs))
+        return self.callback(arguments, kwargs)
+
+    def call(self, target, payload, **kwargs):
+        self.commands.append((target, kwargs))
+        return self.callback(payload, kwargs)

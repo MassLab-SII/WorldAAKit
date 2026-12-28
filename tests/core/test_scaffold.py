@@ -3,21 +3,21 @@ from __future__ import annotations
 
 import importlib
 import json
-from pathlib import Path
-import subprocess
+import py_compile
 import sys
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from worldaakit._engine.planner import Planner
 from worldaakit.adapter import BenchmarkAdapter, ModelAdapter
 from worldaakit.cli import main
 from worldaakit.contracts import Artifact
 from worldaakit.registry import Registry
 from worldaakit.runner import EvaluationRunner
 from worldaakit.scaffold import PROTOCOLS, class_name, module_name, render, scaffold
-from worldaakit._engine.planner import Planner
 
 CALLS = list(PROTOCOLS)
 
@@ -68,7 +68,7 @@ class ScaffoldTest(unittest.TestCase):
                     model_path = scaffold("model", f"new-model-{index}", protocol=protocol, output=root)
                     bench_path = scaffold("benchmark", f"new-bench-{index}", protocol=protocol, judge=judge, output=root)
                     for path in (model_path, bench_path):
-                        subprocess.run([sys.executable, "-m", "py_compile", str(path)], check=True)
+                        py_compile.compile(str(path), doraise=True)
                     model = load(model_path, f"scaffold_model_{index}")
                     bench = load(bench_path, f"scaffold_bench_{index}")
                     model_cls = getattr(model, class_name(f"new-model-{index}"))

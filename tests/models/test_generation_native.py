@@ -11,6 +11,8 @@ import unittest
 from model_fixtures import as_request
 from unittest.mock import MagicMock, patch
 
+from repo_paths import EXAMPLES
+from registry_fixture import builtin_registry
 from worldaakit.benchmarks._backends.vbench2._vendor._assets import ASSET_OPTIONS
 from worldaakit.benchmarks.vbench2 import ALL_DIMENSIONS, VBench2, vbench_metric
 from worldaakit.models.cosmos3 import generation_kwargs
@@ -18,7 +20,6 @@ from worldaakit.models.cosmos3 import Cosmos3Nano
 from worldaakit._engine.cache import stage_contexts
 from worldaakit.runner import EvaluationRunner
 from worldaakit.suite import load_suite
-from worldaakit.registry import Registry
 from worldaakit.benchmarks.phyground import PhyGround
 from worldaakit.benchmarks.worldmodelbench import WorldModelBenchT2V
 from worldaakit.benchmarks._backends.worldmodelbench.judge import score_videos
@@ -28,16 +29,15 @@ from worldaakit.io import write_json
 
 class SmokeTest(unittest.TestCase):
     def test_public_examples_bind_and_preserve_parameters_in_test_mode(self):
-        examples = Path(__file__).parents[2] / "examples"
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         for filename, benchmark_ids in (
             ("worldmodelbench/worldmodelbench_wan2.2-5b.yaml", ["worldmodelbench-t2v", "worldmodelbench-i2v"]),
             ("phyground/phyground_wan2.2-5b.yaml", ["phyground"]),
             ("vbench2/vbench2_wan2.2-5b.yaml", ["vbench2"]),
         ):
             with self.subTest(config=filename):
-                full = load_suite(examples / filename)
-                small = load_suite(examples / filename, test_mode=True)
+                full = load_suite(EXAMPLES / filename)
+                small = load_suite(EXAMPLES / filename, test_mode=True)
                 self.assertTrue(small.test_mode)
                 self.assertEqual([run.benchmark.id for run in full.runs], benchmark_ids)
                 for full_run, test_run in zip(full.runs, small.runs):
@@ -131,7 +131,7 @@ class SmokeTest(unittest.TestCase):
             benchmark="worldmodelbench-t2v",
             endpoint="t2v",
             model_options={"checkpoint": "/models/cosmos3"},
-            registry=Registry.discover(strict=True),
+            registry=builtin_registry(),
         )
         # Defaults belong to the adapter version; identity records configured options.
         self.assertIs(runner.model.options["enable_safety_checker"], False)

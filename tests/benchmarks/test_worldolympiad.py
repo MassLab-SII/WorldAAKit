@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+from repo_paths import EXAMPLES
 from worldaakit._engine.planner import bind
 from worldaakit.adapter import ModelAdapter
 from worldaakit.contracts import Artifact
@@ -229,7 +231,6 @@ class JudgeContractTest(unittest.TestCase):
         self.assertIn(model.runtime_id, model.requirements_for_run())
 
 
-
 class ServiceSelectionTest(unittest.TestCase):
     def test_worldolympiad_only_prepares_services_for_enabled_tracks(self):
         benchmark = WorldOlympiad({"skip_3d": True, "sam3_server_urls": ["http://sam3:8090"]})
@@ -322,7 +323,7 @@ class IntegrationTest(unittest.TestCase):
         registry.register_model(FixtureGenerator, source="test")
         selection = {"WORLDOLYMPIAD_MODEL": FixtureGenerator.id, "WORLDOLYMPIAD_ENDPOINT": "default"}
         with patch.dict(os.environ, selection):
-            config = load_suite(Path(__file__).resolve().parents[2] / "examples/worldolympiad/template.yaml")
+            config = load_suite(EXAMPLES / "worldolympiad/template.yaml")
         self.assertEqual(len(config.runs), 1)
         run = config.runs[0]
         self.assertEqual(run.benchmark.id, "worldolympiad")

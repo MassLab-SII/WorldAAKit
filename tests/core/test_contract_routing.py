@@ -11,7 +11,7 @@ from worldaakit.registry import Registry, RegistryConflictError
 from worldaakit.runner import EvaluationRunner
 
 
-def test_new_plugins_match_without_core_changes_and_explicit_route_is_recorded(tmp_path):
+def test_new_plugins_match_without_core_changes_and_explicit_route_is_recorded(tmp_path, isolated_registry):
     a = Protocol("extension.alpha", {"prompt": "core.text"}, {"answer": "core.text"})
     b = Protocol("extension.beta", a.inputs, a.outputs)
 
@@ -33,23 +33,22 @@ def test_new_plugins_match_without_core_changes_and_explicit_route_is_recorded(t
             assert predictions[0].outputs["answer"].data == context.protocol == self.bound_protocol
             return {"score": 0.0}
 
-    registry = Registry()
-    registry.register_model(Both, source="separate-model-package")
-    registry.register_benchmark(Either, source="separate-bench-package")
+    isolated_registry.register_model(Both, source="separate-model-package")
+    isolated_registry.register_benchmark(Either, source="separate-bench-package")
     with pytest.raises(ValueError, match="--protocol"):
         bind(Both.spec(), Either.spec())
     for p in (a, b):
         runner = EvaluationRunner(
-            model=Both.id, benchmark=Either.id, registry=registry, output_dir=tmp_path, protocol=p.name
+            model=Both.id, benchmark=Either.id, registry=isolated_registry, output_dir=tmp_path, protocol=p.name
         )
         result = runner.run()
         assert result["success"] and result["metrics"] == {"score": 0.0}
         assert result["stages"]["predict"]["status"] == "completed"
         assert result["protocol"] == p.name
-    assert registry.matrix()[Either.id] == {Both.id: [a.name, b.name]}
+    assert isolated_registry.matrix()[Either.id] == {Both.id: [a.name, b.name]}
 
 
-def test_conflicting_contracts_and_unknown_flags_fail_early():
+def test_conflicting_contracts_and_unknown_flags_fail_early(isolated_registry):
     one = Protocol("external.shared", {"x": "core.text"}, {"y": "core.text"})
 
     class Model(ModelAdapter):
@@ -60,16 +59,15 @@ def test_conflicting_contracts_and_unknown_flags_fail_early():
         id = "second"
         protocol = Protocol(one.name, one.inputs, {"video": "core.video"})
 
-    registry = Registry()
-    registry.register_model(Model, source="model")
+    isolated_registry.register_model(Model, source="model")
     with pytest.raises(RegistryConflictError, match=one.name):
-        registry.register_benchmark(Other, source="bench")
+        isolated_registry.register_benchmark(Other, source="bench")
     with pytest.raises(ValueError, match="unknown flags"):
         CHAT.flags("unsupported")
 
 
 @pytest.mark.parametrize("legacy_first", [True, False])
-def test_string_declarations_must_satisfy_shared_contract_in_either_order(legacy_first):
+def test_string_declarations_must_satisfy_shared_contract_in_either_order(legacy_first, isolated_registry):
     contract = Protocol("extension.typed", {"x": "core.text"}, {"y": "core.text"})
 
     class Legacy(ModelAdapter):
@@ -82,8 +80,7 @@ def test_string_declarations_must_satisfy_shared_contract_in_either_order(legacy
         id = "consumer"
         protocol = contract
 
-    registry = Registry()
-    register = [(registry.register_model, Legacy), (registry.register_benchmark, Consumer)]
+    register = [(isolated_registry.register_model, Legacy), (isolated_registry.register_benchmark, Consumer)]
     first, second = register if legacy_first else reversed(register)
     first[0](first[1], source="plugin")
     with pytest.raises(RegistryConflictError, match="extension.typed: y"):
@@ -104,8 +101,7 @@ def test_service_uses_explicit_protocol_for_multi_route_model(tmp_path):
         ModelService("pi05", output_dir=tmp_path, protocol="chat")
 
 
-def test_only_registered_ids_and_declared_endpoints_are_accepted(tmp_path):
-    registry = Registry.discover(strict=True)
+def test_only_registered_ids_and_declared_endpoints_are_accepted(tmp_path, registry):
     for name in ("pi05-robotwin", "openwam-alpha-robotwin-clean2random"):
         with pytest.raises(KeyError, match="unknown model"):
             registry.model(name)
@@ -121,8 +117,7 @@ def test_only_registered_ids_and_declared_endpoints_are_accepted(tmp_path):
         assert "unknown endpoint" in " ".join(runner.match.reasons)
 
 
-def test_libero_accepts_osc_joints_and_chat_models():
-    registry = Registry.discover(strict=True)
+def test_libero_accepts_osc_joints_and_chat_models(registry):
     bench = registry.benchmark("libero")
     assert bind(registry.model("pi05").spec(), bench.spec()).protocol == "robot.libero.osc_pose"
     assert bind(registry.model("internw0-delta").spec(), bench.spec()).protocol == "robot.libero.osc_pose_joints"
@@ -132,8 +127,7 @@ def test_libero_accepts_osc_joints_and_chat_models():
     assert bench.implementation_for("robot.libero.osc_pose") is bench
 
 
-def test_robodojo_accepts_different_controllers_and_blocks_unimplemented_tools():
-    registry = Registry.discover(strict=True)
+def test_robodojo_accepts_different_controllers_and_blocks_unimplemented_tools(registry):
     bench = registry.benchmark("robodojo").spec()
     model = registry.model("pi05")
     assert bind(model.spec(), bench).protocol == "robot.robodojo.joint"

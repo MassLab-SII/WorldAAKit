@@ -9,11 +9,12 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from repo_paths import ROOT
+from registry_fixture import builtin_registry
 from worldaakit.benchmarks._backends.stevo.qwen_judge import qwen_video_body, validate_model_listing
 from worldaakit.benchmarks._backends.stevo import protocol
 from worldaakit.benchmarks._backends.stevo.evaluator import score_one
 from worldaakit.contracts import Artifact, ArtifactBundle
-from worldaakit.registry import Registry
 
 
 class FakeJudge:
@@ -71,7 +72,7 @@ class InvalidResponseRetryTest(unittest.TestCase):
 
 class StevoMainIntegrationTest(unittest.TestCase):
     def test_discover_and_plan_with_native_i2v_model(self):
-        registry = Registry.discover()
+        registry = builtin_registry()
         benchmark = registry.benchmark('stevo-i2v')
         self.assertEqual(benchmark.protocol, 'generation.image_text_to_video')
         self.assertIn('judge', benchmark.scorers)
@@ -291,7 +292,7 @@ class StevoMatrixTest(unittest.TestCase):
             camera = case.inputs['camera'].data
             self.assertEqual(np.shape(camera['extrinsics_c2w']), (253, 4, 4))
             np.testing.assert_allclose(camera['intrinsics'][0], [200, 100, 150, 50])
-            self.assertEqual(Registry.discover(strict=True).benchmark('stevo-camera').protocol, 'generation.camera_to_video')
+            self.assertEqual(builtin_registry().benchmark('stevo-camera').protocol, 'generation.camera_to_video')
 
     def test_video_prompt_can_be_selected_without_camera_judge(self):
         import numpy as np
@@ -388,7 +389,7 @@ class StevoMatrixTest(unittest.TestCase):
 class StevoInstallTest(unittest.TestCase):
     def test_camera_case_dependencies_are_in_install_extra(self):
         import re
-        config = (Path(__file__).parents[2] / 'pyproject.toml').read_text()
+        config = (ROOT / 'pyproject.toml').read_text()
         match = re.search(r'^stevo\s*=\s*\[(.*?)\]', config, re.M | re.S)
         self.assertIsNotNone(match, 'missing stevo optional dependency group')
         self.assertIn('numpy', match.group(1).lower())

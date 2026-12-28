@@ -8,7 +8,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import pytest
+
 from native_service_fixtures import task
+
+from repo_paths import SRC
 from worldaakit.adapter import ModelAdapter
 from worldaakit.contracts import EvaluationResult, RuntimeSpec
 from worldaakit.harness.benchmark import HarnessBenchmark
@@ -104,6 +108,7 @@ class EndpointBenchmark(Benchmark):
         return super().execute_task(case, service, workspace, attempt_dir, context, timeout_seconds)
 
 
+@pytest.mark.slow
 class NativeServiceTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -261,5 +266,5 @@ class AuditedEntryTest(unittest.TestCase):
                 RuntimeExecutor(RuntimeSpec()).run(
                     ["python", *audited_entry([str(script)], record, hooks=("missing_native_hook:install",))],
                     cwd=root, log_dir=root, name="bad-hook", timeout_seconds=5,
-                    environment={"PYTHONPATH": str(Path(__file__).parents[2] / "src")})
+                    environment={"PYTHONPATH": str(SRC)})
             self.assertEqual(json.loads(record.read_text())["capture_phase"], "python_finally")

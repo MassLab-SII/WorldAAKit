@@ -1,17 +1,17 @@
 """Feedback geometry, embodiment frames, tolerant decision extraction, and transport retry tests."""
 
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 import json
 import os
 from pathlib import Path
 import tempfile
-import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 import numpy as np
 
+from http_fixture import LocalServer
 from worldaakit.benchmarks._backends.libero.feedback_scaffold import (
     ChatFeedbackController,
     EpisodeMemory,
@@ -187,11 +187,9 @@ class Server(BaseHTTPRequestHandler):
 
 class TransportRetryTests(unittest.TestCase):
     def setUp(self):
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Server)
+        self.server = LocalServer(Server)
         self.server.script, self.server.bodies = [], []
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.addCleanup(self.server.server_close)
-        self.addCleanup(self.server.shutdown)
+        self.addCleanup(self.server.close)
         self.url = f"http://127.0.0.1:{self.server.server_port}/v1"
         env = patch.dict(os.environ, {"TEST_KEY": "k"})
         env.start()

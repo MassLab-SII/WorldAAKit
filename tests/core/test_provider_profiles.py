@@ -1,12 +1,12 @@
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 import json
 import os
 from pathlib import Path
 import tempfile
-import threading
 import unittest
 from unittest.mock import patch
 
+from http_fixture import LocalServer
 from worldaakit.api import providers
 from worldaakit.api.chat import ChatCompletions
 from worldaakit.models.claude import ClaudeFable5p2
@@ -125,11 +125,9 @@ class ProviderClientTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Provider)
+        self.server = LocalServer(Provider)
         self.server.seen, self.server.reasoning = [], []
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.addCleanup(self.server.server_close)
-        self.addCleanup(self.server.shutdown)
+        self.addCleanup(self.server.close)
         self.url = f"http://127.0.0.1:{self.server.server_port}/v1"
         environment = patch.dict(os.environ, {"PROVIDER_KEY": "secret", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"})
         environment.start()
@@ -180,7 +178,9 @@ class ProviderClientTest(unittest.TestCase):
 
     def test_provider_client_sends_the_rewritten_request_and_retries_missing_reasoning(self):
         self.server.reasoning = [None, "red implies upward"]
-        client, reply, sent = self.complete("deepseek-test", "deepseek", max_attempts=2)
+        with patch("worldaakit.models._shared.chat_api.time.sleep") as sleep:
+            client, reply, sent = self.complete("deepseek-test", "deepseek", max_attempts=2)
+        sleep.assert_called_once()
         self.assertIn("move_eef", reply["choices"][0]["message"]["content"])
         (path, headers, first), (_, _, second) = self.server.seen
         self.assertEqual((path, first, second), ("/v1/chat/completions", sent, sent))

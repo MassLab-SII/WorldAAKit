@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 import unittest
 
+from repo_paths import PACKAGE
 from worldaakit.benchmarks.vbench2 import judge_devices
 from worldaakit.benchmarks.vbench2 import VBench2
 from worldaakit.contracts import Artifact, ArtifactBundle
@@ -18,10 +19,7 @@ from worldaakit.io import read_json, write_json
 
 class GenerationParallelTest(unittest.TestCase):
     def test_camera_replicas_load_local_weights_without_shared_hub_cache(self):
-        path = (
-            Path(__file__).parents[2]
-            / "src/worldaakit/benchmarks/_backends/vbench2/_vendor/camera_motion.py"
-        )
+        path = PACKAGE / "benchmarks/_backends/vbench2/_vendor/camera_motion.py"
         node = next(
             node
             for node in ast.parse(path.read_text()).body
@@ -95,10 +93,7 @@ class GenerationParallelTest(unittest.TestCase):
             }
         ]
         for name in ("human_clothes", "mechanics", "thermotics", "material"):
-            path = (
-                Path(__file__).parents[2]
-                / f"src/worldaakit/benchmarks/_backends/vbench2/_vendor/{name}.py"
-            )
+            path = PACKAGE / f"benchmarks/_backends/vbench2/_vendor/{name}.py"
             tree = ast.parse(path.read_text())
             functions = [
                 node
@@ -270,7 +265,6 @@ class GenerationParallelTest(unittest.TestCase):
         for value in ("", "0,", "0,0", []):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 judge_devices({"gpu": value})
-
 
 
 if __name__ == "__main__":

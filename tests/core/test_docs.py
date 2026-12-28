@@ -2,23 +2,20 @@
 import re
 from pathlib import Path
 
+from repo_paths import EXAMPLES, ROOT
 from worldaakit.cli import catalog_docs
-from worldaakit.registry import Registry
 from worldaakit.suite import load_suite
 
-ROOT = Path(__file__).resolve().parents[2]
 
-
-def test_catalog_matches_the_registry():
-    registry = Registry.discover(strict=True)
+def test_catalog_matches_the_registry(registry):
     for lang in ("en", "zh"):
         expected = catalog_docs(registry, lang=lang)
         assert (ROOT / "docs" / lang / "catalog.md").read_text(encoding="utf-8") == expected, (
             "run: worldaakit catalog docs")
 
 
-def test_catalog_groups_registered_variants_by_official_task():
-    catalog = Registry.discover(strict=True).catalog(kind="benchmarks")
+def test_catalog_groups_registered_variants_by_official_task(registry):
+    catalog = registry.catalog(kind="benchmarks")
     entries = {track: set() for track in ("T1", "T2", "T3", "T4")}
     extensions = set()
     for record in catalog["benchmarks"]:
@@ -39,10 +36,10 @@ def test_catalog_groups_registered_variants_by_official_task():
     assert extensions == set()
 
 
-def test_catalog_documents_bundled_paths_without_the_installation_directory():
+def test_catalog_documents_bundled_paths_without_the_installation_directory(registry):
     import worldaakit
 
-    text = catalog_docs(Registry.discover(strict=True))
+    text = catalog_docs(registry)
     assert str(Path(worldaakit.__file__).resolve().parent) not in text
     assert "$PACKAGE/benchmarks/_backends/stevo/camera_profiles" in text
 
@@ -53,8 +50,8 @@ def test_local_markdown_links_resolve():
         ROOT / "README_zh-CN.md",
         *(ROOT / "docs" / "en").rglob("*.md"),
         *(ROOT / "docs" / "zh").rglob("*.md"),
-        ROOT / "examples" / "README.md",
-        ROOT / "examples" / "README_zh-CN.md",
+        EXAMPLES / "README.md",
+        EXAMPLES / "README_zh-CN.md",
         ROOT / "worldaakit_data" / "README.md",
         ROOT / "worldaakit_models" / "README.md",
     ]

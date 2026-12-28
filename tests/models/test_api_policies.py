@@ -1,14 +1,14 @@
 """Registry and chat-feedback route checks for unified LIBERO and pure chat models."""
 import unittest
 
+from registry_fixture import builtin_registry
 from worldaakit._engine.planner import bind
 from worldaakit.benchmarks.libero import Libero, LiberoFeedback
-from worldaakit.registry import Registry
 
 
 class CurrentApiPoliciesTests(unittest.TestCase):
     def test_registry_exposes_unified_libero_and_pure_chat_models_without_retired_entries(self):
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         self.assertIn("libero", registry.benchmark_ids())
         self.assertIn("hf-chat", registry.model_ids())
         self.assertIn("openai-chat", registry.model_ids())
@@ -22,7 +22,7 @@ class CurrentApiPoliciesTests(unittest.TestCase):
         }))
 
     def test_chat_models_bind_directly_to_libero_feedback_route(self):
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         for model_id in ("hf-chat", "openai-chat"):
             binding = bind(registry.model(model_id).spec(), Libero.spec())
             self.assertEqual(binding.protocol, "chat")

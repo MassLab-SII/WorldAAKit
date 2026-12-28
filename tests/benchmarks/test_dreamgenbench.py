@@ -5,9 +5,11 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+
+from repo_paths import EXAMPLES
+from registry_fixture import builtin_registry
 from worldaakit._engine.planner import bind
 from worldaakit.contracts import Artifact, ArtifactBundle
-from worldaakit.registry import Registry
 
 import evaluation_fixtures as fixtures
 from evaluation_fixtures import FakeContext, JudgeRoleTest, NativeFixtureTest, prediction, touch, video
@@ -177,10 +179,9 @@ class JudgeContractTest(unittest.TestCase):
         self.assertIn(model.runtime_id, model.requirements_for_run())
 
 
-
 class RuntimeTest(unittest.TestCase):
     def test_roles_declare_secondary_environments_and_pinned_sources(self):
-        Registry.discover(strict=True)
+        builtin_registry()
         for benchmark, role, model, environment in (
             (DreamGenBench, "physics_judge", VideoConPhysics, "worldaakit-videophy"),
         ):
@@ -198,7 +199,7 @@ class RuntimeTest(unittest.TestCase):
                 self.assertIn(backend.runtime_id, requirements)
 
     def test_wrong_helper_protocol_is_rejected_during_planning(self):
-        Registry.discover(strict=True)
+        builtin_registry()
         with self.assertRaisesRegex(ValueError, "physics_judge"):
             DreamGenBench({"physics_judge": "pavrm-qwen3vl-a3b"}).evaluation_resources()
 
@@ -215,11 +216,11 @@ class IntegrationTest(unittest.TestCase):
         import os
         from worldaakit.suite import load_suite
         from worldaakit.runner import EvaluationRunner
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         self.assertIn("dreamgenbench", registry.benchmark_ids())
         selection = {}
         with patch.dict(os.environ, selection):
-            config = load_suite(Path(__file__).resolve().parents[2] / "examples/dreamgenbench/wan2.2-5b.yaml")
+            config = load_suite(EXAMPLES / "dreamgenbench/wan2.2-5b.yaml")
         self.assertEqual(len(config.runs), 1)
         run = config.runs[0]
         self.assertEqual(run.benchmark.id, "dreamgenbench")

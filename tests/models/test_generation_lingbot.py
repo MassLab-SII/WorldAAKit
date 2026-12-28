@@ -12,7 +12,8 @@ import numpy as np
 from PIL import Image
 
 from model_fixtures import as_request, model_call
-from benchmarks.test_generation_benchmarks import FakeContext
+from model_fixtures import FakeContext
+from registry_fixture import builtin_registry
 from worldaakit.benchmarks.phyground import PhyGround
 from worldaakit.benchmarks.vbench2 import VBench2
 from worldaakit.benchmarks.worldmodelbench import (
@@ -28,7 +29,6 @@ from worldaakit.models.lingbot_world_v2 import (
     SOURCE_REVISION,
 )
 from worldaakit._engine.planner import bind
-from worldaakit.registry import Registry
 from worldaakit.suite import load_suite
 from worldaakit.models import lingbot_world_v2 as worker
 
@@ -49,7 +49,7 @@ def request(**parameters):
 class LingBotTest(unittest.TestCase):
     def test_native_i2v_is_discovered_and_t2v_is_incompatible(self):
         self.assertIs(
-            Registry.discover(strict=True).model(LingBotWorldV2CausalPretrain.id),
+            builtin_registry().model(LingBotWorldV2CausalPretrain.id),
             LingBotWorldV2CausalPretrain,
         )
         for benchmark in (WorldModelBenchI2V, PhyGround):
@@ -60,7 +60,7 @@ class LingBotTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bind(LingBotWorldV2CausalPretrain.spec(), benchmark.spec())
         with self.assertRaises(KeyError):
-            Registry.discover(strict=True).model("lingbot-world-v2-14b-causal-fast")
+            builtin_registry().model("lingbot-world-v2-14b-causal-fast")
 
     def test_native_defaults_override_foreign_sampler_defaults(self):
         endpoint = LingBotWorldV2CausalPretrain.spec().endpoint("i2v")
@@ -434,7 +434,7 @@ class LingBotTest(unittest.TestCase):
                 },
             )
             full, small = load_suite(config), load_suite(config, test_mode=True)
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         for full_run, test_run in zip(full.runs, small.runs):
             self.assertNotIn("limit", full_run.benchmark.options)
             self.assertEqual(test_run.benchmark.options["limit"], 8)

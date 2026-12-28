@@ -9,15 +9,16 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
+from repo_paths import EXAMPLES
+from registry_fixture import builtin_registry
 from worldaakit.cli import build_parser, main
 from worldaakit.io import read_json, write_json
-from worldaakit.registry import Registry
 from worldaakit.suite import SuiteRunner, load_suite
 
 
 class TestModeTest(unittest.TestCase):
     def test_all_generation_pairs_keep_first_minimum_eight_cases(self):
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             data = root / "data"
@@ -187,12 +188,7 @@ class TestModeTest(unittest.TestCase):
             )
 
     def test_launcher_forwards_switch_and_cache_option(self):
-        script = (
-            Path(__file__).resolve().parents[2]
-            / "examples"
-            / "suites"
-            / "run_generation_benchmarks.sh"
-        )
+        script = EXAMPLES / "suites" / "run_generation_benchmarks.sh"
         with tempfile.TemporaryDirectory() as directory:
             # Capture argv without launching Conda, Python, models, or judges.
             stub = Path(directory) / "conda"

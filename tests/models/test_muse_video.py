@@ -12,12 +12,12 @@ import av
 from PIL import Image
 import pytest
 
+from repo_paths import EXAMPLES
 from worldaakit.adapter import Deferred
 from worldaakit.api.driver import GenerationPending, SubmissionPolicy, SubmissionStopped, operation_scope, predict_async
 from worldaakit.api.http import HttpClient, HttpStatusError, HttpTransportError
 from worldaakit.contracts import Artifact, Request
 from worldaakit.models.muse_video import MuseVideo, _inspect_video
-from worldaakit.registry import Registry
 from worldaakit.suite import load_suite
 
 GATEWAY = "https://gateway.example/v1"
@@ -61,8 +61,8 @@ def video(tmp_path):
     return path
 
 
-def test_discovery_and_native_defaults():
-    assert Registry.discover(strict=True).model("muse-video") is MuseVideo
+def test_discovery_and_native_defaults(registry):
+    assert registry.model("muse-video") is MuseVideo
     for name in ("t2v", "i2v"):
         endpoint = MuseVideo.spec().endpoint(name)
         assert endpoint.resolve_parameters({"seed": 42, "frames": 81, "steps": 30}) == {
@@ -116,8 +116,7 @@ def test_payload_and_image_bytes_are_preserved(model, tmp_path):
 
 
 def test_physics_iq_config_matches_historical_request(model, tmp_path):
-    kit = Path(__file__).resolve().parents[2]
-    run = load_suite(kit / "examples/physics-iq-verified/physics-iq-muse-video-verified.yaml").runs[0]
+    run = load_suite(EXAMPLES / "physics-iq-verified/physics-iq-muse-video-verified.yaml").runs[0]
     assert run.model.id == "muse-video"
     assert run.model.parameters == {"seconds": 5, "size": "1280x720"}
     assert run.benchmark.options["prompt_setting"] == "bpp"

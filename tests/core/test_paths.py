@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
+from registry_fixture import builtin_registry
 from worldaakit import BenchmarkAdapter, ModelAdapter, Option, Runtime
 from worldaakit.benchmarks.mock import MockBenchmark
 from worldaakit.paths import configure, logical, process_environment, requirement, resolve
@@ -128,7 +129,7 @@ class PathsTest(unittest.TestCase):
                 "name: rooted\ndata_root: ./data\nmodels: [mock]\n"
                 "benchmarks:\n  - id: mock\n    options:\n      dataset: $WORLDAAKIT_DATA/mock.json\n"
             )
-            suite = load_suite(config, registry=Registry.discover(strict=True))
+            suite = load_suite(config, registry=builtin_registry())
             self.assertEqual(suite.data_root, (Path(directory) / "data").resolve())
             self.assertEqual(suite.runs[0].benchmark.options["dataset"], str(suite.data_root / "mock.json"))
 

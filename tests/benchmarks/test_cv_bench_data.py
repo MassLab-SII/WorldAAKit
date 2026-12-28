@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
+from repo_paths import ROOT, SRC
 from worldaakit import ModelAdapter
 from worldaakit.benchmarks.cv_bench import CvBench
 from worldaakit.protocols import CHAT
-from worldaakit.registry import Registry
 from worldaakit.runner import EvaluationRunner
 
 
@@ -55,13 +55,13 @@ def release(tmp_path):
     return directory
 
 
+@pytest.mark.slow
 def test_raw_and_prepared_cases_match(release, tmp_path):
     prepared = tmp_path / "legacy/cv-bench"
     source = prepared / "download"
     source.mkdir(parents=True)
     for shard in release.glob("*.parquet"):
         (source / shard.name).write_bytes(shard.read_bytes())
-    src = Path(__file__).resolve().parents[2] / "src"
     for action in ("prepare", "validate"):
         subprocess.run(
             [
@@ -72,8 +72,8 @@ def test_raw_and_prepared_cases_match(release, tmp_path):
                 "--data-root",
                 str(prepared.parent),
             ],
-            cwd=Path(__file__).resolve().parents[2],
-            env={**os.environ, "PYTHONPATH": str(src)},
+            cwd=ROOT,
+            env={**os.environ, "PYTHONPATH": str(SRC)},
             check=True,
             capture_output=True,
             text=True,
@@ -106,7 +106,7 @@ def test_raw_and_prepared_cases_match(release, tmp_path):
 
 
 @pytest.fixture
-def registry():
+def cv_registry(isolated_registry):
     class PickA(ModelAdapter):
         id = "pick-a"
         version = "1"
@@ -117,13 +117,12 @@ def registry():
             assert set(request.inputs) <= {"messages", "images"}
             return {"message": {"role": "assistant", "content": "A"}}
 
-    registry = Registry()
-    registry.register_model(PickA, source="fixture")
-    registry.register_benchmark(CvBench, source="fixture")
-    return registry
+    isolated_registry.register_model(PickA, source="fixture")
+    isolated_registry.register_benchmark(CvBench, source="fixture")
+    return isolated_registry
 
 
-def test_download_layout_runs_read_only_and_retains_selected_images(release, registry, tmp_path):
+def test_download_layout_runs_read_only_and_retains_selected_images(release, cv_registry, tmp_path):
     outputs = tmp_path / "runs"
     root = release.parent
     files_before = {item.relative_to(root) for item in root.rglob("*")}
@@ -133,7 +132,7 @@ def test_download_layout_runs_read_only_and_retains_selected_images(release, reg
         result = EvaluationRunner(
             model="pick-a",
             benchmark=CvBench.id,
-            registry=registry,
+            registry=cv_registry,
             output_dir=outputs,
             benchmark_options={"data": str(root), "limit": 1},
         ).run()
@@ -148,7 +147,7 @@ def test_download_layout_runs_read_only_and_retains_selected_images(release, reg
 
 @pytest.mark.parametrize("layout", ["raw", "prepared"])
 def test_score_moved_predictions_without_source_data(
-    release, layout, registry, monkeypatch, tmp_path
+    release, layout, cv_registry, monkeypatch, tmp_path
 ):
     root = release.parent
     if layout == "prepared":
@@ -173,7 +172,7 @@ def test_score_moved_predictions_without_source_data(
         (root / "a").write_text(json.dumps({"id": "one", "answer": "A"}))
     monkeypatch.setenv("WORLDAAKIT_DATA", str(root.parent))
     options = dict(
-        model="pick-a", benchmark="cv-bench", benchmark_options={"limit": 1}, registry=registry
+        model="pick-a", benchmark="cv-bench", benchmark_options={"limit": 1}, registry=cv_registry
     )
     generation = EvaluationRunner(**options, output_dir=tmp_path / "gen", stop_after="predict")
     plan = generation.plan()

@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 import numpy as np
 import pytest
-from benchmarks.test_vidman_calvin import result
+from vidman_calvin_fixture import result
 
 from worldaakit.benchmarks._backends.vidman_calvin import native
 from worldaakit.benchmarks._backends.vidman_calvin.results import (

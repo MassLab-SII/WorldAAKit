@@ -1,9 +1,11 @@
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 import json
-import threading
+from unittest.mock import Mock
+from urllib.error import URLError
 
 import pytest
 
+from http_fixture import LocalServer
 from worldaakit.api.http import (
     HttpClient,
     HttpStatusError,
@@ -48,18 +50,17 @@ def server():
             seen.append((self.path, body))
             self.reply(200, {"received": body})
 
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
-    thread.start()
-    yield f"http://127.0.0.1:{httpd.server_address[1]}", seen
-    httpd.shutdown()
-    httpd.server_close()
+    httpd = LocalServer(Handler)
+    try:
+        yield f"http://127.0.0.1:{httpd.server_port}", seen
+    finally:
+        httpd.close()
 
 
 @pytest.fixture
 def client(server, monkeypatch):
     monkeypatch.setenv("FIXTURE_KEY", "secret-token")
-    return HttpClient(server[0], api_key_env="FIXTURE_KEY")
+    return HttpClient(server[0], api_key_env="FIXTURE_KEY", use_proxy=False)
 
 
 def test_base_urls_reject_credentials_queries_and_remote_plain_http():
@@ -104,10 +105,12 @@ def test_redirects_are_errors_and_bodies_are_redacted(client, server):
 
 
 def test_transport_failures_report_timing_and_phase(monkeypatch):
-    monkeypatch.setenv("FIXTURE_KEY", "secret-token")
-    client = HttpClient("http://127.0.0.1:9", api_key_env="FIXTURE_KEY", timeout=2)
+    client = HttpClient("http://127.0.0.1", timeout=2, use_proxy=False)
+    refusal = URLError(ConnectionRefusedError("connection refused"))
+    monkeypatch.setattr(client.opener, "open", Mock(side_effect=refusal))
     with pytest.raises(HttpTransportError) as caught:
         client.send("POST", "/tasks", {})
+    assert caught.value.reason is refusal
     message = str(caught.value)
     assert message.startswith("POST transport error: ")
     assert "timeout=2s" in message and "phase=open" in message

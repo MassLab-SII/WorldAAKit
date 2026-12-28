@@ -5,9 +5,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 import yaml
+
+from repo_paths import EXAMPLES
+from registry_fixture import builtin_registry
 from worldaakit._engine.planner import bind
 from worldaakit.io import write_json
-from worldaakit.registry import Registry
 
 import evaluation_fixtures as fixtures
 from evaluation_fixtures import FakeContext, JudgeRoleTest, NativeFixtureTest, prediction, touch, video
@@ -308,13 +310,11 @@ class JudgeContractTest(unittest.TestCase):
         self.assertIn(model.runtime_id, model.requirements_for_run())
 
 
-
 class MetricSelectionTest(unittest.TestCase):
     def test_skipped_metrics_do_not_require_unused_roles_or_weights(self):
         self.assertNotIn("caption_judge", EWMBench({"dimensions": ["diversity"]}).scorers)
         self.assertEqual(EWMBench({"dimensions": ["diversity"]}).runtime_for_run().assets,
                          ("{data}", "{clip_vit_b32}"))
-
 
 
 class CoverageTest(unittest.TestCase):
@@ -333,17 +333,16 @@ class CoverageTest(unittest.TestCase):
             self.assertNotIn("caption_judge", result.metadata)
 
 
-
 class IntegrationTest(unittest.TestCase):
     def test_discovery_and_suite_contract(self):
         import os
         from worldaakit.suite import load_suite
         from worldaakit.runner import EvaluationRunner
-        registry = Registry.discover(strict=True)
+        registry = builtin_registry()
         self.assertIn("ewmbench", registry.benchmark_ids())
         selection = {}
         with patch.dict(os.environ, selection):
-            config = load_suite(Path(__file__).resolve().parents[2] / "examples/ewmbench/wan2.2-5b.yaml")
+            config = load_suite(EXAMPLES / "ewmbench/wan2.2-5b.yaml")
         self.assertEqual(len(config.runs), 1)
         run = config.runs[0]
         self.assertEqual(run.benchmark.id, "ewmbench")

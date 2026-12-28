@@ -3,9 +3,8 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 
-from model_fixtures import model_call
+from model_fixtures import FakeContext, model_call
 from role_fixtures import FakeRole, RoleContext
 from worldaakit.benchmarks.phyground import PhyGround
 from worldaakit.benchmarks.physics_iq import PhysicsIQVerified
@@ -29,26 +28,6 @@ def prediction(case_id: str, name: str, type_id: str, path: Path) -> ArtifactBun
         case_id=case_id,
         outputs={name: Artifact.file(type_id, path)},
     )
-
-
-class FakeContext:
-    def __init__(self, root: Path, callback):
-        self.run_dir = root
-        self.model_spec = SimpleNamespace(id="fixture-model")
-        self.callback = callback
-        self.commands = []
-        self.progress = []
-
-    def report_progress(self, completed, total=None, **kwargs):
-        self.progress.append((completed, total, kwargs))
-
-    def command(self, arguments, **kwargs):
-        self.commands.append((arguments, kwargs))
-        return self.callback(arguments, kwargs)
-
-    def call(self, target, payload, **kwargs):
-        self.commands.append((target, kwargs))
-        return self.callback(payload, kwargs)
 
 
 class GenerationBenchmarkIntegrationTest(unittest.TestCase):
@@ -305,7 +284,3 @@ class GenerationBenchmarkIntegrationTest(unittest.TestCase):
             self.assertAlmostEqual(result.metrics["overall"], 3.5)
             self.assertEqual(result.metrics["coverage"], 3 / 250)
             self.assertEqual(result.metadata["aggregation"]["physics_coverage"], 1.0)
-
-
-if __name__ == "__main__":
-    unittest.main()

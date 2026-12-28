@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 import yaml
 
+from registry_fixture import builtin_registry
 from worldaakit.cli import main, unset_variable
-from worldaakit.registry import Registry
 from worldaakit.suite import SuiteRunner, load_suite
 
 
@@ -211,7 +211,7 @@ class SuiteTest(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            suite = SuiteRunner(load_suite(config), Registry.discover(strict=True))
+            suite = SuiteRunner(load_suite(config), builtin_registry())
             self.assertTrue(suite.setup()["success"])
             result = suite.run()
             self.assertTrue(result["success"])

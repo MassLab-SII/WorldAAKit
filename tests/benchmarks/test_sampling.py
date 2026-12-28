@@ -4,23 +4,11 @@ import random
 import pytest
 
 from worldaakit import Artifact, ArtifactBundle
-from worldaakit.registry import Registry
+from worldaakit.benchmarks.cv_bench import CvBench
 from worldaakit.benchmarks._shared.sampling import (
     select_rows,
     validate_options,
     id_hash,
-)
-
-IDS = (
-    "video-mme-v2",
-    "physbench",
-    "cv-bench",
-    "embspatial-bench",
-    "pio",
-    "clevrer",
-    "mmsi-bench",
-    "vsi-bench",
-    "vlabench-static",
 )
 
 
@@ -34,20 +22,6 @@ def test_invalid_ratio(ratio):
 def test_invalid_seed(seed):
     with pytest.raises(ValueError):
         validate_options({"sample_seed": seed})
-
-
-@pytest.mark.parametrize("id", IDS)
-def test_common_options_and_mode_conflicts(id):
-    cls = Registry.discover(strict=True).benchmark(id)
-    cls({"sample_ratio": 0.1, "sample_seed": 17})
-    for key in ("sample_ratio", "sample_seed", "selection"):
-        assert cls.option_schema()[key].scope == "cases"
-    with pytest.raises(ValueError):
-        cls.test_options({"sample_ratio": 0.1})
-    with pytest.raises(ValueError):
-        cls({"selection": "unknown"})
-    with pytest.raises(ValueError, match="limit"):
-        cls({"limit": 0})
 
 
 def test_reproducibility_and_original_physbench_sample_algorithm():
@@ -85,9 +59,9 @@ def test_whole_groups_rounding_and_limit():
         select_rows([], [], {})
 
 
-def test_sampling_result_is_marked_and_membership_saved(tmp_path):
+@pytest.fixture
+def cv_manifest(data_root):
     pytest.importorskip("pandas")
-    from worldaakit.benchmarks.cv_bench import CvBench
 
     qs = [
         {
@@ -99,12 +73,12 @@ def test_sampling_result_is_marked_and_membership_saved(tmp_path):
         }
         for i in range(20)
     ]
-    (tmp_path / "configs").mkdir()
-    (tmp_path / "q.jsonl").write_text("".join(json.dumps(q) + "\n" for q in qs))
-    (tmp_path / "a.jsonl").write_text(
+    (data_root / "configs").mkdir()
+    (data_root / "q.jsonl").write_text("".join(json.dumps(q) + "\n" for q in qs))
+    (data_root / "a.jsonl").write_text(
         "".join(json.dumps({"id": q["id"], "answer": "A"}) + "\n" for q in qs)
     )
-    (tmp_path / "configs/benchmark.json").write_text(
+    (data_root / "configs/benchmark.json").write_text(
         json.dumps(
             {
                 "default_split": "test",
@@ -115,7 +89,11 @@ def test_sampling_result_is_marked_and_membership_saved(tmp_path):
             }
         )
     )
-    bench = CvBench({"data": str(tmp_path), "sample_ratio": 0.5, "sample_seed": 3})
+    return data_root
+
+
+def test_sampling_result_is_marked_and_membership_saved(cv_manifest):
+    bench = CvBench({"data": str(cv_manifest), "sample_ratio": 0.5, "sample_seed": 3})
     cases = tuple(bench.cases(None))
     assert len(cases) == 10
     assert all("answer" not in c.inputs for c in cases)
@@ -131,13 +109,11 @@ def test_sampling_result_is_marked_and_membership_saved(tmp_path):
     assert result.metrics["accuracy"] == 100
 
 
-def test_cached_results_follow_ratio_and_seed(tmp_path):
-    pytest.importorskip("pandas")
+def test_cached_results_follow_ratio_and_seed(tmp_path, cv_manifest, isolated_registry):
     pytest.importorskip("pyarrow")
     from worldaakit import ModelAdapter
     from worldaakit.protocols import CHAT
     from worldaakit.runner import EvaluationRunner
-    from worldaakit.benchmarks.cv_bench import CvBench
 
     class AnswerModel(ModelAdapter):
         id = "sampling-cache-fixture"
@@ -151,36 +127,8 @@ def test_cached_results_follow_ratio_and_seed(tmp_path):
             type(self).calls += 1
             return {"message": {"role": "assistant", "content": "A"}}
 
-    data = tmp_path / "dataset"
-    (data / "configs").mkdir(parents=True)
-    qs = [
-        {
-            "id": str(i),
-            "question": "Which?",
-            "options": ["A. yes", "B. no"],
-            "media": [],
-            "metadata": {"type": "2D", "task": "count", "source": "ADE20K"},
-        }
-        for i in range(20)
-    ]
-    (data / "q.jsonl").write_text("".join(json.dumps(q) + "\n" for q in qs))
-    (data / "a.jsonl").write_text(
-        "".join(json.dumps({"id": q["id"], "answer": "A"}) + "\n" for q in qs)
-    )
-    (data / "configs/benchmark.json").write_text(
-        json.dumps(
-            {
-                "default_split": "test",
-                "output_protocol": "short_answer",
-                "splits": {
-                    "test": {"questions": "q.jsonl", "answers": "a.jsonl", "count": 20}
-                },
-            }
-        )
-    )
-    reg = Registry()
-    reg.register_model(AnswerModel, source="test")
-    reg.register_benchmark(CvBench, source="test")
+    isolated_registry.register_model(AnswerModel, source="test")
+    isolated_registry.register_benchmark(CvBench, source="test")
 
     def run(ratio, seed):
         return EvaluationRunner(
@@ -188,11 +136,11 @@ def test_cached_results_follow_ratio_and_seed(tmp_path):
             benchmark="cv-bench",
             model_options={},
             benchmark_options={
-                "data": str(data),
+                "data": str(cv_manifest),
                 "sample_ratio": ratio,
                 "sample_seed": seed,
             },
-            registry=reg,
+            registry=isolated_registry,
             output_dir=tmp_path / "runs",
         ).run()
 
