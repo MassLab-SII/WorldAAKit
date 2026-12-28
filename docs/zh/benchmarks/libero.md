@@ -1,6 +1,6 @@
 # LIBERO
 
-**T4 动作推断、规划与应用效用** · 机器人操作成功率评测。LIBERO 统一为一个 Benchmark ID `libero`（保留过渡别名 `libero-unified`），支持 OSC 动作策略与多图 `chat` 模型两种路线，共用统一物理栈与评分。
+**T4 动作推断、规划与应用效用** · `libero` 在同一仿真环境下评测 OSC 动作策略和多图 `chat` 模型的操作成功率。
 
 所有命令在仓库根目录执行，先完成[公共准备](README.md#公共准备)。
 
@@ -30,11 +30,10 @@ LIBERO 环境每步执行 robosuite `OSC_POSE` 控制器的 7 维末端增量。
 
 | Benchmark ID | 接受的契约 | 默认评测口径 |
 |---|---|---|
-| `libero`（别名 `libero-unified`） | `robot.libero.osc_pose`、`robot.libero.osc_pose_joints`、`chat` | 统一物理栈（LIBERO `8f1084e`），默认 `seed=0`、`wait_steps=5`、`max_steps=600`、OSC 路线 `replan_steps=5` |
+| `libero` | `robot.libero.osc_pose`、`robot.libero.osc_pose_joints`、`chat` | 统一物理栈（LIBERO `8f1084e`），默认 `seed=0`、`wait_steps=5`、`max_steps=600`、OSC 路线 `replan_steps=5` |
 
 - **超参数均可配置**：可通过 benchmark 选项设置 `seed`、`wait_steps`、`max_steps`、`replan_steps`（仅 OSC 路线）、`episodes`（1..50）与 `tasks`（例如 LIBERO-10 子集填 `libero_10/0`..`libero_10/9`）。完整跑完默认口径记 `protocol_complete: true`，自定义超参数完整跑完记 `configured_complete: true`、`protocol_complete: false`。
 - `vpp2` 和 `internw0-delta` 每次只返回 1 步，按各自设置在模型内部每 10 步重规划。
-- `libero-unified-rot6d` 和 `libero-unified-rot6d-step` 作为过渡别名，分别注入 `replan_steps=16` 和 `1`。
 
 完整参数、成功率聚合方式和实现要点见[评测口径](../robotics.md#libero-评测口径)。
 
@@ -128,7 +127,7 @@ hf download Alibaba-DAMO-Academy/RynnBrain1.1-2B --revision 36069aa841fc58f500d3
 `internw0-delta` 的 `checkpoint` 指向含 `libero.pt` 的目录，`vlm` 指向 RynnBrain1.1-2B。`models` 是骨干权重根目录，
 须含 `Wan-AI/Wan2.1-T2V-1.3B/google/umt5-xxl/tokenizer.json` 和 `DiffSynth-Studio/Wan-Series-Converted-Safetensors/` 下的
 `Wan2.2_VAE.safetensors`、`models_t5_umt5-xxl-enc-bf16.safetensors`（后者只在 ModelScope 发布）。
-InternW0-Δ 官方报告的是 LIBERO-Plus，在 `libero-unified` 上的结果不能与之直接比较。
+InternW0-Δ 官方报告的是 LIBERO-Plus，在 `libero` 上的结果不能与之直接比较。
 
 ### Cosmos 3 Edge
 

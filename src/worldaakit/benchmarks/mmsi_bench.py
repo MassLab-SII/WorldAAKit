@@ -2,6 +2,7 @@ from worldaakit.protocols import CHAT
 from worldaakit.options import Option
 from ._shared.manifest import ManifestBenchmark
 from ._shared.prompts import CHOICE
+from ._backends.mmsi_bench.mmsi_utils import SCORE_PROTOCOLS
 
 
 class MmsiBench(ManifestBenchmark):
@@ -13,7 +14,7 @@ class MmsiBench(ManifestBenchmark):
     name = "mmsi-bench"
     options = {
         "data": Option(path=True, default="$WORLDAAKIT_DATA/mmsi-bench"),
-        "mmsi_score_protocol": Option(str, default="author_regex_v2", scope="evaluate"),
+        "mmsi_score_protocol": Option(str, default="author_regex_v2", choices=SCORE_PROTOCOLS, scope="evaluate"),
     }
 
     def instruction(self, question, protocol):

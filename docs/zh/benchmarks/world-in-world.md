@@ -604,13 +604,16 @@ AR 和 A-EQA 示例中的 `limit: 1` 运行一个回合，结果标记为 `diagn
 | 选项 | 适用任务 | 说明 |
 |---|---|---|
 | `environment`、`gpu`、`workers` | 全部 | 官方原生 Python 3.9 环境解释器（无需安装 WorldAAKit）、仿真 GPU、solver 并行进程数 |
-| `vllm_hosts`、`planner_model`、`answerer_model` | 全部 | 规划器与回答器服务及模型名 |
+| `vllm_hosts`、`planner_model` | 全部 | 服务地址与规划器模型名 |
+| `answerer_model` | AR、IGNav、A-EQA | 回答器模型名 |
 | `limit` | AR、IGNav、A-EQA | 只跑前 N 个回合（`--episode_index_last`），结果标为 `diagnostic` |
 | `frame_size`、`solver_args` | 全部 | 返回给 solver 的帧尺寸（默认 `480×480`）、透传给 solver 的额外参数 |
 | `sam2_host` | AR | SAM2 服务地址 |
 | `eval_model`、`grounding_sam2_host` | A-EQA | 回合内自评模型、Grounding-SAM2 服务地址 |
 | `evaluator_model`、`evaluator_service`、`evaluator_host`、`evaluator_api_key_env` | A-EQA | 官方 LLM 判分：`openai`（默认，凭据来自 `OPENAI_API_KEY`）或 `vllm` / `sglang` |
-| `eval_sets`、`selected_episodes`、`manip_data`、`solver_env`、`model_name`、`simulator_root`、`manip_backend` | Manipulation | RLBench 任务列表、外部 task-data 根目录、可选 `{task: [[variation, episode], ...]}` 白名单、`*-igenex` 配置、VLM 规划器、CoppeliaSim 目录与 `rlbench` 后端 |
+| `eval_sets`、`selected_episodes` | Manipulation | RLBench 任务列表及可选回合清单 `{task: [[variation, episode], ...]}` |
+| `manip_data`、`simulator_root` | Manipulation | 任务数据根目录与 CoppeliaSim 目录 |
+| `solver_env`、`manip_backend` | Manipulation | `*-igenex` 配置与 `rlbench` 后端 |
 | `solver_timeout_seconds`、`evaluator_timeout_seconds` | 全部 | 两个子进程各自的超时限制 |
 
 ### 接入机制与限制

@@ -68,7 +68,8 @@ class WBench(ScoredBenchmark):
         "split": Option(default="full"),
         "expected_samples": Option(int),
         "model_name": Option(default="worldaakit", scope="evaluate"),
-        "metrics": Option(scope="evaluate"),
+        "metrics": Option((str, list), default="all", scope="evaluate",
+                          description="Metric or dimension names as a list or comma-separated string"),
         "vlm_workers": Option(int, default=8, scope="evaluate"),
         "skip_visual_plausibility": Option(bool, default=False, scope="evaluate"),
         "parallel_vlm": Option(bool, default=False, scope="runtime"),
@@ -109,6 +110,7 @@ class WBench(ScoredBenchmark):
         ),
         "physical": ("visual_plausibility", "causal_fidelity"),
     }
+    all_metrics = frozenset().union(*dimensions.values())
     navi_interaction = ("navigation_trajectory",)
 
     vlm_metrics = frozenset({
@@ -118,6 +120,13 @@ class WBench(ScoredBenchmark):
 
     def __init__(self, options=None):
         super().__init__(options)
+        raw = self.option("metrics")
+        items = raw.split(",") if isinstance(raw, str) else raw
+        if not items or any(not isinstance(item, str) or not item.strip() or "," in item for item in items):
+            raise ValueError("WBench metrics must contain non-empty metric or dimension names")
+        # The upstream CLI accepts CSV and silently falls back to all metrics for unknown names.
+        if "metrics" in self.options:
+            self.options["metrics"] = ",".join(item.strip() for item in items)
         selected = self._selected_metrics()
         self.scorers = {name: role for name, role in type(self).scorers.items() if (
             name == "vlm_judge" and selected.intersection(self.vlm_metrics)
@@ -126,23 +135,20 @@ class WBench(ScoredBenchmark):
             raise ValueError("WBench vlm_workers must be positive")
 
     def _selected_metrics(self):
-        all_metrics = {name for values in self.dimensions.values() for name in values}
-        raw = self.options.get("metrics")
         selected = set()
-        if raw:
-            for item in str(raw).split(","):
-                item = item.strip()
-                if item == "all":
-                    selected = all_metrics.copy()
-                    break
-                if item in self.dimensions:
-                    selected.update(self.dimensions[item])
-                elif item in all_metrics:
-                    selected.add(item)
-        # Upstream resolve_metrics treats an empty selection as all metrics.
-        selected = selected or all_metrics.copy()
+        for item in self.option("metrics").split(","):
+            if item == "all":
+                selected.update(self.all_metrics)
+            elif item in self.dimensions:
+                selected.update(self.dimensions[item])
+            elif item in self.all_metrics:
+                selected.add(item)
+            else:
+                raise ValueError(f"WBench metrics: unknown metric or dimension {item!r}")
         if self.option("skip_visual_plausibility"):
             selected.discard("visual_plausibility")
+        if not selected:
+            raise ValueError("WBench metrics: no metrics remain after skip_visual_plausibility")
         return selected
 
     def _gpu_metrics(self):
@@ -215,8 +221,7 @@ class WBench(ScoredBenchmark):
         identifiers = [record["id"] for record in records]
         if len(set(identifiers)) != len(identifiers):
             raise ValueError("WBench case ids must be unique")
-        limit = self.options.get("limit")
-        return records[: int(limit)] if limit is not None else records
+        return self.apply_limit(records)
 
     @staticmethod
     def _generation_record(record: dict) -> dict:
@@ -431,10 +436,11 @@ class WBench(ScoredBenchmark):
                     }
                     for section in ("full", "navi")
                 },
-                "protocol_complete": not skip_vp
-                and not self.options.get("metrics")
-                and len(cases)
-                == int(self.metadata["official_samples"][self._split()]),
+                "protocol_complete": (
+                    metrics["coverage"] == 1.0
+                    and not skip_vp
+                    and self._selected_metrics() == self.all_metrics
+                ),
             },
         )
 

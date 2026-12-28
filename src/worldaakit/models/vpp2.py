@@ -40,9 +40,6 @@ class VPP2(ModelAdapter):
     id = "vpp2"
     name = "VPP2"
     tags = ("control", "closed-loop")
-    endpoint_aliases = {"policy": None}
-    aliases = {"vpp2-libero": ROBOT_LIBERO_OSC_POSE.name, "vpp2-robotwin-clean2500": ROBOT_ROBOTWIN_JOINT.name,
-               "vpp2-robodojo": ROBOT_ROBODOJO_EEF.name}
     endpoints = {
         ROBOT_LIBERO_OSC_POSE.name: ROBOT_LIBERO_OSC_POSE.endpoint(constraints={"policy_rng": "per_call_seed"}),
         ROBOT_ROBOTWIN_JOINT.name: ROBOT_ROBOTWIN_JOINT.endpoint(constraints={"policy_rng": "per_call_seed"}),

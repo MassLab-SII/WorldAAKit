@@ -10,7 +10,7 @@ from typing import ClassVar
 from worldaakit.contracts import Artifact, EvaluationResult
 from worldaakit.harness.benchmark import HarnessBenchmark, save_episode_results
 from worldaakit.io import digest_file
-from worldaakit.options import Option
+from worldaakit.options import COMMON_BENCHMARK_OPTIONS, Option
 from worldaakit.protocols.calvin_feedback import ROBOT_CALVIN_FEEDBACK
 from worldaakit.protocols.robot import ROBOT_CALVIN_REL_EEF
 from worldaakit.runtime import Runtime
@@ -47,6 +47,7 @@ class VidManCalvin(HarnessBenchmark):
         "oxe_evaluator": "not published in pinned release",
     }
     options: ClassVar = {
+        "limit": replace(COMMON_BENCHMARK_OPTIONS["limit"], default=POPULATION, maximum=POPULATION),
         "shard_size": Option(
             default=10, description="complete instruction chains per native task"
         ),
@@ -90,7 +91,6 @@ class VidManCalvin(HarnessBenchmark):
 
     def __init__(self, options=None):
         super().__init__(options)
-        integer(self.options.get("limit", POPULATION), "limit", maximum=POPULATION)
         self.shard_size = integer(
             self.options.get("shard_size", 10), "shard_size", maximum=POPULATION
         )
@@ -101,7 +101,7 @@ class VidManCalvin(HarnessBenchmark):
             integer(self.options["egl_device"], "egl_device", minimum=0)
 
     def task_definitions(self):
-        count = self.options.get("limit", POPULATION)
+        count = self.option("limit")
         width = self.shard_size
         return {
             f"chains-{first:04d}-{min(first + width, count):04d}": {

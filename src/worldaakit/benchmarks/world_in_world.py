@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from importlib import import_module
 import os
 from pathlib import Path
 from typing import ClassVar
@@ -81,7 +80,7 @@ class WorldInWorldManipulation(_WorldInWorld):
         'selected_episodes': Option(scope='evaluate'),
         'solver_env': Option(),
         'manip_backend': Option(),
-        'model_name': Option(),
+        'planner_model': Option(str, default=VLM, description="VLM planner used during the manipulation rollout"),
         'simulator_root': Option(path=True, scope='runtime'),
         'wm_condition_mode': Option(scope='evaluate'),
     }
@@ -94,6 +93,8 @@ class WorldInWorldManipulation(_WorldInWorld):
     def __init__(self, options=None):
         super().__init__(options)
         sets = self.options.get("eval_sets")
+        if not self.option("planner_model").strip():
+            raise ValueError(f"{self.id}: planner_model must be a non-empty model name")
         if not isinstance(sets, (list, tuple)) or not sets or len(set(sets)) != len(sets):
             raise ValueError(f"{self.id} requires eval_sets: the RLBench tasks to run, e.g. {list(MANIPULATION_TASKS)}")
         unknown_sets = set(sets) - set(MANIPULATION_TASKS)
@@ -127,7 +128,8 @@ class WorldInWorldManipulation(_WorldInWorld):
 
     @classmethod
     def test_options(cls, options, *, sample_limit=8):
-        return dict(options)  # episodes are fixed per task by the official configuration
+        # Episodes are fixed per task by the official configuration.
+        return super().test_options(options, sample_limit=None)
 
     def runtime_for_run(self):
         runtime = super().runtime_for_run()
@@ -180,8 +182,15 @@ class WorldInWorldManipulation(_WorldInWorld):
         yield self.case("manipulation-" + "+".join(sets) + suffix, inputs={}, parameters=dict(GENERATION),
                         metadata={"task": self.task, "eval_sets": sets, "episode_index_first": 0,
                                   "episode_index_last": None, "official_episodes": self.official_episodes,
+                                  "planner_model": self.instruments()["planner_model"],
                                   "solver_env": str(self.options.get("solver_env", "vlm-igenex")),
                                   "selected_episodes": selected})
+
+    def validate_prediction(self, bundle):
+        super().validate_prediction(bundle)
+        recorded = bundle.provenance.get("instruments", {}).get("planner_model")
+        if recorded != self.instruments()["planner_model"]:
+            raise ValueError(f"{self.id}: rollout planner_model differs from the configured planner")
 
     @staticmethod
     def selected_episodes_override(selected):
@@ -195,7 +204,7 @@ class WorldInWorldManipulation(_WorldInWorld):
         return "+selected_episodes={" + ",".join(tasks) + "}"
 
     def instruments(self):
-        return {"planner_model": str(self.options.get("model_name", VLM)),
+        return {"planner_model": self.option("planner_model"),
                 "solver_env": str(self.options.get("solver_env", "vlm-igenex")),
                 "manip_backend": str(self.options.get("manip_backend", "rlbench"))}
 
@@ -289,7 +298,7 @@ class _PromptProxyManipulation(WorldInWorldManipulation):
             "-u", str(self.solver_entry),
             f"--config-name={instruments['solver_env']}",
             f"exp_name={exp_id}",
-            f"model_name={instruments['planner_model']}",
+            f"model_name={instruments['planner_model']}",  # Native wiw_manip Hydra key.
             "model_type=remote",
             f"igenex_host={world_model}",
             "eval_sets=[" + ",".join(case.metadata["eval_sets"]) + "]",
@@ -389,16 +398,8 @@ class MatrixWorldInWorldIGNav(_MatrixWorldInWorld, WorldInWorldIGNav):
     inputs = SOLVER_CAMERA_INPUTS
 
 
-__all__ = ["WorldInWorldAEQA", "WorldInWorldAR", "WorldInWorldIGNav", "WorldInWorldManipulation",  # noqa: F822
-           "CosmosWorldInWorldManipulation", "WanWorldInWorldManipulation", "MatrixWorldInWorldManipulation",
-           "MatrixWorldInWorldAR", "MatrixWorldInWorldIGNav", "MatrixWorldInWorldAEQA",  # noqa: F822
-           "WanWorldInWorldAR", "WanWorldInWorldIGNav", "WanWorldInWorldAEQA",  # noqa: F822
-           "CosmosWorldInWorldAR", "CosmosWorldInWorldIGNav", "CosmosWorldInWorldAEQA"]  # noqa: F822
-
-
-def __getattr__(name):
-    """Retain explicit imports from the former family module without coupling discovery."""
-    if name in __all__ and name.endswith(("AR", "AEQA")):
-        task = "ar" if name.endswith("AR") else "aeqa"
-        return getattr(import_module(".world_in_world_" + task, __package__), name)
-    raise AttributeError(name)
+__all__ = [
+    "WorldInWorldIGNav", "WanWorldInWorldIGNav", "CosmosWorldInWorldIGNav", "MatrixWorldInWorldIGNav",
+    "WorldInWorldManipulation", "WanWorldInWorldManipulation", "CosmosWorldInWorldManipulation",
+    "MatrixWorldInWorldManipulation",
+]

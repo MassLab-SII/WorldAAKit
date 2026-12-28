@@ -16,8 +16,7 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_DIRS = {"WORLDAAKIT_DATA": "worldaakit_data", "WORLDAAKIT_MODELS": "worldaakit_models"}
-LEGACY_ROOTS = {"$DATA": "WORLDAAKIT_DATA", "$MODELS": "WORLDAAKIT_MODELS"}
-ROOTS = {"$" + name: name for name in DEFAULT_DIRS} | LEGACY_ROOTS
+ROOTS = {"$" + name: name for name in DEFAULT_DIRS}
 
 
 def load_env(path: str | Path | None = None) -> None:
@@ -86,11 +85,11 @@ def expand_environment(value: str, *, roots: PathRoots | None = None) -> str:
     env = scoped.environment(os.environ) if scoped is not None else os.environ
 
     def variable(match):
-        name = match[1]
-        if name.startswith("{"):
-            name, separator, default = name[1:-1].partition(":-")
-            if separator and not env.get(name):
-                return default
+        name, separator, default = match[1].strip("{}").partition(":-")
+        if name in ("DATA", "MODELS") and (value == match[0] or value.startswith(match[0] + "/")):
+            raise ValueError(f"Unknown root ${name}. Use $WORLDAAKIT_{name} instead.")
+        if separator and not env.get(name):
+            return default
         if name in DEFAULT_DIRS:
             return str(Path(env.get(name) or DEFAULT_DIRS[name]).expanduser().absolute())
         return env.get(name, match[0])
@@ -137,9 +136,11 @@ def resolve(value: str | Path, *, name: str = "path", roots: PathRoots | None = 
 def logical(value: str | Path, *, roots: PathRoots | None = None) -> str:
     """Express a path relative to a configured root, so identities survive moving the roots."""
     path = resolve(value, roots=roots)
-    for token in LEGACY_ROOTS:
-        base = root(token, roots=roots)
+    # Cache identities use stable short tokens, independent of configuration syntax.
+    for root_token, variable in ROOTS.items():
+        base = root(root_token, roots=roots)
         if base is not None and path.is_relative_to(base):
+            token = "$" + variable.removeprefix("WORLDAAKIT_")
             relative = path.relative_to(base).as_posix()
             return token if relative == "." else f"{token}/{relative}"
     return str(value)

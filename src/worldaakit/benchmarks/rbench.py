@@ -72,11 +72,7 @@ class RBenchI2V(BenchmarkAdapter):
         setting = self.option("prompt_setting")
         if setting not in ("detailed", "original"):
             raise ValueError(f"{self.id}: prompt_setting must be detailed or original")
-        raw_limit = self.option("limit")
-        if raw_limit is not None and (isinstance(raw_limit, bool) or not str(raw_limit).isdigit()
-                                      or int(raw_limit) < 1):
-            raise ValueError(f"{self.id}: limit must be a positive integer")
-        limit = int(raw_limit) if raw_limit is not None else None
+        limit = self.option("limit")
         seen = set()
         selected = 0
         for group in self.groups():

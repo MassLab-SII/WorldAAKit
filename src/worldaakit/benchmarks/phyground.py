@@ -90,8 +90,7 @@ class PhyGround(ScoredBenchmark):
         stems = [row.get("id_stem") for row in rows]
         if any(not stem for stem in stems) or len(set(stems)) != len(stems):
             raise ValueError("PhyGround id_stem values must be present and unique")
-        limit = self.options.get("limit")
-        return (rows[: int(limit)] if limit is not None else rows), images
+        return self.apply_limit(rows), images
 
     @staticmethod
     def _first_image(images: Path, stem: str) -> Path:

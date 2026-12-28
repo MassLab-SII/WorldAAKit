@@ -42,3 +42,11 @@ ROBODOJO_DIMENSIONS = {'generalization': ('stack_bowls',
           'pick_from_conveyor_by_image',
           'store_tools_in_toolbox',
           'pour_by_language')}
+
+# All 54 batches in official order, independent of the layouts left in a given round.
+BATCH_DIMENSIONS = {
+    name + suffix: dimension
+    for dimension, tasks in ROBODOJO_DIMENSIONS.items()
+    for name in tasks
+    for suffix in (("", "_random") if dimension == "generalization" else ("",))
+}

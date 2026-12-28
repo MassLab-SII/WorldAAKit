@@ -25,10 +25,6 @@ class InternW0Delta(ModelAdapter):
     id = "internw0-delta"
     name = "InternW0-Delta"
     tags = ("control", "closed-loop")
-    endpoint_aliases = {"policy": None}
-    aliases = {"internw0-delta-libero": ROBOT_LIBERO_OSC_POSE_JOINTS.name,
-               "internw0-delta-robotwin-clean2random": ROBOT_ROBOTWIN_JOINT.name,
-               "internw0-delta-robodojo": ROBOT_ROBODOJO_JOINT.name}
     endpoints = {
         ROBOT_LIBERO_OSC_POSE_JOINTS.name: ROBOT_LIBERO_OSC_POSE_JOINTS.endpoint(constraints={"policy_rng": "per_call_seed"}),
         ROBOT_ROBOTWIN_JOINT.name: ROBOT_ROBOTWIN_JOINT.endpoint(constraints={"policy_rng": "per_call_seed"}),

@@ -42,7 +42,7 @@ def _load_nvidia_matcher():
 _nvidia_matcher = lru_cache(maxsize=1)(_load_nvidia_matcher)
 
 
-def extract(raw: Any, protocol: str = 'legacy_author_regex_v1') -> str | None:
+def extract(raw: Any, protocol: str) -> str | None:
     if protocol == 'legacy_author_regex_v1':
         return repo_extract(raw)
     if protocol == 'author_regex_v2':

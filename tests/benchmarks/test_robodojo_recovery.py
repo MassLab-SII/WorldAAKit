@@ -96,7 +96,7 @@ class RoboDojoRecoveryTest(unittest.TestCase):
                 rng.update(state)
                 restores.append(copy.deepcopy(state))
 
-            policy = {'id': 'pi05-robodojo-sim10', 'version': 'v', 'options': {}, 'content': {'weights': 'w'}}
+            policy = {'id': 'pi05', 'version': 'v', 'options': {}, 'content': {'weights': 'w'}}
             lane = Lane(name='WorldAAKit_Channel', rng='jax_rng_v1', identity=policy, record={'policy': policy},
                         snapshot=snapshot, restore=restore, hooks=(execution_scope, channel.client))
 

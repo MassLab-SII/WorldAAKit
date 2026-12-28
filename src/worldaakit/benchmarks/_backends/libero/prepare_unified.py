@@ -1,4 +1,4 @@
-"""Write and check the four runtime artifacts that ``libero-unified`` requires, on CPU.
+"""Write and check the four runtime artifacts that ``libero`` requires, on CPU.
 
     python -m worldaakit.benchmarks._backends.libero.prepare_unified --libero-root LIBERO \\
         --environment SIMULATOR_PYTHON --egl-dir EGL_LIBRARY_DIR --out NEW_DIR

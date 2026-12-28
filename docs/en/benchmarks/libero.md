@@ -1,6 +1,6 @@
 # LIBERO
 
-**T4 Action, Planning & Utility** · Robotic manipulation success-rate evaluation. LIBERO is unified under a single benchmark ID `libero` (with transition alias `libero-unified`), supporting both OSC action policies and multi-image `chat` VLMs on one shared physics stack and scoring pipeline.
+**T4 Action, Planning & Utility** · `libero` measures manipulation success for OSC policies and multi-image `chat` models in the same simulator.
 
 Run all commands from the repository root. Complete [Common Setup](README.md#common-setup) first.
 
@@ -30,11 +30,10 @@ Refer to `worldaakit catalog matrix` as the authoritative source.
 
 | Benchmark ID | Accepted Protocols | Default Evaluation Profile |
 |---|---|---|
-| `libero` (alias `libero-unified`) | `robot.libero.osc_pose`, `robot.libero.osc_pose_joints`, `chat` | Unified physics stack (LIBERO `8f1084e`), default `seed=0`, `wait_steps=5`, `max_steps=600`, OSC `replan_steps=5` |
+| `libero` | `robot.libero.osc_pose`, `robot.libero.osc_pose_joints`, `chat` | Unified physics stack (LIBERO `8f1084e`), default `seed=0`, `wait_steps=5`, `max_steps=600`, OSC `replan_steps=5` |
 
 - **Configurable hyperparameters**: Set `seed`, `wait_steps`, `max_steps`, `replan_steps` (OSC route only), `episodes` (`1..50`), and `tasks` (e.g., `libero_10/0`..`libero_10/9` for LIBERO-10) via benchmark options. Full canonical runs report `protocol_complete: true`, while full custom-hyperparameter runs report `configured_complete: true` and `protocol_complete: false`.
 - `vpp2` and `internw0-delta` return 1 step per call and replan internally every 10 steps.
-- `libero-unified-rot6d` and `libero-unified-rot6d-step` remain as transition aliases injecting `replan_steps=16` and `1`, respectively.
 
 For full parameters, success-rate aggregation rules, and implementation notes, see [LIBERO Evaluation Profiles](../robotics.md#libero-evaluation-profiles).
 
@@ -127,7 +126,7 @@ hf download Alibaba-DAMO-Academy/RynnBrain1.1-2B --revision 36069aa841fc58f500d3
 For `vpp2`, `checkpoint` points to `checkpoints/libero` and `wan` points to `checkpoints/Wan2.1-I2V-14B-480P`.
 For `internw0-delta`, `checkpoint` points to the directory containing `libero.pt`, `vlm` points to RynnBrain1.1-2B, and `models` is the backbone root directory,
 which must contain `Wan-AI/Wan2.1-T2V-1.3B/google/umt5-xxl/tokenizer.json` as well as `Wan2.2_VAE.safetensors` and `models_t5_umt5-xxl-enc-bf16.safetensors` under `DiffSynth-Studio/Wan-Series-Converted-Safetensors/` (the latter is published only on ModelScope).
-InternW0-Δ officially reports numbers on LIBERO-Plus, so results on `libero-unified` are not directly comparable with those numbers.
+InternW0-Δ officially reports numbers on LIBERO-Plus, so results on `libero` are not directly comparable with those numbers.
 
 ### Cosmos 3 Edge
 

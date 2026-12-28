@@ -162,12 +162,21 @@ def test_matching_action_dimensions_do_not_make_a_libero_controller_compatible()
     assert "calvin.relative_cartesian" in " ".join(decision.reasons)
 
 
+def test_limit_is_checked_against_the_population_before_test_clipping():
+    for configure in (VidManCalvin, VidManCalvin.test_options):
+        with pytest.raises(TypeError, match="limit"):
+            configure({"limit": None})
+        with pytest.raises(TypeError, match="limit"):
+            configure({"limit": True})
+        with pytest.raises(ValueError, match="limit"):
+            configure({"limit": POPULATION + 1})
+    assert VidManCalvin.test_options({"limit": str(POPULATION)}) == {"limit": 8}
+
+
 @pytest.mark.parametrize(
     "options",
     [
         {"limit": 0},
-        {"limit": 1001},
-        {"limit": True},
         {"shard_size": 0},
         {"max_steps": 361},
         {"max_steps": 0},

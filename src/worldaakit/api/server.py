@@ -95,14 +95,10 @@ class ModelService:
         if type(batch_size) is not int or batch_size < 1:
             raise ValueError("batch_size must be a positive integer")
         self.model_type = (registry or default_registry()).model(model_id)
-        key = model_id.strip().lower()
-        self.options = {**self.model_type.alias_options.get(key, {}), **(options or {})}
+        self.options = dict(options or {})
         EvaluationRunner._reject_secrets(self.options)
         offered = {e.protocol for e in self.model_type.spec().endpoints.values()}
-        alias = self.model_type.aliases.get(key)
-        if protocol and alias and protocol != alias:
-            raise ValueError(f"{model_id} selects {alias}, incompatible with {protocol}")
-        self.protocol = protocol or alias
+        self.protocol = protocol
         if self.protocol is None and len(offered) == 1:
             self.protocol = next(iter(offered))
         if self.protocol is not None:

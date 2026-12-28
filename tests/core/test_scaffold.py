@@ -204,6 +204,17 @@ class ScaffoldTest(unittest.TestCase):
             self.assertTrue(result["success"], result["stages"])
             self.assertEqual(result["metrics"], {"pass_rate": 1.0})
 
+    def test_generated_benchmark_applies_limit_in_dataset_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rows = [{"id": key, "prompt": key, "answer": key} for key in ("b", "a", "c")]
+            (root / "cases.json").write_text(json.dumps(rows))
+            path = scaffold("benchmark", "dataset", protocol="TEXT_TO_VIDEO", output=root)
+            dataset = load(path, "generated_limit").Dataset
+            for options, expected in (({}, ["b", "a", "c"]), ({"limit": "2"}, ["b", "a"])):
+                benchmark = dataset({"data": directory, **options})
+                self.assertEqual([case.id for case in benchmark.cases(None)], expected)
+
     def test_chat_optional_tools_and_trajectory_payloads(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

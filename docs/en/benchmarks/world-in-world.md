@@ -604,13 +604,16 @@ The `limit: 1` setting in the AR and A-EQA examples runs a single episode and ma
 | Option | Applicable Tasks | Description |
 |---|---|---|
 | `environment`, `gpu`, `workers` | All | Native Python 3.9 interpreter (WorldAAKit need not be installed inside it), simulation GPU, and parallel solver workers |
-| `vllm_hosts`, `planner_model`, `answerer_model` | All | Planner and answerer service endpoints and model names |
+| `vllm_hosts`, `planner_model` | All | Service endpoints and planner model name |
+| `answerer_model` | AR, IGNav, A-EQA | Answerer model name |
 | `limit` | AR, IGNav, A-EQA | Run only the first N episodes (`--episode_index_last`), marking the result as `diagnostic` |
 | `frame_size`, `solver_args` | All | Frame resolution returned to the solver (default `480×480`), and extra arguments forwarded to the solver |
 | `sam2_host` | AR | SAM2 service address |
 | `eval_model`, `grounding_sam2_host` | A-EQA | In-episode self-evaluation model and Grounding-SAM2 service address |
 | `evaluator_model`, `evaluator_service`, `evaluator_host`, `evaluator_api_key_env` | A-EQA | Official LLM scoring: `openai` (default, credentials from `OPENAI_API_KEY`) or `vllm` / `sglang` |
-| `eval_sets`, `selected_episodes`, `manip_data`, `solver_env`, `model_name`, `simulator_root`, `manip_backend` | Manipulation | RLBench task list, external task-data root, optional `{task: [[variation, episode], ...]}` whitelist, `*-igenex` config, VLM planner, CoppeliaSim directory, and `rlbench` backend |
+| `eval_sets`, `selected_episodes` | Manipulation | RLBench tasks and optional episode selection `{task: [[variation, episode], ...]}` |
+| `manip_data`, `simulator_root` | Manipulation | Task data root and CoppeliaSim directory |
+| `solver_env`, `manip_backend` | Manipulation | `*-igenex` configuration and `rlbench` backend |
 | `solver_timeout_seconds`, `evaluator_timeout_seconds` | All | Individual timeouts for the solver and evaluator subprocesses |
 
 ### Integration Architecture and Limitations

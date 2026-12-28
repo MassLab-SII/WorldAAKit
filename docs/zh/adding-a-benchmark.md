@@ -37,7 +37,7 @@ class PhysicsUnderstanding(BenchmarkAdapter):
     targets = {"answer": "core.text"}
 
     def cases(self, context):
-        for row in self.dataset:
+        for row in self.apply_limit(self.dataset):
             content = [{"type": "image_url", "image_url": {"url": "image:0"}},
                        {"type": "text", "text": row["question"]}]
             yield self.case(row["id"], inputs={"messages": [{"role": "user", "content": content}],
@@ -60,6 +60,7 @@ class PhysicsUnderstanding(BenchmarkAdapter):
   （评分设置）变化时只重新评分，不重新生成。`scope="runtime"` 的选项（端口、显存比例等）只影响
   位置或速度，不进入缓存身份。裁判选项只影响评分阶段。
 - `environment`、`gpu`、`limit`、超时与并发等公共选项由框架统一声明，adapter 不必重复。
+- 用 `Option(str, choices=("full", "small"))` 限定可选值，用 `Option(int, minimum=1, maximum=100)` 限定整数范围（含两端）。
 - `runtime = Runtime(...)` 描述**评分**环境（conda 环境、二进制、数据资产），写法同[接入模型](adding-a-model.md#隔离环境与多卡)。
   裁判的权重与环境由裁判模型自己声明。`cases()` 自己检查它读取的数据，这样评分节点不需要原始数据。
 

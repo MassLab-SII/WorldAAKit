@@ -2,7 +2,7 @@
 
 ``robodojo`` runs RoboDojo's evaluation client with XPolicyLab's deploy loop (installed by this
 benchmark); the lane's model answers every step through the channel, which stands in for
-XPolicyLab's model client. ``robodojo-roboprobe`` runs the pinned RoboProbe EEF scaffold (its
+XPolicyLab's model client. The chat route runs the pinned RoboProbe EEF scaffold (its
 agent, tools and planner) in the simulator process; its completions come from the lane's chat
 model (``CHAT``), and results name the model and the scaffold.
 """
@@ -43,7 +43,7 @@ from .results import (
     CKPT_NAME, CRASH_CLASSES, POLICY, account_task, aggregate_robodojo, crash_evidence, failure_statistics,
     parse_robodojo_result,
 )
-from .tasks import ROBODOJO_DIMENSIONS
+from .tasks import BATCH_DIMENSIONS
 
 
 XPOLICYLAB_GIT = "https://github.com/XPolicyLab/XPolicyLab.git"
@@ -154,6 +154,15 @@ class RoboDojoHarness(HarnessBenchmark):
         if "gpu" in value and "lanes" not in value:  # one lane's device
             value.update(self.lane_devices(value))
         super().__init__(value)
+        scope = self.options.get("simulator_failure_tasks", "known")
+        if isinstance(scope, list):
+            if not scope or not all(isinstance(task, str) for task in scope):
+                raise ValueError("simulator_failure_tasks must be a non-empty list of task ids")
+            unknown = set(scope).difference(BATCH_DIMENSIONS)
+            if unknown:
+                raise ValueError(f"simulator_failure_tasks contains unknown tasks: {sorted(unknown)}")
+        elif scope not in ("known", "all"):
+            raise ValueError("simulator_failure_tasks must be known, all or a list of task ids")
 
     @staticmethod
     def lane_devices(options):
@@ -224,9 +233,6 @@ class RoboDojoHarness(HarnessBenchmark):
         unknown = set(self.crash_classes()) - set(CRASH_CLASSES)
         if unknown:
             raise ValueError(f"simulator_failure_classes supports {sorted(CRASH_CLASSES)}, not {sorted(unknown)}")
-        scope = self.options.get("simulator_failure_tasks", "known")
-        if not (scope in ("known", "all") or (isinstance(scope, list) and all(isinstance(x, str) for x in scope))):
-            raise ValueError("simulator_failure_tasks must be known, all or a list of task ids")
         config = self.options.get("environment_config", "arx_x5")
         if config != "arx_x5":
             raise ValueError("this protocol is pinned to the arx_x5 evaluation")
@@ -235,6 +241,7 @@ class RoboDojoHarness(HarnessBenchmark):
             raise ValueError("RoboDojo action_type must be ee or joint")
         override = self.options.get("episodes", "native")
         count = None if override == "native" else positive_int(override, "episodes")
+        common = {"seed": int(self.options.get("seed", 0)), "environment_config": config, "action_type": action_type}
         # A round: layouts [start, start + episodes) of each task's native ones, clipped to them;
         # a task with no native layout from ``start`` on is not part of the round.
         start = self.options.get("start_episode")
@@ -243,20 +250,16 @@ class RoboDojoHarness(HarnessBenchmark):
                 raise ValueError("RoboDojo start_episode must be a nonnegative integer")
             if self.options.get("batch_cache_dir") or self.options.get("cuda700_failure_policy", "error") == "score":
                 raise ValueError("RoboDojo start_episode runs without batch_cache_dir and cuda700_failure_policy: score")
+            common["start_episode"] = start
         result = {}
-        for dimension, tasks in ROBODOJO_DIMENSIONS.items():
-            for name in tasks:
-                variants = (name, name + "_random") if dimension == "generalization" else (name,)
-                for variant in variants:
-                    result[variant] = {"dimension": dimension, "episodes": count or (25 if dimension == "generalization" else 50),
-                                       "seed": int(self.options.get("seed", 0)), "environment_config": config,
-                                       "action_type": action_type}
-                    if start is not None:
-                        native = 25 if dimension == "generalization" else 50
-                        if start >= native:
-                            del result[variant]
-                        else:
-                            result[variant].update(episodes=min(count or native, native - start), start_episode=start)
+        for name, dimension in BATCH_DIMENSIONS.items():
+            native = 25 if dimension == "generalization" else 50
+            episodes = count or native
+            if start is not None:
+                if start >= native:
+                    continue
+                episodes = min(episodes, native - start)
+            result[name] = {"dimension": dimension, "episodes": episodes, **common}
         return result
 
     @staticmethod

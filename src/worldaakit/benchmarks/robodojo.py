@@ -9,12 +9,17 @@ from ._backends.robodojo.roboprobe.route import RoboProbeRoute
 class RoboDojo(ChannelPolicyRoute, RoboDojoHarness):
     id = RoboDojoHarness.id
     protocols = (ROBOT_ROBODOJO_JOINT, ROBOT_ROBODOJO_EEF, RoboProbeRoute.contract)
-    aliases = {"robodojo-roboprobe": RoboProbeRoute.contract.name}
-    options = RoboProbeRoute.options
+    options = RoboProbeRoute.options  # The catalog describes both routes before protocol binding.
 
     @classmethod
     def implementation_for(cls, protocol):
         return RoboDojoRoboProbe if protocol == RoboProbeRoute.contract.name else cls
+
+    def __init__(self, options=None):
+        super().__init__(options)
+        chat_only = self.options.keys() & RoboProbeRoute.options.keys()
+        if chat_only:
+            raise ValueError(f"RoboDojo policy routes do not accept RoboProbe options: {sorted(chat_only)}")
 
 
 class RoboDojoRoboProbe(RoboProbeRoute, RoboDojoHarness):

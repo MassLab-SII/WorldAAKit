@@ -65,7 +65,7 @@ class MatrixBridgeTest(unittest.TestCase):
                          "not_applicable")
 
     def test_matrix_runner_uses_adapter_owned_solver_seam_and_historical_seed(self):
-        from worldaakit.benchmarks.world_in_world import MatrixWorldInWorldAR
+        from worldaakit.benchmarks.world_in_world_ar import MatrixWorldInWorldAR
 
         adapter = MatrixWorldInWorldAR({"workers": 1, "vllm_hosts": ["127.0.0.1:8000"],
                                        "sam2_host": "127.0.0.1:6001"})

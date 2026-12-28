@@ -17,12 +17,17 @@ class RoboProbeRoute:
         'roboprobe_source': Option(path=True, description="the RoboProbe reference checkout at REFERENCE_COMMIT"),
         'roboprobe_manifest': Option(path=True, description="sha256 of every reference file the scaffold runs"),
         'diagnostic_programs': Option(path=True),
-        'execution_profile': Option(description="reference (default), bounded_joint_path_v1 or diagnostic_half_step"),
+        'execution_profile': Option(str, default="reference", choices=_roboprobe.EXECUTION_PROFILES),
     }
     default_action_type = "joint"
     REFERENCE_COMMIT = "52300752080325086095854e01977a8cf281b684"
     PACKAGE = "MassWorld_RoboProbe"
     CONTROLLER = ("agent.py", "tracking.py", "diagnostics.py")
+
+    def __init__(self, options=None):
+        super().__init__(options)
+        if self.option("execution_profile") == "diagnostic_half_step" and not self.options.get("diagnostic_programs"):
+            raise ValueError("execution_profile diagnostic_half_step requires diagnostic_programs")
 
     def task_definitions(self):
         if self.options.get("action_type", "joint") != "joint" or self.options.get("num_envs", 1) != 1:

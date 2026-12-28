@@ -228,7 +228,7 @@ class NativeRoboticsTests(unittest.TestCase):
         self.assertFalse(registry.issues)
         for model, benchmark, compatible in [
             ("openwam-alpha-robodojo", "robodojo", True),
-            ("pi05-robodojo-sim10", "robodojo", True),
+            ("pi05", "robodojo", True),
             ("openwam-alpha-libero", "robodojo", False),
             ("wan2.2-ti2v-5b", "robodojo", False),
         ]:

@@ -26,7 +26,6 @@ def checkpoint_content(checkpoint):
 
 class LocalChatModel(ModelAdapter):
     protocol = CHAT.flags("image", "multi_image", "video", "interleaved", "frame_labels")
-    endpoint_aliases = {"interleaved": "default"}
     options = {
         "checkpoint": Option(path=True, required=True),
         "video_frames": Option(int, default=32),

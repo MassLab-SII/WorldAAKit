@@ -67,12 +67,18 @@ def model_identity(adapter) -> dict:
             "options": identity_options(adapter, adapter.options), "content": adapter.content_identity()}
 
 
+def explicit_options(adapter, supplied: Mapping[str, Any]) -> dict[str, Any]:
+    """Use normalized values for supplied keys only, excluding adapter-injected defaults."""
+    return {key: adapter.options.get(key, value) for key, value in supplied.items()}
+
+
 def stage_contexts(runner, provenance: dict) -> dict[str, dict]:
     """The declared identity of each stage: adapter ids, options that define
     results, parameters and binding. Code, environments and machine paths never count."""
     model = {"id": provenance["model"]["id"],
              "options": identity_options(runner.model_type, provenance["model_options"])}
-    benchmark_options = identity_options(runner.benchmark, provenance["benchmark_options"])
+    configured = explicit_options(runner.benchmark, provenance["benchmark_options"])
+    benchmark_options = identity_options(runner.benchmark, configured)
     scorers = provenance["plan"].get("metadata", {}).get("scorers", {})
     benchmark_options = {k: v for k, v in benchmark_options.items() if k not in scorers}
     benchmark = {"id": provenance["benchmark"]["id"],

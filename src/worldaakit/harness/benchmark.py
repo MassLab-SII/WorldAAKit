@@ -129,7 +129,7 @@ class HarnessBenchmark(BenchmarkAdapter):
             raise ValueError("tasks must be nonempty and unique")
         if set(selected) - set(definitions):
             raise ValueError(f"unknown tasks: {sorted(set(selected) - set(definitions))}")
-        return {name: definitions[name] for name in selected}
+        return {name: definitions[name] for name in self.apply_limit(selected)}
 
     def _case(self, name, info):
         inputs = {"scenario": {"task": name, **info}} if "scenario" in self._case_inputs() else {}
@@ -138,6 +138,11 @@ class HarnessBenchmark(BenchmarkAdapter):
     def cases(self, context):
         for name, info in self.selected_tasks().items():
             yield self._case(name, info)
+
+    def validate_case_ids(self, ids):
+        # Earlier runs could store every task even with a limit in their cache key.
+        if self.options.get("limit") is not None and list(ids) != list(self.selected_tasks()):
+            raise ValueError(f"{self.id}: case ids do not match the requested task selection and limit")
 
     def validate_prediction(self, bundle):
         super().validate_prediction(bundle)

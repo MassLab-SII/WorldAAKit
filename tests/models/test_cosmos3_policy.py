@@ -43,22 +43,18 @@ class Cosmos3PolicyBindingTests(unittest.TestCase):
         expected = {
             "cosmos3-edge-policy": {
                 "libero": (policies.Cosmos3EdgeLibero, "per_call_seed"),
-                "libero-unified": (policies.Cosmos3EdgeLibero, "per_call_seed"),
                 "robodojo": (policies.Cosmos3EdgeRoboDojo, "torch_rng_v1"),
                 "robotwin2": (policies.Cosmos3EdgeRoboTwin, "numpy_pcg64_v1")},
             "cosmos3-nano-policy": {
                 "libero": (policies.Cosmos3NanoLibero, "per_call_seed"),
-                "libero-unified": (policies.Cosmos3NanoLibero, "per_call_seed"),
                 "robodojo": (policies.Cosmos3NanoRoboDojo, "torch_rng_v1"),
                 "robotwin2": (policies.Cosmos3NanoRoboTwin, "torch_rng_v1")},
             "cosmos3-super-policy": {
                 "libero": (policies.Cosmos3SuperLibero, "per_call_seed"),
-                "libero-unified": (policies.Cosmos3SuperLibero, "per_call_seed"),
                 "robodojo": (policies.Cosmos3SuperRoboDojo, "numpy_pcg64_v1"),
                 "robotwin2": (policies.Cosmos3SuperRoboTwin, "numpy_pcg64_v1")}}
         protocols = {
             "libero": "robot.libero.osc_pose",
-            "libero-unified": "robot.libero.osc_pose",
             "robodojo": "robot.robodojo.joint",
             "robotwin2": "robot.robotwin.joint",
         }

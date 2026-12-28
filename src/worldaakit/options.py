@@ -16,7 +16,8 @@ budgets) are declared once here and never repeated by an adapter.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from math import isfinite
 from typing import Any, Iterable, Mapping
 
 SCOPES = ("predict", "cases", "evaluate", "runtime")
@@ -37,6 +38,9 @@ class Option:
     scope: str | None = None
     required: bool = False
     description: str = ""
+    choices: tuple[Any, ...] | None = None
+    minimum: int | float | None = None
+    maximum: int | float | None = None
 
     def __post_init__(self) -> None:
         if self.scope is not None and self.scope not in SCOPES:
@@ -45,17 +49,54 @@ class Option:
             raise ValueError("a required option cannot have a default")
         if self.path and self.type is not None:
             raise ValueError("a path option takes str or Path values; do not declare type")
-        if self.type is not None and self.default is not None and not _accepts(self.type, self.default):
-            raise TypeError(f"option default {self.default!r} is not {_type_name(self.type)}")
+        if self.choices is not None:
+            if not isinstance(self.choices, tuple) or not self.choices:
+                raise ValueError("option choices must be a non-empty tuple")
+            if self.type is not None and any(not _accepts(self.type, item) for item in self.choices):
+                raise TypeError(f"option choices must be {_type_name(self.type)}")
+        if self.minimum is not None or self.maximum is not None:
+            kinds = self.type if isinstance(self.type, tuple) else (self.type,)
+            if not all(kind in (int, float) for kind in kinds):
+                raise TypeError("option bounds require a numeric type")
+            for bound in (self.minimum, self.maximum):
+                if bound is not None and not (type(bound) is int or (type(bound) is float and isfinite(bound))):
+                    raise ValueError("option bounds must be finite numbers")
+            if self.minimum is not None and self.maximum is not None and self.minimum > self.maximum:
+                raise ValueError("option minimum exceeds maximum")
+        if self.default is not None:
+            self.validate("option default", self.default)
+
+    def validate(self, label: str, value: Any) -> None:
+        if value is None:
+            if self.required:
+                raise ValueError(f"{label} is required")
+            if self.default is None:
+                return
+        if self.type is not None and not _accepts(self.type, value):
+            raise TypeError(f"{label} must be {_type_name(self.type)}, got {type(value).__name__}")
+        if self.choices is not None and value not in self.choices:
+            raise ValueError(f"{label} must be one of {self.choices}, got {value!r}")
+        if self.minimum is not None or self.maximum is not None:
+            if isinstance(value, float) and not isfinite(value):
+                raise ValueError(f"{label} must be finite")
+            if self.minimum is not None and value < self.minimum:
+                raise ValueError(f"{label} must be >= {self.minimum}, got {value!r}")
+            if self.maximum is not None and value > self.maximum:
+                raise ValueError(f"{label} must be <= {self.maximum}, got {value!r}")
 
     def resolved(self, scope: str) -> "Option":
-        return self if self.scope == scope else Option(self.type, self.default, self.path, scope,
-                                                        self.required, self.description)
+        return self if self.scope == scope else replace(self, scope=scope)
 
     def to_dict(self) -> dict[str, Any]:
         value = {"scope": self.scope, "default": self.default, "path": self.path, "required": self.required}
         if self.type is not None:
             value["type"] = _type_name(self.type)
+        if self.choices is not None:
+            value["choices"] = list(self.choices)
+        if self.minimum is not None:
+            value["minimum"] = self.minimum
+        if self.maximum is not None:
+            value["maximum"] = self.maximum
         if self.description:
             value["description"] = self.description
         return value
@@ -108,7 +149,7 @@ COMMON_MODEL_OPTIONS: dict[str, Option] = {
 
 COMMON_BENCHMARK_OPTIONS: dict[str, Option] = {
     **{name: option.resolved("runtime") for name, option in COMMON_OPTIONS.items()},
-    "limit": Option(scope="cases", description="evaluate at most this many cases, in official order"),
+    "limit": Option(int, minimum=1, scope="cases", description="evaluate at most this many cases, in official order"),
     "max_turns": Option(scope="cases", description="truncate an interactive episode after this many turns"),
 }
 
@@ -149,14 +190,8 @@ def check_options(owner: str, schema: Mapping[str, Option], options: Mapping[str
         raise ValueError(f"{owner}: unknown option(s) {', '.join(unknown)}; declared options: "
                          + (", ".join(sorted(schema)) or "(none)"))
     for name, option in schema.items():
-        if option.required and name not in options:
-            raise ValueError(f"{owner}: option {name!r} is required")
-        value = options.get(name)
-        if value is None or option.type is None:
-            continue
-        if not _accepts(option.type, value):
-            raise TypeError(f"{owner}: option {name!r} must be {_type_name(option.type)}, "
-                            f"got {type(value).__name__}")
+        if option.required or name in options:
+            option.validate(f"{owner}: option {name!r}", options.get(name))
 
 
 def describe(schema: Mapping[str, Option], *, include_common: bool = False) -> dict[str, dict[str, Any]]:

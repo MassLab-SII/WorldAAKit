@@ -17,7 +17,6 @@
 - **控制轨道由绑定的契约决定。** 绑定 `robot.robodojo.joint` 或 `chat` 时走关节轨道，绑定 `robot.robodojo.eef` 时走末端轨道，不需要再设 `action_type`。
 - **`chat` 路线的脚手架属于赛制。** RoboProbe 的智能体、工具与规划器是 Benchmark 的一部分，按提供的 SHA-256 清单校验，所有对话模型共用。
 - 对话模型需要支持上表全部六个标志才能匹配。本地的 `cosmos3-edge`、`hf-chat` 等没有声明 `multi_turn`、`tools`、`usage`，需要通过 `openai-chat` 连接支持工具调用的服务。
-- `robodojo-roboprobe` 是旧名，等同于绑定 `chat` 的 `robodojo`。
 - **逐步观测。** 默认每次请求动作时只发送各环境最新的一帧。端点约束 `observations: every_step` 的模型（`vpp2`、`internw0-delta`）
   要用每个已执行动作之后的观测更新历史或记忆，这时一次调用带上各环境自上次请求以来的全部观测，`steps` 给出每个环境的帧数。
 

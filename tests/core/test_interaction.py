@@ -131,6 +131,26 @@ class InteractionTest(unittest.TestCase):
         self.assertEqual(set(trace[1]["inputs"]["prompt"]), {"type_id", "sha256"})  # inputs by digest
         self.assertEqual(trace[2]["outputs"]["value"]["data"], 8)
 
+    def test_equivalent_limits_resume_and_replay_without_changing_the_recorded_input(self):
+        first = self.runner(benchmark_options={"limit": "2"})
+        self.assertTrue(first.run()["success"])
+        record = json.loads((first.run_dir / "evidence/provenance.json").read_text())
+        self.assertEqual(record["benchmark_options"], {"limit": "2"})
+        self.assertEqual(record["cache_contexts"]["cases"]["options"], {"limit": 2})
+        resumed = self.runner(benchmark_options={"limit": 2})
+        self.assertEqual(resumed.config_fingerprint, first.config_fingerprint)
+        self.assertEqual({s["status"] for s in resumed.run()["stages"].values()}, {"cached"})
+
+        def replay(limit):
+            return self.runner(benchmark_options={"limit": limit}, predictions_from=first.run_dir,
+                               reuse_results=False).run()
+
+        result = replay(2)
+        self.assertTrue(result["success"], result["stages"])
+        self.assertEqual(result["stages"]["predict"]["status"], "cached")
+        self.assertEqual(result["stages"]["evaluate"]["status"], "completed")
+        self.assertEqual(replay(3)["stages"]["predict"]["status"], "failed")
+
     def test_stateless_turns_are_replayed_after_a_failed_turn(self):
         failure = self.root / "fail"
         failure.write_text("")

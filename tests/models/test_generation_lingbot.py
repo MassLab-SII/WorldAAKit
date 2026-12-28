@@ -425,9 +425,8 @@ class LingBotTest(unittest.TestCase):
                 {
                     "runs": [
                         {
-                            "model": LingBotWorldV2CausalPretrain.id,
-                            "model_options": options,
-                            "parameters": parameters,
+                            "model": {"id": LingBotWorldV2CausalPretrain.id,
+                                      "options": options, "parameters": parameters},
                             "benchmark": benchmark,
                         }
                         for benchmark in ("worldmodelbench-i2v", "phyground")

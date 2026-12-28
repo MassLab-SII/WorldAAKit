@@ -218,7 +218,7 @@ class {cls}({base}):
     def cases(self, context):
         del context
 {root}        rows = read_json(self.case_files()["cases"])
-        for row in rows[: self.options.get("limit")]:
+        for row in self.apply_limit(rows):
 {_row_inputs(inputs)}
             yield self.case(str(row["id"]), inputs=inputs{target}, parameters={parameters})
 

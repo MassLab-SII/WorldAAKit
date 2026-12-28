@@ -57,13 +57,10 @@ class TestModeTest(unittest.TestCase):
                         "name": "fixtures",
                         "runs": [
                             {
-                                "model": model,
-                                "benchmark": benchmark,
-                                "endpoint": endpoint,
-                                "benchmark_options": {
-                                    "data": str(data),
-                                    "expected_samples": count,
-                                },
+                                "model": {"id": model, "endpoint": endpoint},
+                                "benchmark": {"id": benchmark, "options": {
+                                    "data": str(data), "expected_samples": count,
+                                }},
                             }
                             for model, benchmark, endpoint in pairs
                         ],
@@ -111,7 +108,10 @@ class TestModeTest(unittest.TestCase):
                             load_suite(path).runs[0].benchmark.options["limit"], limit
                         )
                         self.assertNotIn("test_mode", load_suite(path).to_dict())
-            for limit in (0, -1, True, 1.5, "bad", ""):
+            for limit, error in (
+                (0, ValueError), (-1, ValueError),
+                (True, TypeError), (1.5, TypeError), ("bad", TypeError), ("", TypeError),
+            ):
                 with self.subTest(invalid_limit=limit):
                     write_json(
                         path,
@@ -120,7 +120,7 @@ class TestModeTest(unittest.TestCase):
                             "benchmarks": [{"id": "mock", "options": {"limit": limit}}],
                         },
                     )
-                    with self.assertRaisesRegex(ValueError, "positive integer limit"):
+                    with self.assertRaisesRegex(error, "limit"):
                         load_suite(path, test_mode=True)
 
     def test_cli_runs_subset_and_full_with_separate_cache_selection(self):

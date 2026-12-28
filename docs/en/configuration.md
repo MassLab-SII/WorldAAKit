@@ -1,7 +1,6 @@
 # Suites & Configuration
 
-A suite is a YAML file describing models, benchmarks, input roots, and an output directory.
-It is loaded by `load_suite()` and expanded into individual evaluation pairs. Full CLI and YAML examples are shown below.
+A suite YAML file defines which model and benchmark pairs to evaluate and where to find data, weights, and results.
 
 ## Where the Three Value Types Go
 
@@ -11,8 +10,7 @@ It is loaded by `load_suite()` and expanded into individual evaluation pairs. Fu
 | Benchmark options | `--benchmark-option KEY=VALUE` | `benchmark.options` | data, split, limit, judge, tasks |
 | Per-request parameters | `--parameter KEY=VALUE` | `model.parameters` | seed, steps, fps, temperature |
 
-Options accepted by each adapter are declared via `Option`. Unknown options are rejected, and per-request parameters are validated against the endpoint's schema.
-Run `worldaakit catalog show --model ID` / `--benchmark ID` to inspect actual configurable options, and check the endpoint's `parameters` for generation parameters.
+Run `worldaakit catalog show --model ID` or `worldaakit catalog show --benchmark ID` to list supported options. See the model endpoint's `parameters` for generation settings. Unknown options raise an error.
 
 ```bash
 worldaakit run --model wan2.2-ti2v-5b \
@@ -22,8 +20,7 @@ worldaakit run --model wan2.2-ti2v-5b \
   --parameter seed=42 --parameter frames=121 --parameter fps=24
 ```
 
-CLI `KEY=VALUE` values are parsed as YAML: `42` is an integer, `true` is a boolean, `[0,1]` is a list, and `null` is null.
-When a value contains shell-special characters or must remain a string, wrap it in single quotes for the shell and YAML quotes inside—for example, `--model-option 'prefix="answer:"'`.
+The CLI parses `KEY=VALUE` as YAML. Use unquoted `true` or `false` for booleans. Quote strings containing special characters as in `--model-option 'prefix="answer:"'`.
 
 ## Matrix Form: `models` × `benchmarks`
 
@@ -79,7 +76,7 @@ runs:
 ```
 
 Each suite uses one form: either `runs` or a `models` × `benchmarks` matrix. Declaring both forms, using unknown keys, or duplicating keys raises an error.
-Put options under `model.options`, `model.parameters`, or `benchmark.options`. When one side of an existing `runs` entry uses a string ID, flat sibling fields are still accepted for that side (e.g., `model: mock` with `model_options: {prefix: X}`). Once that side is expanded into a mapping, move its fields inside the mapping as well.
+Nest options under `model` or `benchmark`. For defaults, use a bare ID such as `model: mock`.
 
 ## Top-Level Fields
 
@@ -92,8 +89,7 @@ Put options under `model.options`, `model.parameters`, or `benchmark.options`. W
 | `models`, `benchmarks` | Empty | Matrix axes (must produce at least one pair) |
 | `runs` | Empty | Explicit list of pairs |
 
-`--test` is enabled via the CLI, and the loader does not treat `test_mode: true` inside YAML as an activation switch.
-CLI `--data-root` and `--models-root` override the corresponding suite fields and are forwarded to worker processes.
+Use `--test` on the CLI for a trial run. Suite YAML rejects a top-level `test_mode` key. To cap the evaluation size, set `benchmark.options.limit` to a positive integer.
 
 ## Paths and Variable Expansion
 
@@ -106,7 +102,7 @@ WORLDAAKIT_MODELS=/mnt/shared/checkpoints
 
 `.env` is a plain key-value file. `$(pwd)` is not executed, while `${PWD}`, if present, references the launching process's working directory. To express "next to this `.env` file", write `./` directly. In the shell, inspect effective absolute paths with `worldaakit paths data` and `worldaakit paths models`, or pass the same path to `hf download` via `export WORLDAAKIT_MODELS="$(worldaakit paths models)"`.
 
-Root precedence is CLI > explicit suite root > shell > `.env` > default directory under the current working directory. `$WORLDAAKIT_DATA` and `$WORLDAAKIT_MODELS` also serve as prefixes for plugin default paths, resolving to the final roots chosen for the run. Legacy `$DATA` and `$MODELS` in older YAML files remain supported. To point to a specific asset, override that adapter's `data` or `checkpoint` option directly.
+Root precedence is CLI > suite > shell > `.env` > defaults under the working directory. Use `$WORLDAAKIT_DATA` and `$WORLDAAKIT_MODELS` to reference the active roots.
 
 | Syntax | Interpretation |
 |---|---|

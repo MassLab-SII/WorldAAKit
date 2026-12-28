@@ -14,11 +14,9 @@ from worldaakit.benchmarks._backends.world_in_world.wan_bridge import (
     WanWorldModelBridge,
     historical_wan_prompt,
 )
-from worldaakit.benchmarks.world_in_world import (
-    WanWorldInWorldAEQA,
-    WanWorldInWorldAR,
-    WanWorldInWorldIGNav,
-)
+from worldaakit.benchmarks.world_in_world_aeqa import WanWorldInWorldAEQA
+from worldaakit.benchmarks.world_in_world_ar import WanWorldInWorldAR
+from worldaakit.benchmarks.world_in_world import WanWorldInWorldIGNav
 from worldaakit.contracts import Artifact, ArtifactBundle
 from worldaakit.models.wan2p2 import Wan2p2I2VA14BOfficial, Wan2p2TI2V5BOfficial
 from worldaakit.registry import Registry
@@ -352,7 +350,7 @@ def test_wan_manipulation_command_preserves_exact_single_episode_filter():
         "eval_sets": ["slide_block_to_color_target"],
         "selected_episodes": {"slide_block_to_color_target": [[0, 0]]},
         "vllm_hosts": ["localhost:8000"],
-        "model_name": "Qwen/Qwen2.5-VL-72B-Instruct-AWQ",
+        "planner_model": "Qwen/Qwen2.5-VL-72B-Instruct-AWQ",
         "solver_env": "vlm-igenex",
     })
     case = next(benchmark.cases(None))
@@ -374,7 +372,7 @@ def test_wan_manipulation_solver_uses_declared_python39_runtime_and_keeps_subset
         "selected_episodes": {"slide_block_to_color_target": [[0, 0]]},
         "vllm_hosts": ["127.0.0.1:8000"],
         "gpu": "7",
-        "model_name": "Qwen/Qwen2.5-VL-72B-Instruct-AWQ",
+        "planner_model": "Qwen/Qwen2.5-VL-72B-Instruct-AWQ",
         "solver_env": "vlm-igenex",
     })
     case = next(benchmark.cases(None))

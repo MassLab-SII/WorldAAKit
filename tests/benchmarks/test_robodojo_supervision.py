@@ -22,7 +22,7 @@ from worldaakit.harness import supervision
 from worldaakit.harness.episodes import EpisodeStore, atomic_json, digest
 
 TASK, EPISODES = "stack_bowls", 6
-POLICY = {"id": "pi05-robodojo-sim10", "version": "v", "options": {}, "content": {"weights": "w"}}
+POLICY = {"id": "pi05", "version": "v", "options": {}, "content": {"weights": "w"}}
 SERVICE = {"url": "http://127.0.0.1:9/t", "model": POLICY}
 TEXT = {"crash": "Fatal Python error: Segmentation fault\n",
         "cuda700": "PhysX Internal CUDA error. Simulation cannot continue! Error code 700!\n",

@@ -62,6 +62,25 @@ class WBenchTest(NativeFixtureTest):
             "expected_samples": 2,
         }
 
+    @staticmethod
+    def _evaluate_navi(benchmark, root, *, clips=()):
+        def evaluator(arguments, kwargs):
+            if FakeContext.flag(arguments, "--phase") == "report":
+                work_dir = Path(FakeContext.flag(arguments, "--work_dir"))
+                section = {name: {"mean": 0.5, "n": 1} for name in benchmark._selected_metrics()}
+                write_json(
+                    work_dir / "worldaakit" / "evaluation" / "report.json",
+                    {"model": "worldaakit", "n_cases": 1, "n_navi": 1, "full": section, "navi": section},
+                )
+
+        context = FakeContext(root / "run", evaluator)
+        benchmark.judges = {name: context.role(name) for name in benchmark.scorers}
+        case, = benchmark.cases(None)
+        outputs = {"video": video(root / "combined.mp4")}
+        if clips:
+            outputs["clips"] = clips
+        return benchmark.evaluate((case,), (prediction(case.id, **outputs),), context), context
+
     def test_navi_split_keeps_only_navigation_cases(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -80,41 +99,8 @@ class WBenchTest(NativeFixtureTest):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             benchmark = WBench({**self._fixture(root), "split": "navi"})
-            cases = tuple(benchmark.cases(None))
-            clips = tuple(
-                video(root / f"turn_{index}.mp4") for index in range(2)
-            )
-            predictions = (
-                prediction(
-                    cases[0].id, video=video(root / "combined.mp4"), clips=clips
-                ),
-            )
-            names = [
-                name for names in WBench.dimensions.values() for name in names
-            ]
-
-            def evaluator(arguments, kwargs):
-                del kwargs
-                if "--phase" not in arguments:
-                    return
-                if FakeContext.flag(arguments, "--phase") != "report":
-                    return
-                work_dir = Path(FakeContext.flag(arguments, "--work_dir"))
-                section = {name: {"mean": 0.5, "n": 1} for name in names}
-                write_json(
-                    work_dir / "worldaakit" / "evaluation" / "report.json",
-                    {
-                        "model": "worldaakit",
-                        "n_cases": 1,
-                        "n_navi": 1,
-                        "full": section,
-                        "navi": section,
-                    },
-                )
-
-            context = FakeContext(root / "run", evaluator)
-            benchmark.judges = {name: context.role(name) for name in benchmark.scorers}
-            result = benchmark.evaluate(cases, predictions, context)
+            clips = tuple(video(root / f"turn_{index}.mp4") for index in range(2))
+            result, context = self._evaluate_navi(benchmark, root, clips=clips)
             phases = [
                 FakeContext.flag(arguments, "--phase")
                 for arguments, _ in context.commands
@@ -127,6 +113,7 @@ class WBenchTest(NativeFixtureTest):
             self.assertEqual(result.metrics["full.overall"], 50.0)
             self.assertEqual(result.metrics["navi.dimension.interaction"], 50.0)
             self.assertEqual(result.metrics["coverage"], 1 / 158)
+            self.assertFalse(result.metadata["protocol_complete"])
             staged = (
                 context.run_dir
                 / "official"
@@ -139,6 +126,23 @@ class WBenchTest(NativeFixtureTest):
                 self.assertTrue(
                     (staged / "clips" / "case_1" / f"turn_{index}.mp4").is_file()
                 )
+
+    def test_protocol_completeness_depends_on_effective_metrics(self):
+        for options, complete in (
+            ({}, True),
+            ({"metrics": "all"}, True),
+            ({"metrics": list(WBench.dimensions)}, True),
+            ({"metrics": ",".join(sorted(WBench.all_metrics))}, True),
+            ({"metrics": "physical"}, False),
+            ({"metrics": "all", "skip_visual_plausibility": True}, False),
+        ):
+            with self.subTest(options=options), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                benchmark = WBench({**self._fixture(root), "split": "navi", **options})
+                with patch.dict(benchmark.metadata["official_samples"], navi=1):
+                    result, _ = self._evaluate_navi(benchmark, root)
+                self.assertEqual(result.metrics["coverage"], 1.0)
+                self.assertIs(result.metadata["protocol_complete"], complete)
 
     def test_clip_count_must_match_turn_count(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -166,23 +170,7 @@ class WBenchTest(NativeFixtureTest):
                     "parallel_vlm": True,
                 }
             )
-            cases = tuple(benchmark.cases(None))
-            predictions = (prediction(cases[0].id, video=video(root / "combined.mp4")),)
-            names = [name for names in WBench.dimensions.values() for name in names]
-
-            def evaluator(arguments, kwargs):
-                if "--phase" not in arguments or FakeContext.flag(arguments, "--phase") != "report":
-                    return
-                work_dir = Path(FakeContext.flag(arguments, "--work_dir"))
-                section = {name: {"mean": 0.5, "n": 1} for name in names}
-                write_json(
-                    work_dir / "worldaakit" / "evaluation" / "report.json",
-                    {"model": "worldaakit", "n_cases": 1, "n_navi": 1, "full": section, "navi": section},
-                )
-
-            context = FakeContext(root / "run", evaluator)
-            benchmark.judges = {name: context.role(name) for name in benchmark.scorers}
-            result = benchmark.evaluate(cases, predictions, context)
+            result, context = self._evaluate_navi(benchmark, root)
             for arguments, _ in context.commands:
                 self.assertEqual(FakeContext.flag(arguments, "--gpus"), "2,3")
             self.assertEqual(context.role_calls[0][0], "visual_judge")
@@ -352,6 +340,39 @@ class MediaContractTest(unittest.TestCase):
 
 
 class MetricSelectionTest(unittest.TestCase):
+    def test_equivalent_metrics_share_the_evaluation_identity(self):
+        from worldaakit._engine.cache import stage_contexts
+
+        def contexts(metrics):
+            options = {"metrics": metrics}
+            runner = SimpleNamespace(benchmark=WBench(options), model_type=ModelAdapter)
+            return stage_contexts(runner, {
+                "model": {"id": "fixture"}, "benchmark": {"id": WBench.id}, "plan": {},
+                "model_options": {}, "benchmark_options": options, "parameters": {},
+            })
+
+        listed = contexts(["quality", "scene_adherence"])
+        self.assertEqual(listed, contexts("quality, scene_adherence"))
+        partial = contexts("quality")
+        self.assertEqual(listed["predict"], partial["predict"])
+        self.assertNotEqual(listed["evaluate"], partial["evaluate"])
+
+    def test_invalid_metrics_never_expand_to_all_or_drop_unknown_items(self):
+        for value in ("qualty", "quality,causal_fidelty", "all,typo", "", "quality,", [], ["quality", 1]):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "metrics"):
+                WBench({"metrics": value})
+        with self.assertRaisesRegex(ValueError, "no metrics"):
+            WBench({"metrics": "visual_plausibility", "skip_visual_plausibility": True})
+
+    def test_metric_list_and_csv_use_the_same_selection_and_official_argument(self):
+        for raw in (["quality", "scene_adherence"], "quality, scene_adherence"):
+            bench = WBench({"metrics": raw})
+            self.assertEqual(bench._selected_metrics(), set(bench.dimensions["quality"]) | {"scene_adherence"})
+            self.assertEqual(set(bench.scorers), {"vlm_judge"})
+            self.assertEqual(bench.options["metrics"], "quality,scene_adherence")
+        self.assertEqual(len(WBench()._selected_metrics()), 22)
+        self.assertEqual(WBench()._selected_metrics(), WBench({"metrics": "all"})._selected_metrics())
+
     def test_skipped_metrics_do_not_require_unused_roles_or_weights(self):
         self.assertNotIn("visual_judge", WBench({"skip_visual_plausibility": True}).scorers)
         benchmark = WBench({"metrics": "scene_adherence"})

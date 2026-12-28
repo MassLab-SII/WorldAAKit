@@ -2,6 +2,7 @@ from worldaakit.options import Option
 from worldaakit.runtime import cache_root
 from ._backends.cv_bench.data import attach_images, read_questions, release_files
 from ._shared.manifest import ManifestBenchmark
+from ._shared.choice_scoring import SCORE_PROTOCOLS
 from ._shared.prompts import option_text
 
 
@@ -13,7 +14,9 @@ class CvBench(ManifestBenchmark):
     test_group = "source"
     options = {
         "data": Option(path=True, default="$WORLDAAKIT_DATA/cv-bench"),
-        "choice_score_protocol": Option(str, default="explicit_final_choice_v2", scope="evaluate"),
+        "choice_score_protocol": Option(
+            str, default="explicit_final_choice_v2", choices=SCORE_PROTOCOLS, scope="evaluate"
+        ),
     }
 
     def _raw_files(self):

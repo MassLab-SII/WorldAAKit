@@ -31,7 +31,7 @@ class PhysicsUnderstanding(BenchmarkAdapter):
     targets = {"answer": "core.text"}
 
     def cases(self, context):
-        for row in self.dataset:
+        for row in self.apply_limit(self.dataset):
             content = [{"type": "image_url", "image_url": {"url": "image:0"}},
                        {"type": "text", "text": row["question"]}]
             yield self.case(row["id"], inputs={"messages": [{"role": "user", "content": content}],
@@ -50,6 +50,7 @@ Each protocol declares exactly what samples send. Declare `multi_image` and `int
 - `options` declares user-configurable options, and undeclared options are rejected. Declare paths with `Option(path=True, default="$WORLDAAKIT_DATA/...")` and read them via `self.path("data")`: explicit user values take precedence over defaults, and missing paths raise an error naming the expected location. `$WORLDAAKIT_DATA` maps to `WORLDAAKIT_DATA` (or `--data-root`), and `$WORLDAAKIT_MODELS` maps to `WORLDAAKIT_MODELS`. Keep raw datasets read-only.
 - Option `scope` controls cache identity. By default, `cases` changes samples and recomputes everything downstream. `scope="evaluate"` (scoring settings) re-runs only scoring without regenerating predictions, and `scope="runtime"` (ports, memory utilization, etc.) affects placement or speed only and does not enter cache identity. Judge options affect only the evaluation stage.
 - Common options (`environment`, `gpu`, `limit`, timeouts, concurrency) are declared by the framework and should not be duplicated.
+- Use `Option(str, choices=("full", "small"))` for allowed values and `Option(int, minimum=1, maximum=100)` for inclusive integer bounds.
 - `runtime = Runtime(...)` describes the **scoring** environment (conda env, binaries, data assets), using the same schema as in [Adding a Model](adding-a-model.md#isolated-environments-and-multi-gpu). Judge checkpoints and environments are declared by the judge itself. `cases()` checks the files it reads directly so scoring-only nodes do not need raw input datasets.
 
 ## Isolated Environments for Official Harnesses

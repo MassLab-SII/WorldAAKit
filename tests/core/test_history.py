@@ -432,6 +432,30 @@ class HistoryTest(unittest.TestCase):
             list(pool.map(lambda i: write_json(path, {"writer": i}), range(30)))
         self.assertIn(json.loads(path.read_text())["writer"], range(30))
 
+    def test_different_suite_cell_label_requires_explicit_replay(self):
+        output = self.root.resolve() / "outputs"
+        archive = output / "archive"
+        record = archive / "cells" / "former-model--former-bench"
+        previous = EvaluationRunner(model="mock", benchmark="mock", output_dir=output, record_dir=record)
+        self.assertTrue(previous.run()["success"])
+        old = {"model": {"id": "former-model"}, "benchmark": {"id": "former-bench"}}
+        (archive / "config.json").write_text(json.dumps({"config": {"runs": [old]}}))
+
+        pair = SuiteRun(SuiteModel("mock"), SuiteBenchmark("mock"))
+        config = SuiteConfig("current", (pair,), output)
+        fresh = SuiteRunner(config).run()["cells"][0]
+        self.assertEqual(fresh["stages"]["predict"]["status"], "completed")
+        resumed = SuiteRunner(config).run()["cells"][0]
+        self.assertEqual(resumed["stages"]["predict"]["status"], "cached")
+        self.assertEqual(resumed["stages"]["predict"]["cache"]["source_run"], fresh["run_dir"])
+
+        replay = SuiteRunner(config, predictions_from=record, reuse_results=False).run()["cells"][0]
+        for stage in ("cases", "predict"):
+            self.assertEqual(replay["stages"][stage]["status"], "cached")
+            self.assertEqual(Path(replay["stages"][stage]["cache"]["source_run"]), record)
+        self.assertEqual(replay["stages"]["evaluate"]["status"], "completed")
+        self.assertEqual(replay["metrics"], fresh["metrics"])
+
     def test_suite_reorder_and_addition_preserve_other_results(self):
         def entry(seed):
             return SuiteRun(

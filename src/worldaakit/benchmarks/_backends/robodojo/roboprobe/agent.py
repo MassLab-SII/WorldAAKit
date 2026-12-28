@@ -22,6 +22,7 @@ import time
 # reasoning, at most 8192 output tokens and 100 completions per episode.
 PARAMETERS = {"parallel_tool_calls": False, "reasoning_effort": "medium", "max_tokens": 8192}
 BUDGET = 100
+EXECUTION_PROFILES = ("reference", "bounded_joint_path_v1", "diagnostic_half_step")
 
 
 def canonical(value):
@@ -156,6 +157,9 @@ def eval_one_episode(task_env, model_client, config_path):
     from XPolicyLab.policy.RoboDojo_Agent_L3_Inspect_EEF.docs import eef_docs_from_joint_docs
     from XPolicyLab.policy.RoboDojo_Agent_L3_Inspect_EEF.policy import EefAgentPolicy
     config = json.loads(Path(config_path).read_text())
+    profile = config.get("execution_profile", "reference")
+    if profile not in EXECUTION_PROFILES:
+        raise ValueError(f"Unknown RoboProbe execution_profile: {profile!r}")
     # The scaffold's planner registry names the provider it reports; its completions come from
     # the client below.
     common.PLANNERS["worldaakit-channel"] = common.Planner(
@@ -189,9 +193,9 @@ def eval_one_episode(task_env, model_client, config_path):
         else:
             client = ChannelToolClient(config["policy"], Path(config["trace_dir"]) / f"api-layout-{initial}")
         policy_class = EefAgentPolicy
-        if config.get("execution_profile") in ("bounded_joint_path_v1", "diagnostic_half_step"):
+        if profile != "reference":
             from .tracking import bounded_policy
-            slow = config.get("execution_profile") == "diagnostic_half_step"
+            slow = profile == "diagnostic_half_step"
             if slow and not config.get("diagnostic_programs"):
                 raise ValueError("half-step profile is diagnostic only")
             policy_class = bounded_policy(EefAgentPolicy, step_scale=0.5 if slow else 1.0)

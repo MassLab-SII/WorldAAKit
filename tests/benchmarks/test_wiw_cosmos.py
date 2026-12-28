@@ -10,9 +10,9 @@ from types import ModuleType, SimpleNamespace
 import pytest
 
 from worldaakit._engine.planner import bind
+from worldaakit.benchmarks.world_in_world_aeqa import CosmosWorldInWorldAEQA
+from worldaakit.benchmarks.world_in_world_ar import CosmosWorldInWorldAR
 from worldaakit.benchmarks.world_in_world import (
-    CosmosWorldInWorldAEQA,
-    CosmosWorldInWorldAR,
     CosmosWorldInWorldIGNav,
     CosmosWorldInWorldManipulation,
 )
@@ -115,7 +115,7 @@ def test_cosmos_manip_solver_seam_emits_historical_control_dicts():
 def test_cosmos_manipulation_is_an_i2v_benchmark_and_bounds_native_episode_pairs():
     benchmark = CosmosWorldInWorldManipulation({
         "eval_sets": ["push_buttons"], "selected_episodes": {"push_buttons": [[0, 0], [1, 0], [2, 0], [3, 0]]},
-        "solver_env": "vlm-igenex", "model_name": "Qwen/Qwen2.5-VL-72B-Instruct-AWQ",
+        "solver_env": "vlm-igenex", "planner_model": "Qwen/Qwen2.5-VL-72B-Instruct-AWQ",
         "vllm_hosts": ["localhost:8000"],
     })
     assert bind(Cosmos3SuperImage2Video.spec(), benchmark.spec()).endpoint == "i2v"
@@ -137,7 +137,7 @@ def test_manipulation_links_external_rlbench_data_into_private_source_view(tmp_p
         "eval_sets": ["push_buttons"],
         "manip_data": str(data_root),
         "selected_episodes": {"push_buttons": [[0, 0], [1, 0], [2, 0], [3, 0]]},
-        "solver_env": "vlm-igenex", "model_name": "Qwen/Qwen2.5-VL-72B-Instruct-AWQ",
+        "solver_env": "vlm-igenex", "planner_model": "Qwen/Qwen2.5-VL-72B-Instruct-AWQ",
         "vllm_hosts": ["localhost:8000"],
     })
 

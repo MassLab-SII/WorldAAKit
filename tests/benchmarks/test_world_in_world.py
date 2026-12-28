@@ -16,8 +16,10 @@ from unittest.mock import patch
 from worldaakit import Artifact, ArtifactBundle, ModelAdapter
 from worldaakit._engine.planner import Binding, Planner
 from worldaakit.benchmarks._backends.world_in_world import bridge, results
+from worldaakit.benchmarks.world_in_world_aeqa import WorldInWorldAEQA
+from worldaakit.benchmarks.world_in_world_ar import WorldInWorldAR
 from worldaakit.benchmarks.world_in_world import (
-    PIN, WORLD_MODEL_NAME, CosmosWorldInWorldManipulation, WorldInWorldAEQA, WorldInWorldAR,
+    PIN, WORLD_MODEL_NAME, CosmosWorldInWorldManipulation,
     WorldInWorldIGNav, WorldInWorldManipulation,
 )
 from worldaakit.contracts import Endpoint
@@ -541,6 +543,9 @@ class WorldInWorldTest(unittest.TestCase):
         benchmark = WorldInWorldManipulation({**RUNTIME, "eval_sets": ["push_buttons", "stack_cups"],
                                               "simulator_root": "/opt/CoppeliaSim", "limit": 8})
         self.assertEqual(benchmark.test_options({"eval_sets": ["push_buttons"]}), {"eval_sets": ["push_buttons"]})
+        self.assertEqual(benchmark.test_options({"limit": "12"}), {"limit": 12})
+        with self.assertRaisesRegex(ValueError, "limit"):
+            benchmark.test_options({"limit": 0})
         case = next(benchmark.cases(None))
         self.assertEqual(case.id, "manipulation-push_buttons+stack_cups")
         argv = benchmark.solver_command(case, "exp", Path("/ws"), "127.0.0.1:7000")

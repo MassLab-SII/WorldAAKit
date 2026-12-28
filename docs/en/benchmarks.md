@@ -39,7 +39,7 @@ Official RBench scoring is run through a separate scoring entry point. See its d
 
 T1 benchmarks such as `physbench` use the unified `chat` protocol: local VLMs use their respective adapters, and `openai-chat` connects to OpenAI-compatible services for benchmarks matching its declared protocol flags. See [World Understanding](understanding.md) and the [PhysBench Guide](benchmarks/physbench.md) for compatible pairings and data preparation.
 
-`robodojo-roboprobe` fixes the agent scaffold and compares chat model behavior under that scaffold. The agent system, tools, and budgets affect results and should be recorded alongside the model.
+The `robodojo` chat route uses the pinned RoboProbe scaffold. Report the tools and call budget alongside the model.
 
 ## Embodied Policies
 

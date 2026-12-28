@@ -34,6 +34,11 @@ NVIDIA_SOURCE_THRESHOLDS = tuple(
     0.5 + index * ((0.95 - 0.5) / (NVIDIA_SOURCE_THRESHOLD_COUNT - 1))
     for index in range(NVIDIA_SOURCE_THRESHOLD_COUNT)
 )
+SCORE_PROTOCOLS = {
+    "nvidia_source_10pt_le": dict(thresholds=NVIDIA_SOURCE_THRESHOLDS, inclusive=True, source_distance=True),
+    "official_code_11pt_le": dict(thresholds=OFFICIAL_THRESHOLDS, inclusive=True),
+    "paper_formula_10pt_lt": dict(thresholds=PAPER_THRESHOLDS, inclusive=False),
+}
 
 
 class IntegrityError(ValueError):
@@ -105,28 +110,13 @@ def mra(
 def raw_score(
     question_type: str, prediction: Any, target: Any, protocol: str
 ) -> float:
+    if protocol not in SCORE_PROTOCOLS:
+        raise ValueError(f"unknown score protocol: {protocol}")
     if question_type in MCA_TYPES:
         return float(official_token(prediction).lower() == str(target).lower())
     if question_type not in NA_TYPES:
         raise ValueError(f"unknown question type: {question_type}")
-    if protocol == "nvidia_source_10pt_le":
-        return mra(prediction, target, thresholds=NVIDIA_SOURCE_THRESHOLDS,
-                   inclusive=True, source_distance=True)
-    if protocol == "official_code_11pt_le":
-        return mra(
-            prediction,
-            target,
-            thresholds=OFFICIAL_THRESHOLDS,
-            inclusive=True,
-        )
-    if protocol == "paper_formula_10pt_lt":
-        return mra(
-            prediction,
-            target,
-            thresholds=PAPER_THRESHOLDS,
-            inclusive=False,
-        )
-    raise ValueError(f"unknown score protocol: {protocol}")
+    return mra(prediction, target, **SCORE_PROTOCOLS[protocol])
 
 
 def validate_membership(

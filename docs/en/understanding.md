@@ -71,7 +71,7 @@ name: cv-bench-api
 output_dir: ./outputs/cv-bench-api
 models:
   - id: openai-chat
-    endpoint: default
+    endpoint: chat
     options:
       base_url: https://your-provider.example/v1
       model: your-vision-model

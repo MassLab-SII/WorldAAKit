@@ -95,8 +95,6 @@ class OpenWAMLibero(_OpenWAMPolicy):
 class OpenWAMRoboTwin(_OpenWAMPolicy):
     id = "openwam-alpha-robotwin"
     name = "OpenWAM-alpha RoboTwin"
-    aliases = dict.fromkeys(("openwam-alpha-robotwin-full", "openwam-alpha-robotwin-clean2random"), ROBOT_ROBOTWIN_EEF.name)
-    alias_options = {"openwam-alpha-robotwin-clean2random": {"checkpoint_file": "checkpoint_step_10740.safetensors"}}
     default_checkpoint_file = "checkpoint_step_118655.safetensors"
     endpoints = {"policy": ROBOT_ROBOTWIN_EEF.endpoint(constraints={"policy_rng": "per_call_seed"})}
     # 20-D end-effector actions mapped into the padded architecture.

@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, ClassVar, Iterable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, ClassVar, Iterable, Mapping, Sequence, TypeVar
 
 from .options import (
     BENCHMARK_SCOPES,
@@ -44,10 +44,6 @@ def _resolve_protocol(cls) -> None:
     """Let ``protocol`` be a shared ``protocols.Protocol``: its name, its ports unless declared
     (call protocols), and for a model its parameter schema, statefulness or service kind. The
     ``Protocol`` itself stays reachable as ``cls.shared_protocol``."""
-    if "id" in vars(cls):
-        for field in ("aliases", "alias_options"):
-            if field not in vars(cls):
-                setattr(cls, field, {})
     if "protocols" in cls.__dict__:
         values = cls.protocols
         if not values or len({p.name for p in values}) != len(values):
@@ -176,8 +172,6 @@ class ModelAdapter(ABC):
     _protocol_fields: ClassVar[Mapping[str, Any]] = {}
     shared_protocol: ClassVar[Protocol | None] = None
     protocols: ClassVar[tuple[Protocol, ...]] = ()
-    aliases: ClassVar[Mapping[str, str | None]] = {}
-    alias_options: ClassVar[Mapping[str, Mapping[str, Any]]] = {}
     bound_protocol: str | None = None
 
     @classmethod
@@ -412,6 +406,18 @@ class AsyncModelAdapter(ModelAdapter):
         del operation
 
 
+_Item = TypeVar("_Item")
+
+
+def _benchmark_options(options: Mapping[str, Any] | None) -> dict[str, Any]:
+    """Normalize decimal limits from environment substitutions before schema validation."""
+    values = dict(options or {})
+    limit = values.get("limit")
+    if isinstance(limit, str) and limit.isdecimal():
+        values["limit"] = int(limit)
+    return values
+
+
 class BenchmarkAdapter(ABC):
     """Simple benchmark integration: declare a protocol, cases and evaluator."""
 
@@ -423,8 +429,6 @@ class BenchmarkAdapter(ABC):
     protocol: ClassVar[str | Protocol] = ""
     shared_protocol: ClassVar[Protocol | None] = None
     protocols: ClassVar[tuple[Protocol, ...]] = ()
-    aliases: ClassVar[Mapping[str, str | None]] = {}
-    alias_options: ClassVar[Mapping[str, Mapping[str, Any]]] = {}
     bound_protocol: str | None = None
 
     @classmethod
@@ -460,7 +464,7 @@ class BenchmarkAdapter(ABC):
 
     def __init__(self, options: Mapping[str, Any] | None = None):
         self._path_roots = active_roots.get()
-        self.options = dict(options or {})
+        self.options = _benchmark_options(options)
         check_options(self.id or type(self).__name__, self.option_schema(), self.options)
 
     @classmethod
@@ -492,20 +496,19 @@ class BenchmarkAdapter(ABC):
         cls, options: Mapping[str, Any], *, sample_limit: int | None = 8
     ) -> dict[str, Any]:
         """Default test subset; adapters may preserve required scoring groups."""
-        selected = dict(options)
+        selected = _benchmark_options(options)
         limit = selected.get("limit")
-        if limit is not None:
-            if isinstance(limit, bool) or not str(limit).isdigit() or int(limit) < 1:
-                raise ValueError(
-                    f"{cls.id}: test mode requires a positive integer limit"
-                )
-            limit = int(limit)
-            selected["limit"] = limit
+        if "limit" in selected:
+            # Validate before clipping, even when the test subset would hide an invalid limit.
+            cls.option_schema()["limit"].validate(f"{cls.id}: option 'limit'", limit)
         if sample_limit is not None:
-            selected["limit"] = (
-                min(limit, sample_limit) if limit is not None else sample_limit
-            )
+            selected["limit"] = min(limit, sample_limit) if limit is not None else sample_limit
         return selected
+
+    def apply_limit(self, items: list[_Item]) -> list[_Item]:
+        """Take the requested prefix after validating and filtering the full selection."""
+        limit = self.options.get("limit")
+        return items if limit is None else items[:limit]
 
     @classmethod
     def spec(cls) -> BenchmarkSpec:
@@ -646,6 +649,9 @@ class BenchmarkAdapter(ABC):
         spec = self.spec()
         validate_artifacts(case.inputs, self._case_inputs(), owner=f"case[{case.id}].inputs")
         validate_artifacts(case.targets, spec.targets, owner=f"case[{case.id}].targets")
+
+    def validate_case_ids(self, ids: Sequence[str]) -> None:
+        """Check the ordered selection, including when reusing a prior case manifest."""
 
 
 __all__ = [

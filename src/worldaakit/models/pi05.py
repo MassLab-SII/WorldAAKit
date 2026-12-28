@@ -22,9 +22,6 @@ class Pi05(ModelAdapter):
     id = "pi05"
     name = "π0.5"
     tags = ("control", "closed-loop")
-    endpoint_aliases = {"policy": None}
-    aliases = {"pi05-libero": ROBOT_LIBERO_OSC_POSE.name, "pi05-robotwin": ROBOT_ROBOTWIN_JOINT.name,
-               "pi05-robodojo-sim10": ROBOT_ROBODOJO_JOINT.name}
     endpoints = {
         ROBOT_LIBERO_OSC_POSE.name: ROBOT_LIBERO_OSC_POSE.endpoint(constraints={"policy_rng": "jax_key_v1"}),
         ROBOT_ROBOTWIN_JOINT.name: ROBOT_ROBOTWIN_JOINT.endpoint(constraints={"policy_rng": "torch_rng_v1"}),

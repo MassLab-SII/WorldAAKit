@@ -21,7 +21,7 @@ from worldaakit.benchmarks._backends.robodojo.roboprobe import agent
 from worldaakit.benchmarks.robodojo import CHANNEL, CKPT_NAME, RoboDojo, RoboDojoRoboProbe
 from worldaakit.sources import MARKER
 
-MODEL = {"id": "pi05-robodojo-sim10", "version": "v", "options": {}, "content": {"weights": "w"}}
+MODEL = {"id": "pi05", "version": "v", "options": {}, "content": {"weights": "w"}}
 
 
 def observation(slot):

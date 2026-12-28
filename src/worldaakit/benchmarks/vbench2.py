@@ -195,8 +195,8 @@ class VBench2(BenchmarkAdapter):
         'instance_adapter': Option(path=True, default='$WORLDAAKIT_MODELS/VBench2/instance_anomaly_detector/model', scope='evaluate'),
         'instance_model_root': Option(path=True, default='$WORLDAAKIT_MODELS', scope='evaluate'),
         'instance_base': Option(path=True, scope='evaluate'),
-        'test_mode': Option(),
-        'test_diversity': Option(),
+        'test_mode': Option(bool, default=False),
+        'test_diversity': Option(bool, default=True),
         'samples_per_prompt': Option(),
         'diversity_samples_per_prompt': Option(),
         'seed': Option(),
@@ -316,13 +316,12 @@ class VBench2(BenchmarkAdapter):
                 and (item[2] == 0 or item[1]["dimension"] == ["Diversity"])
             ]
         limit = self.options.get("limit")
-        if limit is not None:
-            if self.options.get("test_mode") and int(limit) < len(selected):
-                raise ValueError(
-                    f"VBench2 test mode requires {len(selected)} videos to cover selected dimensions; "
-                    "remove or increase limit"
-                )
-            selected = selected[: int(limit)]
+        if self.options.get("test_mode") and limit is not None and limit < len(selected):
+            raise ValueError(
+                f"VBench2 test mode requires {len(selected)} videos to cover selected dimensions; "
+                "remove or increase limit"
+            )
+        selected = self.apply_limit(selected)
         diversity_counts = Counter(
             i for i, row, _, _ in selected if row["dimension"] == ["Diversity"]
         )

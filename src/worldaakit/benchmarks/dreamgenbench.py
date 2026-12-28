@@ -114,8 +114,7 @@ class DreamGenBench(ScoredBenchmark):
             raise ValueError(
                 f"expected {expected} DreamGen Bench prompts, found {len(rows)}"
             )
-        limit = self.options.get("limit")
-        return rows[: int(limit)] if limit is not None else rows
+        return self.apply_limit(rows)
 
     def cases(self, context):
         del context

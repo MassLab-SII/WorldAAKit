@@ -14,7 +14,7 @@ from .contracts import ArtifactBundle, Case, EvaluationResult, Plan, RuntimeSpec
 from .context import state_dir
 from ._engine.execution import ExecutionContext, ExecutionEngine
 from ._engine.handlers import builtin_handlers
-from ._engine.cache import StageHistory, case_file_digests, dated_directory, stage_contexts
+from ._engine.cache import StageHistory, case_file_digests, dated_directory, explicit_options, stage_contexts
 from .io import prediction_path, slugify, stable_hash, write_json
 from ._engine.invocation import (
     call,
@@ -259,53 +259,48 @@ class EvaluationRunner(LocalContext):
         self.registry = registry or default_registry()
         self.model_type = self.registry.model(model)
         benchmark_type = self.registry.benchmark(benchmark)
-        model_key, bench_key = model.strip().lower(), benchmark.strip().lower()
-        self.model_options = {**self.model_type.alias_options.get(model_key, {}), **(model_options or {})}
-        self.benchmark_options = {**benchmark_type.alias_options.get(bench_key, {}), **(benchmark_options or {})}
+        self.model_options = dict(model_options or {})
+        self.benchmark_options = dict(benchmark_options or {})
         self.parameters = dict(parameters or {})
         self._reject_secrets(self.model_options, self.parameters, self.benchmark_options)
         self.model_spec = self.model_type.spec()
         self.benchmark_spec = benchmark_type.spec_for_options(self.benchmark_options)
         self.display_name = display_name
-        endpoint = getattr(self.model_type, "endpoint_aliases", {}).get(endpoint, endpoint)
         self.endpoint_id = endpoint
-        aliases = {value for value in (self.model_type.aliases.get(model_key), benchmark_type.aliases.get(bench_key),
-                                       protocol) if value}
-        if len(aliases) > 1:
-            raise ValueError(f"conflicting protocol selections: {sorted(aliases)}")
-        self.protocol = next(iter(aliases), None)
+        self.protocol = protocol
         self.match = Planner().plan(self.model_spec, self.benchmark_spec, protocol=self.protocol,
                                     endpoint=endpoint, parameters=self.parameters)
-        if self.match.binding:
-            self.protocol = self.match.binding.protocol
-            self.model_type = self.model_type.implementation_for(self.protocol)
-            benchmark_type = benchmark_type.implementation_for(self.protocol)
-            self.benchmark_spec = self.benchmark_spec.for_protocol(self.protocol)
         self.predictions_from = (
             Path(predictions_from).expanduser().resolve() if predictions_from is not None else None
         )
         if self.predictions_from is not None and not self.predictions_from.is_dir():
             raise FileNotFoundError(f"predictions_from is not a directory: {self.predictions_from}")
-        # A model served by `worldaakit serve` keeps its contract and cache identity.
-        implementation = self.model_type
-        if self.model_options.get("endpoint_url"):
-            from .api.remote import RemoteModel
+        # Unmatched matrix cells have no route whose options could be validated.
+        self.model: ModelAdapter | None = None
+        self.benchmark: BenchmarkAdapter | None = None
+        configured = self.benchmark_options
+        if self.match.binding:
+            self.protocol = self.match.binding.protocol
+            self.model_type = self.model_type.implementation_for(self.protocol)
+            benchmark_type = benchmark_type.implementation_for(self.protocol)
+            self.benchmark_spec = self.benchmark_spec.for_protocol(self.protocol)
+            self.benchmark = benchmark_type(self.benchmark_options)
+            self.benchmark.bound_protocol = self.protocol
+            configured = explicit_options(self.benchmark, self.benchmark_options)
+            if self.predictions_from is None:
+                implementation = self.model_type
+                if self.model_options.get("endpoint_url"):
+                    from .api.remote import RemoteModel
 
-            implementation = RemoteModel.of(self.model_type)
-        # Scoring recorded predictions never constructs, prepares or starts the model.
-        self.model: ModelAdapter | None = (
-            None if self.predictions_from else implementation(self.model_options)
-        )
-        self.benchmark: BenchmarkAdapter = benchmark_type(self.benchmark_options)
-        self.benchmark.bound_protocol = self.protocol
-        if self.model:
-            self.model.bound_protocol = self.protocol
+                    implementation = RemoteModel.of(self.model_type)
+                self.model = implementation(self.model_options)
+                self.model.bound_protocol = self.protocol
         self.stop_after = stop_after
         identity = {
             "model": self.model_spec.to_dict(),
             "benchmark": self.benchmark_spec.to_dict(),
             "model_options": self.model_options,
-            "benchmark_options": self.benchmark_options,
+            "benchmark_options": configured,
             "parameters": self.parameters,
             "endpoint": endpoint,
             "protocol": self.protocol,
@@ -609,6 +604,9 @@ class EvaluationRunner(LocalContext):
             plan=decision.plan,
             run_dir=self.run_dir,
             handlers=self._handlers(),
+            validators={"core.cases": lambda artifact, _: self.benchmark.validate_case_ids(
+                [row["id"] for row in artifact.data]
+            )},
             services=services,
             evidence=evidence,
             fingerprint=stable_hash(provenance),

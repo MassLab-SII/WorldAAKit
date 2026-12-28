@@ -30,10 +30,7 @@ class MockBenchmark(BenchmarkAdapter):
                 {"id": "world", "prompt": "world", "answer": "world"},
             ]
         )
-        limit = self.options.get("limit")
-        if limit is not None:
-            rows = rows[: int(limit)]
-        for row in rows:
+        for row in self.apply_limit(rows):
             yield self.case(
                 str(row["id"]),
                 inputs={"prompt": row["prompt"]},

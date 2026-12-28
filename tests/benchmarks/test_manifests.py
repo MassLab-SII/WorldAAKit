@@ -206,6 +206,44 @@ def test_pio_rejects_unknown_bbox_output_space():
         Pio({"bbox_output_space": "pixel"})
 
 
+@pytest.mark.parametrize(("name", "key"), [
+    ("cv-bench", "choice_score_protocol"),
+    ("embspatial-bench", "choice_score_protocol"),
+    ("mmsi-bench", "mmsi_score_protocol"),
+    ("vsi-bench", "vsi_score_protocol"),
+    ("vlabench-static", "scoring_protocol"),
+])
+def test_score_protocol_checked_before_inference(name, key):
+    cls = Registry.discover(strict=True).benchmark(name)
+    with pytest.raises(ValueError, match=key):
+        cls({key: "typo"})
+    option = cls.option_schema()[key]
+    assert option.scope == "evaluate"
+    for choice in option.choices:
+        assert cls({key: choice}).option(key) == choice
+
+
+def test_mmsi_extraction_requires_a_protocol_and_preserves_historical_scoring():
+    from worldaakit.benchmarks._backends.mmsi_bench.mmsi_utils import extract
+
+    with pytest.raises(TypeError):
+        extract("A. {B}")
+    assert extract("A. {B}", "author_regex_v2") == "B"
+    assert extract("A. {B}", "legacy_author_regex_v1") == "A"
+
+
+def test_vsi_multiple_choice_also_rejects_invalid_protocol():
+    from worldaakit.benchmarks._backends.vsi_bench.vsi_scoring import raw_score
+
+    with pytest.raises(ValueError, match="protocol"):
+        raw_score("route_planning", "A", "A", "typo")
+    for protocol, expected in (("nvidia_source_10pt_le", 1 / 10),
+                               ("official_code_11pt_le", 1 / 11),
+                               ("paper_formula_10pt_lt", 0)):
+        assert raw_score("object_counting", "5", 10, protocol) == expected
+        assert raw_score("route_planning", "A", "A", protocol) == 1
+
+
 @pytest.mark.parametrize(
     ("space", "raw"),
     [

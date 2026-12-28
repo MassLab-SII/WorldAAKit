@@ -90,21 +90,40 @@ def test_string_declarations_must_satisfy_shared_contract_in_either_order(legacy
         second[0](second[1], source="plugin")
 
 
-def test_legacy_ids_and_service_select_the_same_backend_and_runtime(tmp_path):
+def test_service_uses_explicit_protocol_for_multi_route_model(tmp_path):
     from worldaakit.api.server import ModelService
 
-    service = ModelService("pi05-robotwin", {"checkpoint": "/user/weights"}, output_dir=tmp_path)
+    service = ModelService("pi05", {"checkpoint": "/user/weights"}, protocol="robot.robotwin.joint",
+                           output_dir=tmp_path)
     assert service.info()["bound_protocol"] == "robot.robotwin.joint"
     assert service.info()["identity"]["id"] == "pi05"
     assert service.model.bound_protocol == service.context.protocol
-    with pytest.raises(ValueError, match="incompatible"):
-        ModelService("pi05-robotwin", output_dir=tmp_path, protocol="robot.libero.osc_pose")
+    with pytest.raises(ValueError, match="--protocol"):
+        ModelService("pi05", output_dir=tmp_path)
+    with pytest.raises(ValueError, match="offers"):
+        ModelService("pi05", output_dir=tmp_path, protocol="chat")
+
+
+def test_only_registered_ids_and_declared_endpoints_are_accepted(tmp_path):
+    registry = Registry.discover(strict=True)
+    for name in ("pi05-robotwin", "openwam-alpha-robotwin-clean2random"):
+        with pytest.raises(KeyError, match="unknown model"):
+            registry.model(name)
+    for name in ("libero-unified", "libero-unified-rot6d-step", "robodojo-roboprobe"):
+        with pytest.raises(KeyError, match="unknown benchmark"):
+            registry.benchmark(name)
+    for endpoint in ("default", "interleaved"):
+        runner = EvaluationRunner(model="openai-chat", benchmark="cv-bench", endpoint=endpoint,
+                                  model_options={"model": "fixture", "base_url": "http://localhost:8000/v1"},
+                                  benchmark_options={"prompt_style": "benchmark-v2"},
+                                  registry=registry, output_dir=tmp_path)
+        assert runner.match.status == "not_applicable"
+        assert "unknown endpoint" in " ".join(runner.match.reasons)
 
 
 def test_libero_accepts_osc_joints_and_chat_models():
     registry = Registry.discover(strict=True)
     bench = registry.benchmark("libero")
-    assert bench is registry.benchmark("libero-unified")
     assert bind(registry.model("pi05").spec(), bench.spec()).protocol == "robot.libero.osc_pose"
     assert bind(registry.model("internw0-delta").spec(), bench.spec()).protocol == "robot.libero.osc_pose_joints"
     assert bind(registry.model("hf-chat").spec(), bench.spec()).protocol == "chat"
@@ -117,12 +136,20 @@ def test_robodojo_accepts_different_controllers_and_blocks_unimplemented_tools()
     registry = Registry.discover(strict=True)
     bench = registry.benchmark("robodojo").spec()
     model = registry.model("pi05")
-    assert model is registry.model("pi05-robodojo-sim10")
     assert bind(model.spec(), bench).protocol == "robot.robodojo.joint"
     assert bind(registry.model("openwam-alpha-robodojo").spec(), bench).protocol == "robot.robodojo.eef"
     assert bind(registry.model("openai-chat").spec(), bench).protocol == "chat"
     with pytest.raises(ValueError, match="tools"):
         bind(registry.model("hf-chat").spec(), bench)
+
+
+@pytest.mark.parametrize(("benchmark", "key", "value"), [
+    ("robodojo", "roboprobe_source", "/reference"),
+    ("libero", "max_calls", 5),
+])
+def test_bound_policy_routes_still_reject_chat_options(benchmark, key, value, tmp_path):
+    with pytest.raises(ValueError, match=key):
+        EvaluationRunner(model="pi05", benchmark=benchmark, benchmark_options={key: value}, output_dir=tmp_path)
 
 
 def test_robodojo_slot_order_and_nonempty_action_fields():

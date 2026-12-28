@@ -80,7 +80,6 @@ class _Cosmos3Policy(ModelAdapter):
     """Common pieces: the bound backend's runtime with the optional library path."""
 
     tags = ("control", "closed-loop")
-    endpoint_aliases = {"policy": None}
 
     def runtime_for_run(self):
         runtime = self.runtime

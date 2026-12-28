@@ -87,8 +87,6 @@ class _WorldInWorld(BenchmarkAdapter):
         for value in self.options.get("solver_args", ()):
             if str(value).split("=", 1)[0] in self.reserved_solver_args:
                 raise ValueError(f"{self.id}: solver_args cannot set {value!r}; it is a benchmark option")
-        if self.options.get("limit") is not None:
-            positive_int(self.options["limit"], "limit")
         size = self.options.get("frame_size", FRAME_SIZE)
         if (not isinstance(size, (list, tuple)) or len(size) != 2
                 or any(type(value) is not int or value < 16 for value in size)):

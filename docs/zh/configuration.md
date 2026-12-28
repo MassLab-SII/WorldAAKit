@@ -1,7 +1,6 @@
 # Suite 与配置
 
-Suite 是一份 YAML，描述模型、Benchmark、输入根目录和输出目录。
-它由 `load_suite()` 读取，再展开为若干独立评测组合。命令行选项与 YAML 的完整例子见下文。
+一份 suite YAML 定义要评测的模型与 Benchmark 组合，以及数据、权重和结果目录。
 
 ## 三类值分别放在哪里
 
@@ -11,8 +10,7 @@ Suite 是一份 YAML，描述模型、Benchmark、输入根目录和输出目录
 | Benchmark 配置 | `--benchmark-option KEY=VALUE` | `benchmark.options` | data、split、limit、judge、tasks |
 | 逐请求参数 | `--parameter KEY=VALUE` | `model.parameters` | seed、steps、fps、temperature |
 
-每个 adapter 接受的选项由 `Option` 声明。未知选项会被拒绝，逐请求参数由 endpoint 的 schema 校验。
-用 `worldaakit catalog show --model ID` / `--benchmark ID` 查看实际可配置项，端点的 `parameters` 查看生成参数。
+用 `worldaakit catalog show --model ID` 或 `worldaakit catalog show --benchmark ID` 查看可用选项。生成参数见模型端点的 `parameters`。未知选项会报错。
 
 ```bash
 worldaakit run --model wan2.2-ti2v-5b \
@@ -22,9 +20,7 @@ worldaakit run --model wan2.2-ti2v-5b \
   --parameter seed=42 --parameter frames=121 --parameter fps=24
 ```
 
-CLI 的 `KEY=VALUE` 使用 YAML 解析：`42` 是整数，`true` 是布尔值，`[0,1]` 是列表，`null` 是空值。
-包含 shell 特殊字符或需要明确字符串类型时，在 shell 外层用单引号，内部使用 YAML 字符串引号，
-例如 `--model-option 'prefix="answer:"'`。
+CLI 的 `KEY=VALUE` 按 YAML 解析。布尔值写作 `true` 或 `false`，加引号后会变成字符串。含特殊字符的字符串可写成 `--model-option 'prefix="answer:"'`。
 
 ## 矩阵写法：models × benchmarks
 
@@ -81,7 +77,7 @@ runs:
 ```
 
 每份 suite 选择一种形式：`runs` 或 `models` 与 `benchmarks` 构成的矩阵。配置同时声明两种形式、使用未知字段或重复键都会报错。
-推荐把选项放在 `model.options`、`model.parameters` 或 `benchmark.options`。已有 `runs` 的某一侧使用字符串 ID 时仍支持该侧的扁平字段，例如 `model: mock` 搭配 `model_options: {prefix: X}`。将该侧展开为映射后，字段也要移入映射内。
+在 `model` 或 `benchmark` 下填写各自的选项。无需配置时可直接写 ID，如 `model: mock`。
 
 ## 顶层字段
 
@@ -94,8 +90,7 @@ runs:
 | `models`、`benchmarks` | 空 | 矩阵两侧，至少产生一个组合 |
 | `runs` | 空 | 显式组合列表 |
 
-`--test` 通过 CLI 启用，加载器不会把 YAML 中的 `test_mode: true` 当作启用开关。
-CLI 的 `--data-root` / `--models-root` 覆盖同名 suite 字段，再传入执行进程。
+调试时在命令行加 `--test`，YAML 顶层不支持 `test_mode`。要限制评测数量，在 `benchmark.options` 中设置正整数 `limit`。
 
 ## 路径与变量展开
 
@@ -108,7 +103,7 @@ WORLDAAKIT_MODELS=/mnt/shared/checkpoints
 
 `.env` 是键值文件。`$(pwd)` 不会执行，`${PWD}` 在存在时引用启动进程的工作目录。要表达“这个 .env 旁边”，直接写 `./`。在 shell 中可用 `worldaakit paths data` 和 `worldaakit paths models` 查看生效的绝对路径，也可用 `export WORLDAAKIT_MODELS="$(worldaakit paths models)"` 将同一路径传给 `hf download`。
 
-根目录优先级为 CLI > suite 显式根目录 > shell > `.env` > 当前工作目录下的默认目录。`$WORLDAAKIT_DATA`、`$WORLDAAKIT_MODELS` 也可作为插件默认路径的前缀，指向本次运行最终选定的根。历史 YAML 中的 `$DATA`、`$MODELS` 继续兼容。指定某项资产时，可直接覆盖该 adapter 的 `data`、`checkpoint` 等选项。
+根目录优先级为 CLI > suite > shell > `.env` > 当前工作目录下的默认目录。用 `$WORLDAAKIT_DATA` 和 `$WORLDAAKIT_MODELS` 引用生效的根目录。
 
 | 写法 | 解释 |
 |---|---|

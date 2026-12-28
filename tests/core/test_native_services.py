@@ -156,6 +156,18 @@ class NativeServiceTests(unittest.TestCase):
             self.assertTrue(service["url"].startswith("http://127.0.0.1:"))
             self.assertEqual(service["model"]["id"], Policy.id)
 
+    def test_legacy_full_task_cache_cannot_bypass_limit(self):
+        # Simulate a record produced when limit was accepted but the harness ignored it.
+        with patch.object(Benchmark, "selected_tasks", return_value=TASKS):
+            old = self.runner(limit=1).run()
+        self.assertTrue(old["success"])
+        self.assertEqual(old["stages"]["cases"]["data"]["case_count"], 2)
+        limited = self.runner(limit=1).run()
+        self.assertTrue(limited["success"])
+        self.assertEqual(limited["stages"]["cases"]["data"]["case_count"], 1)
+        self.assertEqual(limited["stages"]["cases"]["status"], "completed")
+        self.assertEqual(self.runner(limit=1).run()["stages"]["cases"]["status"], "cached")
+
     def test_a_finished_harness_stage_is_reused(self):
         # The audited worker call's import record names its job file; the job file must not name
         # the record back, or the stage could never be materialized from the cache.

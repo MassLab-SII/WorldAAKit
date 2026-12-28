@@ -91,7 +91,6 @@ class Registry:
     def __init__(self) -> None:
         self._models: dict[str, AdapterRecord] = {}
         self._benchmarks: dict[str, AdapterRecord] = {}
-        self._aliases = {"model": {}, "benchmark": {}}
         self._protocols: dict[str, Protocol] = {}
         self._untyped = {}  # Legacy string declarations awaiting a shared definition.
         self.issues: list[DiscoveryIssue] = []
@@ -121,12 +120,8 @@ class Registry:
         spec = adapter.spec()
         item_id = spec.id
         key = self._key(item_id)
-        aliases = self._aliases[kind]
-        names = [key, *(self._key(name) for name in adapter.aliases)]
-        for name in names:
-            if name in target or name in aliases or names.count(name) > 1:
-                prior = target.get(aliases.get(name, name))
-                raise RegistryConflictError(f"duplicate {kind} id {name!r}: {prior.source if prior else source} and {source}")
+        if key in target:
+            raise RegistryConflictError(f"duplicate {kind} id {key!r}: {target[key].source} and {source}")
         declarations = (*adapter.protocols, adapter.shared_protocol)
         if kind == "model":
             declarations += tuple(getattr(e, "definition", e) for e in adapter.endpoints.values())
@@ -164,7 +159,6 @@ class Registry:
             self._untyped.setdefault(route.protocol, []).append((route, model))
         self._protocols.update(definitions)
         target[key] = AdapterRecord(adapter=adapter, source=source)
-        aliases.update({name: key for name in names[1:]})
 
     def register_model(self, adapter: type[ModelAdapter], *, source: str) -> None:
         self._register(adapter, source=source)
@@ -177,7 +171,7 @@ class Registry:
     def model(self, item_id: str) -> type[ModelAdapter]:
         key = self._key(item_id)
         try:
-            return self._models[self._aliases["model"].get(key, key)].adapter  # type: ignore[return-value]
+            return self._models[key].adapter  # type: ignore[return-value]
         except KeyError as error:
             raise KeyError(
                 f"unknown model {item_id!r}; available: "
@@ -187,7 +181,7 @@ class Registry:
     def benchmark(self, item_id: str) -> type[BenchmarkAdapter]:
         key = self._key(item_id)
         try:
-            return self._benchmarks[self._aliases["benchmark"].get(key, key)].adapter  # type: ignore[return-value]
+            return self._benchmarks[key].adapter  # type: ignore[return-value]
         except KeyError as error:
             raise KeyError(
                 f"unknown benchmark {item_id!r}; available: "
@@ -197,7 +191,7 @@ class Registry:
     def source(self, kind: str, item_id: str) -> str:
         records = self._models if kind == "model" else self._benchmarks
         key = self._key(item_id)
-        return records[self._aliases[kind].get(key, key)].source
+        return records[key].source
 
     def model_ids(self) -> tuple[str, ...]:
         return tuple(sorted(self._models))

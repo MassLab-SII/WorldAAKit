@@ -30,8 +30,9 @@ worldaakit suite doctor --config my-libero.yaml
 worldaakit suite run    --config my-libero.yaml
 ```
 
-首次接入在自己的配置副本中限定 `tasks`（如 `[libero_spatial/0]`）并设 `episodes: 1`，它只验证端到端链路，
-结果标为 diagnostic。任务 ID 为 `<suite>/<从 0 开始的序号>`。
+LIBERO、RoboTwin 2.0 和 RoboDojo 按 `tasks` 顺序（默认官方顺序）取前 `limit` 个任务批次。`--test` 最多取 8 批，较小的 `limit` 仍生效。每批回合数由 `episodes` 控制。
+
+首次试跑 LIBERO，可设 `tasks: [libero_spatial/0]` 和 `episodes: 1`，只跑首个任务的一个回合。任务 ID 格式为 `<suite>/<从 0 开始的序号>`。
 
 - 固定源码由使用它的插件在 `Runtime.sources` 里声明（url、完整 commit、子模块、补丁，补丁随插件放在
   `_backends/<name>/patches/`，汇总见[内置模型与 benchmark](catalog.md#setup-自动拉取的固定源)）。两侧需要同一仓库时
@@ -44,7 +45,7 @@ worldaakit suite run    --config my-libero.yaml
 - RoboTwin 2.0 可用 `curobo_overlay` 指向与当前 PyTorch/CUDA、GPU 架构匹配的独立
   cuRobo 构建目录，目录中须有 `curobo/` 和 `build-manifest.json`。setup 检查导入来源，原环境无需覆盖。
 - 数据与权重默认在 `$WORLDAAKIT_DATA`、`$WORLDAAKIT_MODELS` 下（LIBERO 资产为 `$WORLDAAKIT_DATA/libero-unified`），也可显式配置。
-- 每个任务是一个 episode，在 lane 上执行：benchmark 选项 `gpus` 与 `per_gpu` 展开为按 GPU 固定的 lane
+- 每个任务批次在一个 lane 上执行。用 `gpus` 与 `per_gpu` 分配绑定到 GPU 的 lane
   （或直接写 `lanes: [{gpu: 0}, {gpu: 1}]`）。Cosmos3 系列的官方客户端不支持并行槽位。
 - 官方 harness 的运行期选项 `start_stagger_seconds`（默认 0）让同一进程的各 lane 依次启动原生任务，两次启动
   至少间隔这么多秒，等待不计入任务时限。多个 lane 同时放行（例如共用一次模型加载）时，同一秒初始化的仿真
@@ -59,7 +60,7 @@ worldaakit suite run    --config my-libero.yaml
 
 ## LIBERO 评测口径
 
-`libero`（别名 `libero-unified`）使用统一的物理栈与评测口径，实际运行参数记录在每个结果的 `metadata.evaluation_profile` 中：
+`libero` 使用统一的物理栈与评测口径，实际运行参数记录在每个结果的 `metadata.evaluation_profile` 中：
 
 | 路线 | 默认 seed | 默认静置步数 | 默认重规划 | 默认步数上限 | 可配选项 |
 |---|---|---|---|---|---|
@@ -144,11 +145,11 @@ Super 由框架的 `torchrun` 模型会话启动两个进程，各进程都执�
   `torch_rng_v1`）采样流跨 episode 延续，与每任务一个策略服务相同，续跑与重试经 `sampling_state` 恢复。
 - RoboTwin 的 `task_config` 只能为 `demo_clean` 或 `demo_randomized`。
 - RoboDojo 需要 Isaac Sim 5.1，接受 EULA 后显式设置 `accept_isaac_eula: true`。两个 profile 共用任务、仿真、恢复与评分：
-  - `robodojo`：仿真进程运行 RoboDojo 的评测客户端和本 benchmark 安装的 XPolicyLab deploy 循环（与 OpenWAM、Pi_05
+  - **动作策略**：仿真进程运行 RoboDojo 的评测客户端和本 benchmark 安装的 XPolicyLab deploy 循环（与 OpenWAM、Pi_05
     官方循环逐行相同）。XPolicyLab 的 websocket 客户端换成通道客户端，每次 `get_action_batch` 是一次统一调用。模型在自己的
     会话里运行策略包的 `Model`（只收到自己的 deploy 键和 `arx_x5` 本体，不收到 RoboDojo 的任务键）。端点约束 `batch`
     决定逐环境还是批量，`policy_rng` 可恢复时采样流跨环境 reset 延续。
-  - `robodojo-roboprobe`：固定版本的 RoboProbe EEF scaffold（智能体、工具与规划器，经清单逐字节核对）在仿真进程运行，
+  - **对话模型（`chat`）**：固定版本的 RoboProbe EEF scaffold（智能体、工具与规划器，经清单逐字节核对）在仿真进程运行，
     一个原生环境、关节轨道、每次采样前渲染两次（RoboDojo e363e26）。它的每次补全是对 lane 模型的一次 `CHAT` 调用，结果同时
     记录模型身份与 scaffold 身份。可见reasoning字段仅作记录，不作为额外通过门槛，不补造回复缺失的字段，唯一例外：既无 `content` 也无工具调用（只有推理）的回复，会作为空的 assistant 消息交给 scaffold，由它的有限修复处理，响应记录保留原始回复并标注 `empty_reply_normalized`。工具解析与成败仍由原生scaffold决定，原生任务一发布 `success` 回合即结束。模型侧的 provider 设置（如 `extra_body` 中的 `chat_template_kwargs`、`request_profile`、`max_retries: 0`）是模型选项。
   两个 profile 的 `rigidhierarchy1` 版本在 `RigidObject` 创建外层刚体前，移除其子节点重复的
@@ -240,8 +241,7 @@ RoboDojo 未启用 `batch_cache_dir` 时，仿真命令正常返回后还会在 
 - 成功任务按缓存规则复用。并行槽位的任务完成记录单独保存，失败后只重跑未完成的任务。
 - RoboDojo、OpenWAM 等支持 episode 级续跑：设置 `episode_cache_dir` 后，每个完成前缀绑定
   代码、模型服务、协议、导入证据与 RNG 状态，恢复只跳过已验证的完整 episode。
-- `robodojo-roboprobe` 不支持 `batch_cache_dir`：固定 scaffold 的聊天请求不设置逐次 seed，外部服务也未暴露
-  可恢复的采样状态。新建 scaffold 不能还原服务 RNG。保留已完成任务，未完成任务从新的 episode 开始。
+- `robodojo` 的 `chat` 路线无法恢复服务端采样状态，因此不支持 `batch_cache_dir`。续跑时保留已完成任务，未完成任务从头开始。
 - 三种续跑记录语义不同，互不替代：异步 API 回执（付费请求前写入）、逐样本/逐任务完成记录、仿真与
   RNG episode 检查点。
 
@@ -272,7 +272,7 @@ RoboDojo 未启用 `batch_cache_dir` 时，仿真命令正常返回后还会在 
 
 ### 异常回合计为失败
 
-`robotwin2`、`libero`（chat 反馈路线）、`robodojo`、`robodojo-roboprobe` 共用一套机制
+`robotwin2`、`libero`（chat 反馈路线）、`robodojo`（策略和对话路线）共用一套机制
 （`harness/supervision.py`）：每个原生执行单元在有界次数内必有一个结果——原生结果，或在每次尝试都没有
 交出结果（挂起、崩溃、超时、模型 API 放弃）时的一条“异常”记录。异常只由进程的表现判定，从不看分数，
 模型正常做失败的回合不会重试，也不会改标。异常回合计为失败并计入分母，评测继续。
@@ -288,8 +288,8 @@ RoboDojo 未启用 `batch_cache_dir` 时，仿真命令正常返回后还会在 
 |---|---|---|
 | `robotwin2` | 回合（`rollout_chunk_size: 1`） | 封存一条带标记的失败记录，任务继续 |
 | `libero`（chat 反馈路线） | 回合（每回合一个原生命令） | 同上，记录不含它没有产生的步数等证据 |
-| `robodojo` | 批次（设置 `batch_cache_dir`），否则整个任务 | 原生队列不能跳过批次：任务到此结束，保留已验证的原生前缀，其余回合记为带标记的失败 |
-| `robodojo-roboprobe` | 整个任务（不支持 `batch_cache_dir`） | 该任务全部回合记为带标记的失败 |
+| `robodojo`（动作策略） | 批次（设置 `batch_cache_dir`），否则整个任务 | 原生队列不能跳过批次：任务到此结束，保留已验证的原生前缀，其余回合记为带标记的失败 |
+| `robodojo` 的 `chat` 路线 | 整个任务（不支持 `batch_cache_dir`） | 该任务全部回合记为带标记的失败 |
 
 - 失败次数写在回合存储旁的 `stall-records/<单元>.jsonl`，被杀掉的作业重启后接着数，不从头再来。
 - **种类**：`simulator_hang`、`simulator_crash`、`simulator_timeout`。`libero`（chat 反馈路线）与 RoboDojo 在失败命令的日志末尾出现相应标志时还会归类 `api_failure`（智能体的 API 客户端放弃，例如网关重试耗尽后返回 HTTP 422 `gateway_terminal_error`）和 `content_rejected`（供应商内容审核拒绝，HTTP 400 `DataInspectionFailed`）。`robotwin2` 只给出前三种。

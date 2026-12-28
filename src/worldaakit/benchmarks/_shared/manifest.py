@@ -40,7 +40,8 @@ class SampledBenchmark(BenchmarkAdapter):
 
     @classmethod
     def test_options(cls, options, *, sample_limit=8):
-        selected = {**options, "test_subset": True, "limit": sample_limit or 8}
+        selected = super().test_options(options, sample_limit=sample_limit)
+        selected["test_subset"] = True
         validate_options(selected, cls.available_selections)
         return selected
 

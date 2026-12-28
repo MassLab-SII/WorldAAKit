@@ -17,7 +17,6 @@ Run all commands from the repository root. Complete [Common Setup](README.md#com
 - **The control track is determined by the bound protocol.** Binding `robot.robodojo.joint` or `chat` uses the joint track, while binding `robot.robodojo.eef` uses the end-effector track. Setting `action_type` is no longer needed.
 - **The `chat` scaffold is part of the benchmark rules.** RoboProbe's agent, tools, and planner belong to the benchmark, are verified against the supplied SHA-256 manifest, and are shared across all chat models.
 - Chat models must support all six flags listed above to match. Local models such as `cosmos3-edge` and `hf-chat` do not declare `multi_turn`, `tools`, or `usage`, and must be accessed via `openai-chat` against a server that supports tool calling.
-- `robodojo-roboprobe` is a legacy alias equivalent to `robodojo` bound to `chat`.
 - **Per-step observations.** By default, each action request sends only the latest frame for each environment. Models with the endpoint constraint `observations: every_step` (`vpp2`, `internw0-delta`) update their history or memory after every executed action. In that mode, each call carries all observations since the previous request, with `steps` indicating the frame count per environment.
 
 Scores are aggregated across five dimensions over 42 logical tasks and 2,100 episodes. See [Evaluation Profiles](../robotics.md#robotwin-and-robodojo).

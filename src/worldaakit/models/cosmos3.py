@@ -57,7 +57,6 @@ class Cosmos3Nano(MediaModel):
     name = "Cosmos3-Nano"
     default_checkpoint_repo = "nvidia/Cosmos3-Nano"
     endpoints = _OMNI_ENDPOINTS
-    endpoint_aliases = {"interleaved": "chat", "default": "chat"}
     options = {**_GENERATION_OPTIONS, **_CHAT_OPTIONS}
     runtime = replace(MediaModel.runtime, environment="worldaakit-cosmos3", checks=(
         "import torch, accelerate, imageio, imageio_ffmpeg; "
@@ -206,7 +205,6 @@ class Cosmos3SuperImage2Video(Cosmos3Super):
     name = "Cosmos3-Super-Image2Video"
     default_checkpoint_repo = "nvidia/Cosmos3-Super-Image2Video"
     endpoints = {"i2v": ROUTES["i2v"].protocol}
-    endpoint_aliases = {}
     options = _GENERATION_OPTIONS
 
     @classmethod

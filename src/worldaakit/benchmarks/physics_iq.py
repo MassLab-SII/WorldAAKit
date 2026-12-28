@@ -48,7 +48,7 @@ class PhysicsIQVerified(BenchmarkAdapter):
     }
     options = {
         'data': Option(path=True, default='$WORLDAAKIT_DATA/physics-iq/physics-IQ-benchmark-verified'),
-        'allow_partial': Option(),
+        'allow_partial': Option(bool, default=False),
         'expected_samples': Option(),
         'n_process': Option(),
         'prompt_setting': Option(),
@@ -117,7 +117,6 @@ class PhysicsIQVerified(BenchmarkAdapter):
 
     def cases(self, context):
         del context
-        limit = self.options.get("limit")
         take = str(self.options.get("take", "1")).lower()
         if take != "1":
             raise ValueError(
@@ -132,9 +131,7 @@ class PhysicsIQVerified(BenchmarkAdapter):
                                            [row["scenario"] for row in rows])
         elif self.options.get("prompt_file") or self.options.get("prompt_sha256"):
             raise ValueError("prompt_file and prompt_sha256 require prompt_setting='frozen_expanded'")
-        if limit is not None:
-            rows = rows[: int(limit)]
-        for index, row in enumerate(rows):
+        for index, row in enumerate(self.apply_limit(rows)):
             scenario = str(row["scenario"])
             prompt = prompts.get(scenario.removesuffix(".mp4").replace("_take-1_", "_"))
             negative = ({"negative_prompt": prompt.get("negative_prompt", "")}
@@ -173,7 +170,7 @@ class PhysicsIQVerified(BenchmarkAdapter):
             raise ValueError("run_name may contain only letters, digits, '.', '_' and '-'")
         official = context.run_dir / "official" / self.id
         if len(cases) != int(self.metadata["official_samples"]):
-            if not bool(self.options.get("allow_partial", False)):
+            if not self.option("allow_partial"):
                 raise ValueError(
                     "Physics-IQ official evaluator requires exactly "
                     f"{self.metadata['official_samples']} videos; got {len(cases)}"

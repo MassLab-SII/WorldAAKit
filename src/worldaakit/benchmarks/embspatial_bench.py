@@ -1,5 +1,6 @@
 from worldaakit.options import Option
 from ._shared.manifest import ManifestBenchmark
+from ._shared.choice_scoring import SCORE_PROTOCOLS
 
 
 class EmbspatialBench(ManifestBenchmark):
@@ -9,7 +10,9 @@ class EmbspatialBench(ManifestBenchmark):
     name = "embspatial-bench"
     options = {
         "data": Option(path=True, default="$WORLDAAKIT_DATA/embspatial-bench"),
-        "choice_score_protocol": Option(str, default="explicit_final_choice_v2", scope="evaluate"),
+        "choice_score_protocol": Option(
+            str, default="explicit_final_choice_v2", choices=SCORE_PROTOCOLS, scope="evaluate"
+        ),
     }
 
     @staticmethod

@@ -25,9 +25,6 @@ def validate_options(options, available=("full",)):
         raise ValueError(
             f"Unsupported selection {selection!r}; choose from {available}"
         )
-    limit = options.get("limit")
-    if limit is not None and (type(limit) is not int or limit < 1):
-        raise ValueError("limit must be a positive integer")
     if options.get("test_subset") and (ratio != 1 or selection != "full"):
         raise ValueError(
             "--test/test_subset cannot be combined with sample_ratio < 1 or a named selection; remove --test for subset evaluation"

@@ -46,10 +46,8 @@ class SuiteTest(unittest.TestCase):
             ({"runs": [pair], "ouput_dir": "ignored"}, "suite.ouput_dir"),
             ({"models": "mock", "benchmarks": ["mock"]}, "suite.models"),
             ({"models": ["mock"], "benchmarks": ["mock"], "runs": [pair]}, "conflicts"),
-            ({"runs": [{**pair, "model": {"id": "mock"}, "model_options": {"prefix": "X"}}]},
-             "runs[0].model.options"),
-            ({"runs": [{**pair, "benchmark": {"id": "mock"}, "benchmark_options": {"limit": 1}}]},
-             "runs[0].benchmark.options"),
+            *[({"runs": [{**pair, key: "unused"}]}, f"runs[0].{key}")
+              for key in ("model_options", "benchmark_options", "endpoint", "protocol", "parameters", "display_name")],
             ({"runs": [{**pair, "model": {"id": "mock", "options": []}}]}, "runs[0].model.options"),
             ({"runs": [{**pair, "paramters": {"seed": 7}}]}, "runs[0].paramters"),
             ({"runs": [{"model": "mock"}]}, "runs[0].benchmark"),
@@ -84,6 +82,24 @@ class SuiteTest(unittest.TestCase):
                     self.assertEqual(result["summary"], {"total": len(benches), "applicable": completed,
                                                          "skipped": 1, "completed": completed, "failed": 0})
                     self.assertEqual(result["success"], bool(completed))
+
+    def test_matrix_skips_unbound_routes_before_validating_chat_options(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "matrix.yaml"
+            config.write_text(yaml.safe_dump({
+                "models": ["mock", {"id": "openai-chat", "options": {"model": "fixture"}}],
+                "benchmarks": [
+                    {"id": "robodojo", "options": {"roboprobe_source": "/reference"}},
+                    {"id": "libero", "options": {"max_calls": 5}},
+                ],
+            }))
+            cells = list(SuiteRunner(load_suite(config))._cells())
+            self.assertEqual([cell.match.status for cell in cells], ["not_applicable"] * 2 + ["runnable"] * 2)
+            for cell in cells[:2]:
+                self.assertIsNone(cell.model)
+                self.assertIsNone(cell.benchmark)
+            for cell in cells[2:]:
+                self.assertEqual(cell.benchmark.bound_protocol, "chat")
 
     def test_a_missing_file_named_by_an_unset_variable_points_at_the_variable(self):
         missing = FileNotFoundError(2, "No such file or directory", "/work/${WEK_TEST_UNSET}/manifest.json")
@@ -138,7 +154,7 @@ class SuiteTest(unittest.TestCase):
                 "benchmarks": [{"id": "phyground", "options": {"judge": {"model": "mock", "options": {
                     "environment": "${WEK_JUDGE:-judge-env}",
                     "checkpoint": "${WEK_CHECKPOINT:-../weights/judge}",
-                    "logical": "$MODELS/judge", "dataset": "$DATA/examples.json",
+                    "logical": "$WORLDAAKIT_MODELS/judge", "dataset": "$WORLDAAKIT_DATA/examples.json",
                 }}}}],
             }))
             loaded = load_suite(config)
@@ -148,8 +164,8 @@ class SuiteTest(unittest.TestCase):
             options = loaded.runs[0].benchmark.options["judge"]["options"]
             self.assertEqual(options["environment"], "judge-env")
             self.assertEqual(options["checkpoint"], str((root / "../weights/judge").resolve()))
-            self.assertEqual(options["logical"], "$MODELS/judge")
-            self.assertEqual(options["dataset"], "$DATA/examples.json")
+            self.assertEqual(options["logical"], str(loaded.models_root / "judge"))
+            self.assertEqual(options["dataset"], str(loaded.data_root / "examples.json"))
 
     def test_environment_values_are_not_expanded_again(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {
@@ -158,11 +174,11 @@ class SuiteTest(unittest.TestCase):
         }, clear=True):
             config = Path(directory) / "suite.yaml"
             config.write_text(yaml.safe_dump({"runs": [{
-                "model": "mock", "benchmark": "mock", "model_options": {
+                "benchmark": "mock", "model": {"id": "mock", "options": {
                     "bare": "$WEK_VALUE", "braced": "${WEK_VALUE}",
                     "default": "${WEK_VALUE:-fallback}", "empty": "${WEK_EMPTY}",
                     "literal": "$(printf unsafe)",
-                },
+                }},
             }]}))
             options = load_suite(config).runs[0].model.options
             for key in ("bare", "braced", "default"):
@@ -212,12 +228,12 @@ class SuiteTest(unittest.TestCase):
                         "name: explicit",
                         "output_dir: results",
                         "runs:",
-                        "  - model: mock",
-                        "    benchmark: mock",
-                        "    model_options:",
-                        "      prefix: test-",
-                        "    benchmark_options:",
-                        "      dataset: ./samples.json",
+                        "  - model:",
+                        "      id: mock",
+                        "      options: {prefix: test-}",
+                        "    benchmark:",
+                        "      id: mock",
+                        "      options: {dataset: ./samples.json}",
                     )
                 ),
                 encoding="utf-8",

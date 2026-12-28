@@ -39,7 +39,7 @@ RBench 的官方评分通过独立评分入口完成，见其专题。
 
 `physbench` 等 T1 评测使用统一 `chat` 协议，本地 VLM 用其对应 adapter，`openai-chat` 可连接兼容所声明契约标志的 OpenAI 兼容服务。各任务支持的模型组合与数据准备方式见[世界基础理解](understanding.md)和[PhysBench 手册](benchmarks/physbench.md)。
 
-`robodojo-roboprobe` 固定 Agent scaffold，比较的是该 scaffold 下的 chat 模型行为。Agent 系统、工具和预算会影响结果，应连同模型一起记录。
+`robodojo` 的 `chat` 路线使用固定的 RoboProbe 脚手架。报告结果时一并记录工具和调用预算。
 
 ## 具身策略
 

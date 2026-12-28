@@ -44,7 +44,6 @@ class HostedClient(ChatCompletions):
 
 class HostedChat(OpenAIConnection):
     chat = CHAT.flags("image", "multi_image", "video", "interleaved", "frame_labels", "usage")
-    endpoint_aliases = {"default": "chat"}
     options = {
         "backend": Option(str, default="api", description="Connect to an existing service"),
         "api_format": Option(str, default="chat_completions"),

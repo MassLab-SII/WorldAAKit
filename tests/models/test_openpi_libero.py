@@ -40,7 +40,7 @@ class OpenPILiberoTests(unittest.TestCase):
     def test_the_policy_binds_by_what_it_consumes_and_produces(self):
         registry = default_registry()
         self.assertFalse(registry.issues)
-        self.assertIs(registry.model("pi05-libero").implementation_for("robot.libero.osc_pose"), Pi05Libero)
+        self.assertIs(registry.model("pi05").implementation_for("robot.libero.osc_pose"), Pi05Libero)
         self.assertIs(registry.benchmark("libero"), Libero)
         binding = bind(Pi05Libero.spec(), Libero.spec())
         self.assertEqual(set(binding.inputs), {"image", "wrist_image", "eef_pos", "eef_quat", "gripper_qpos", "prompt"})

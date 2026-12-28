@@ -30,8 +30,8 @@ from worldaakit._engine.invocation import target_name
 from worldaakit._engine.planner import Planner, bind
 from worldaakit.registry import default_registry
 
-POLICY = {"model": "openwam-alpha-robotwin-full", "identity": {"checkpoint": "/c"}}
-MODEL = {"id": "openwam-alpha-robotwin-full", "options": {"checkpoint": "/c"}}
+POLICY = {"model": "openwam-alpha-robotwin", "identity": {"checkpoint": "/c"}}
+MODEL = {"id": "openwam-alpha-robotwin", "options": {"checkpoint": "/c"}}
 
 
 def result_fixture():
@@ -148,11 +148,9 @@ class RoboTwin2Tests(unittest.TestCase):
         registry = default_registry()
         self.assertFalse(registry.issues)
         self.assertIs(registry.benchmark("robotwin2"), RoboTwin2)
-        self.assertIs(registry.model("openwam-alpha-robotwin-full"), OpenWAMRoboTwin)
-        for alias, implementation in (("vpp2-robotwin-clean2500", VPP2RoboTwin),
-                                      ("internw0-delta-robotwin-clean2random", InternW0DeltaRoboTwin)):
-            family = registry.model(alias)
-            self.assertIs(family.implementation_for(family.aliases[alias]), implementation)
+        self.assertIs(registry.model("openwam-alpha-robotwin"), OpenWAMRoboTwin)
+        for name, implementation in (("vpp2", VPP2RoboTwin), ("internw0-delta", InternW0DeltaRoboTwin)):
+            self.assertIs(registry.model(name).implementation_for("robot.robotwin.joint"), implementation)
         for model in (OpenWAMRoboTwin, Pi05RoboTwin, VPP2RoboTwin, InternW0DeltaRoboTwin):
             self.assertNotEqual(Planner().plan(model.spec(), RoboTwin2.spec()).status, "not_applicable")
         for mode in ("demo_clean", "demo_randomized"):
@@ -219,12 +217,13 @@ class RoboTwin2Tests(unittest.TestCase):
             server = lambda checkpoint, name: built.append(name) or SimpleNamespace(  # noqa: E731
                 act=lambda payload: np.zeros(20, np.float32), reset=lambda: built.append("reset"))
             with patch.object(openwam, "Server", server), patch.dict(os.environ):
-                for alias, name in (("openwam-alpha-robotwin-full", "checkpoint_step_118655.safetensors"),
-                                    ("openwam-alpha-robotwin-clean2random", "checkpoint_step_10740.safetensors")):
-                    from worldaakit.runner import EvaluationRunner
+                from worldaakit.runner import EvaluationRunner
 
-                    run = EvaluationRunner(model=alias, benchmark="robotwin2", output_dir=root,
-                                           model_options={"checkpoint": str(root)})
+                for override, name in (({}, "checkpoint_step_118655.safetensors"),
+                                       ({"checkpoint_file": "checkpoint_step_10740.safetensors"},
+                                        "checkpoint_step_10740.safetensors")):
+                    run = EvaluationRunner(model="openwam-alpha-robotwin", benchmark="robotwin2", output_dir=root,
+                                           model_options={"checkpoint": str(root), **override})
                     model = run.model
                     self.assertEqual(model.id, "openwam-alpha-robotwin")
                     model.start(SimpleNamespace(work_dir=root))

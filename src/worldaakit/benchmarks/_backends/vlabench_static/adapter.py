@@ -5,6 +5,7 @@ from collections import defaultdict
 from worldaakit import EvaluationResult
 from ..._shared.sampling import select_rows, summary, result_selection
 
+from . import SCORE_PROTOCOLS
 from .data import DIMS
 from worldaakit.protocols.chat import user_message
 
@@ -103,10 +104,8 @@ def evaluate(self, cases, predictions, context):
     by = {p.case_id: p for p in predictions}
     if len(by) != len(predictions) or set(by) != {c.id for c in cases}:
         raise ValueError("Prediction coverage mismatch")
-    protocol = self.options.get(
-        "scoring_protocol", "vlabench-four-metrics-string-entity-ids-v2"
-    )
-    if protocol not in ("upstream-v1", "vlabench-four-metrics-string-entity-ids-v2"):
+    protocol = self.option("scoring_protocol")
+    if protocol not in SCORE_PROTOCOLS:
         raise ValueError("Unknown static scoring protocol")
     keys = (
         "skill_match_score",

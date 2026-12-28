@@ -61,8 +61,9 @@ def test_prepare_preserves_original_and_records_trimmed_media(tmp_path):
     assert module.prepare(manifest, tmp_path / 'prepared') == prepared
 
 
-def test_prepare_rejects_short_video(tmp_path):
+def test_prepare_rejects_short_video(tmp_path, monkeypatch):
     module = example('prepare_videos')
+    monkeypatch.setattr(module, 'preflight', lambda: None)
     video(tmp_path / 'short.mp4', 4)
     manifest = tmp_path / 'inputs.json'
     manifest.write_text(json.dumps([{'case_id': 'a', 'video': 'short.mp4'}]))

@@ -148,8 +148,8 @@ def suite(root, registry, *, first, second, maximum):
     write_json(config, {
         "name": "async-budget", "output_dir": str(root / "results"),
         "runs": [
-            {"model": FakeProvider.id, "benchmark": benchmark.id,
-             "model_options": options(max_new_tasks=maximum), "benchmark_options": {"names": names}}
+            {"model": {"id": FakeProvider.id, "options": options(max_new_tasks=maximum)},
+             "benchmark": {"id": benchmark.id, "options": {"names": names}}}
             for benchmark, names in ((MediaBenchmark, first), (OtherBenchmark, second))
         ],
     })

@@ -10,7 +10,7 @@ import yaml
 from .adapter import BenchmarkAdapter
 from ._engine.cache import dated_directory
 from .io import slugify, stable_hash, write_json
-from .paths import LEGACY_ROOTS, PathRoots, expand_environment
+from .paths import PathRoots, expand_environment
 from ._engine.progress import progress
 from .registry import Registry, default_registry
 from .runner import EvaluationRunner
@@ -95,8 +95,6 @@ class SuiteConfig:
 
 def _resolve_relative(value: Any, base: Path) -> Any:
     if isinstance(value, str):
-        if value.split("/", 1)[0] in LEGACY_ROOTS:
-            return value  # resolved against the data/model root when the path is used
         expanded = expand_environment(value)
         if expanded.startswith(("./", "../")):
             return str((base / expanded).resolve())
@@ -143,22 +141,10 @@ def _explicit_run(item, base: Path, index: int) -> SuiteRun:
     location = f"runs[{index}]"
     if not isinstance(item, Mapping):
         raise TypeError(f"{location} must be a mapping")
-    _check_keys(item, {"model", "benchmark", "endpoint", "protocol", "display_name", "parameters", "model_options", "benchmark_options"}, location)
-
-    def side(key, expected, legacy):
-        value = item.get(key)
-        flat = {target: item[source] for source, target in legacy.items() if source in item}
-        if isinstance(value, str):
-            value = {"id": value, **flat}
-        elif flat:
-            source = next(source for source in legacy if source in item)
-            raise ValueError(f"{location}.{source} requires a string {key}; "
-                             f"for a mapping use {location}.{key}.{legacy[source]}")
-        return _entry(value, expected, base, f"{location}.{key}")
-
+    _check_keys(item, {"model", "benchmark"}, location)
     return SuiteRun(
-        side("model", SuiteModel, {"model_options": "options", "parameters": "parameters", "endpoint": "endpoint", "protocol": "protocol", "display_name": "display_name"}),
-        side("benchmark", SuiteBenchmark, {"benchmark_options": "options"}),
+        _entry(item.get("model"), SuiteModel, base, f"{location}.model"),
+        _entry(item.get("benchmark"), SuiteBenchmark, base, f"{location}.benchmark"),
     )
 
 

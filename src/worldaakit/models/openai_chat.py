@@ -10,7 +10,6 @@ class OpenAIChat(OpenAIConnection):
         "chat": CHAT.flags("image", "multi_image", "video", "interleaved", "multi_turn", "tools", "usage"),
         "policy": SERVICE_OPENAI_CHAT_COMPLETIONS,
     }
-    endpoint_aliases = {"default": "chat"}
 
     def service_spec(self):
         """The ``policy`` endpoint: the harness calls this API itself, requesting ``model``."""

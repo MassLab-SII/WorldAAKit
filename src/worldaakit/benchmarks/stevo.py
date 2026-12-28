@@ -37,13 +37,11 @@ class STEVOI2V(ScoredBenchmark):
             if not ids or len(ids) != len(set(ids)) or set(ids) - {r['task_id'] for r in rows}:
                 raise ValueError('task_ids must be nonempty, unique and known')
             rows = [r for r in rows if r['task_id'] in ids]
-        if self.options.get('limit') is not None:
-            rows = rows[:int(self.options['limit'])]
         field = self.option('prompt_field')
         if field not in ('video_WM', 'camera_WM'):
             raise ValueError('invalid STEVO prompt_field')
         seeds = self.options.get('case_seeds')
-        for row in rows:
+        for row in self.apply_limit(rows):
             prompt = row['task']['prompts'].get(field, '')
             if not isinstance(prompt, str) or (field == 'video_WM' and not prompt.strip()):
                 raise ValueError('missing task prompt')
@@ -112,8 +110,6 @@ class STEVOCamera(STEVOI2V):
             if not ids or len(ids) != len(set(ids)) or set(ids) - {r['task_id'] for r in rows}:
                 raise ValueError('task_ids must be nonempty, unique and known')
             rows = [r for r in rows if r['task_id'] in ids]
-        if self.options.get('limit') is not None:
-            rows = rows[:int(self.options['limit'])]
         motion = self.option('camera_motion')
         if motion not in ('trajectory', 'fixed'):
             raise ValueError('camera_motion must be trajectory or fixed')
@@ -121,7 +117,7 @@ class STEVOCamera(STEVOI2V):
         field = self.option('prompt_field')
         if field not in ('video_WM', 'camera_WM'):
             raise ValueError('invalid STEVO prompt_field')
-        for row in rows:
+        for row in self.apply_limit(rows):
             task_id = row['task_id']
             item = mapping.get(task_id, {})
             name, seed = item.get('camera'), item.get('seed')

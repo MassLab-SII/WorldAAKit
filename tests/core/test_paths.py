@@ -19,8 +19,8 @@ from worldaakit.suite import SuiteRunner, load_suite
 class Rooted(BenchmarkAdapter):
     id = "rooted"
     protocol = "test.rooted"
-    options = {"data": Option(path=True, default="$DATA/rooted"),
-               "judge": Option(path=True, default="$MODELS/org/judge")}
+    options = {"data": Option(path=True, default="$WORLDAAKIT_DATA/rooted"),
+               "judge": Option(path=True, default="$WORLDAAKIT_MODELS/org/judge")}
 
 
 class WeightReader(ModelAdapter):
@@ -28,7 +28,7 @@ class WeightReader(ModelAdapter):
     protocol = "demo.echo"
     inputs = {"prompt": "core.text"}
     outputs = {"answer": "core.text"}
-    options = {"checkpoint": Option(path=True, default="$MODELS/weight.txt")}
+    options = {"checkpoint": Option(path=True, default="$WORLDAAKIT_MODELS/weight.txt")}
     runtime = Runtime(environment=sys.executable, assets=("{checkpoint}",))
 
     def predict(self, request):
@@ -73,7 +73,6 @@ class PathsTest(unittest.TestCase):
             from worldaakit.paths import PathRoots
             with PathRoots.capture(data_root=suite.data_root).activate():
                 self.assertEqual(resolve("$WORLDAAKIT_DATA/q"), cfg.parent.resolve() / "suite-data/q")
-                self.assertEqual(resolve("$DATA/q"), resolve("$WORLDAAKIT_DATA/q"))
 
     def test_optional_undeclared_path_is_none(self):
         self.assertIsNone(Rooted().path("other", required=False))
@@ -92,10 +91,28 @@ class PathsTest(unittest.TestCase):
             self.assertEqual(load_suite(cfg).data_root, Path.cwd() / "from-shell")
 
     def test_logical_paths_survive_moving_roots(self):
-        configure(data_root="/one")
+        configure(data_root="/one", models_root="/weights")
         self.assertEqual(logical("/one/vbench2/data.jsonl"), "$DATA/vbench2/data.jsonl")
+        self.assertEqual(logical("$WORLDAAKIT_MODELS/a"), "$MODELS/a")
+        self.assertEqual(logical("/one"), "$DATA")
+        configure(data_root="/two", models_root="/new-weights")
+        self.assertEqual(logical("/two/vbench2/data.jsonl"), "$DATA/vbench2/data.jsonl")
+        self.assertEqual(logical("/new-weights/a"), "$MODELS/a")
         self.assertEqual(logical("/elsewhere/x"), "/elsewhere/x")
-        self.assertEqual(resolve("$DATA"), Path("/one"))
+
+    def test_cache_tokens_are_not_configuration_roots(self):
+        for name in ("DATA", "MODELS"):
+            for value in (None, "/unrelated"):
+                if value is None:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = value
+                for token in ("$" + name, "${" + name + "}", "${" + name + ":-/fallback}"):
+                    with self.subTest(token=token, value=value), self.assertRaisesRegex(ValueError, "WORLDAAKIT_" + name):
+                        resolve(token + "/file")
+        os.environ.pop("DATA_DIR", None)
+        self.assertEqual(resolve("${DATA_DIR:-/custom}/file"), Path("/custom/file"))
+        self.assertEqual(resolve("/custom/${DATA}/file"), Path("/custom/unrelated/file"))
 
     def test_requirement_lists_default_roots(self):
         configure(models_root="/weights")
@@ -104,16 +121,16 @@ class PathsTest(unittest.TestCase):
         self.assertIn("/weights/org/judge", entry["paths"])
         self.assertIn(str(Path.cwd() / "worldaakit_data/rooted"), entry["paths"])
 
-    def test_suite_roots_resolve_relative_to_the_config_and_keep_tokens(self):
+    def test_suite_expands_roots_relative_to_the_config(self):
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / "suite.yaml"
             config.write_text(
                 "name: rooted\ndata_root: ./data\nmodels: [mock]\n"
-                "benchmarks:\n  - id: mock\n    options:\n      dataset: $DATA/mock.json\n"
+                "benchmarks:\n  - id: mock\n    options:\n      dataset: $WORLDAAKIT_DATA/mock.json\n"
             )
             suite = load_suite(config, registry=Registry.discover(strict=True))
             self.assertEqual(suite.data_root, (Path(directory) / "data").resolve())
-            self.assertEqual(suite.runs[0].benchmark.options["dataset"], "$DATA/mock.json")
+            self.assertEqual(suite.runs[0].benchmark.options["dataset"], str(suite.data_root / "mock.json"))
 
     def test_concurrent_suites_read_their_own_data_and_worker_weights(self):
         registry = Registry()
@@ -129,7 +146,7 @@ class PathsTest(unittest.TestCase):
                     [{"id": label, "prompt": label, "answer": 2 * label}]))
                 config = root / "suite.yaml"
                 config.write_text("data_root: .\nmodels_root: .\nmodels: [weight-reader]\n"
-                                  "benchmarks:\n  - id: mock\n    options: {dataset: $DATA/rows.json}\n")
+                                  "benchmarks:\n  - id: mock\n    options: {dataset: $WORLDAAKIT_DATA/rows.json}\n")
                 suites.append(SuiteRunner(load_suite(config), registry))
             configure(data_root="/ambient/data", models_root="/ambient/models")
             with ThreadPoolExecutor(max_workers=2) as pool:
@@ -141,8 +158,8 @@ class PathsTest(unittest.TestCase):
                 prediction = json.loads(records.read_text())
                 self.assertEqual(prediction["case_id"], label)
                 self.assertEqual(prediction["outputs"]["answer"]["data"], 2 * label)
-            self.assertEqual(resolve("$DATA"), Path("/ambient/data"))
-            self.assertEqual(resolve("$MODELS"), Path("/ambient/models"))
+            self.assertEqual(resolve("$WORLDAAKIT_DATA"), Path("/ambient/data"))
+            self.assertEqual(resolve("$WORLDAAKIT_MODELS"), Path("/ambient/models"))
 
 
 if __name__ == "__main__":

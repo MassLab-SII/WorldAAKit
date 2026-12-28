@@ -20,8 +20,8 @@ from worldaakit.models._shared.xpolicylab import robot_action_dimensions
 class NewRoboticsPoliciesTests(unittest.TestCase):
     def test_discovery_and_full_scope(self):
         registry = Registry.discover(strict=True)
-        self.assertIs(registry.model("pi05-robotwin").implementation_for("robot.robotwin.joint"), Pi05RoboTwin)
-        self.assertIs(registry.model("pi05-robodojo-sim10").implementation_for("robot.robodojo.joint"), Pi05RoboDojo)
+        self.assertIs(registry.model("pi05").implementation_for("robot.robotwin.joint"), Pi05RoboTwin)
+        self.assertIs(registry.model("pi05").implementation_for("robot.robodojo.joint"), Pi05RoboDojo)
         self.assertIs(registry.model("openwam-alpha-robodojo"), OpenWAMRoboDojo)
         for action_type in ("joint", "ee"):
             tasks = RoboDojo({"action_type": action_type}).task_definitions()
@@ -38,27 +38,20 @@ class NewRoboticsPoliciesTests(unittest.TestCase):
 
         registry = Registry.discover(strict=True)
         expected = {
-            "vpp2": {"libero": ("robot.libero.osc_pose", VPP2Libero, "vpp2-libero"),
-                     "robotwin2": ("robot.robotwin.joint", VPP2RoboTwin, "vpp2-robotwin-clean2500"),
-                     "robodojo": ("robot.robodojo.eef", VPP2RoboDojo, "vpp2-robodojo")},
+            "vpp2": {"libero": ("robot.libero.osc_pose", VPP2Libero),
+                     "robotwin2": ("robot.robotwin.joint", VPP2RoboTwin),
+                     "robodojo": ("robot.robodojo.eef", VPP2RoboDojo)},
             "internw0-delta": {
-                "libero": ("robot.libero.osc_pose_joints", InternW0DeltaLibero, "internw0-delta-libero"),
-                "robotwin2": ("robot.robotwin.joint", InternW0DeltaRoboTwin, "internw0-delta-robotwin-clean2random"),
-                "robodojo": ("robot.robodojo.joint", InternW0DeltaRoboDojo, "internw0-delta-robodojo")}}
+                "libero": ("robot.libero.osc_pose_joints", InternW0DeltaLibero),
+                "robotwin2": ("robot.robotwin.joint", InternW0DeltaRoboTwin),
+                "robodojo": ("robot.robodojo.joint", InternW0DeltaRoboDojo)}}
         for model, benchmarks in expected.items():
             family = registry.model(model)
-            for benchmark, (protocol, implementation, alias) in benchmarks.items():
+            for benchmark, (protocol, implementation) in benchmarks.items():
                 with self.subTest(model=model, benchmark=benchmark):
                     binding = bind(family.spec(), registry.benchmark(benchmark).spec())
                     self.assertEqual(binding.protocol, protocol)
                     self.assertIs(family.implementation_for(protocol), implementation)
-                    self.assertIs(registry.model(alias), family)
-                    self.assertEqual(family.aliases[alias], protocol)
-        # Transition alias libero-unified binds identically to libero.
-        self.assertEqual(bind(registry.model("internw0-delta").spec(), registry.benchmark("libero-unified").spec()).protocol,
-                         "robot.libero.osc_pose_joints")
-        self.assertEqual(bind(registry.model("vpp2").spec(), registry.benchmark("libero-unified").spec()).protocol,
-                         "robot.libero.osc_pose")
         # Both RoboDojo packages see every executed step; only InternW0_delta steps environments in a batch.
         for family, protocol, batch in ((registry.model("vpp2"), "robot.robodojo.eef", False),
                                         (registry.model("internw0-delta"), "robot.robodojo.joint", True)):

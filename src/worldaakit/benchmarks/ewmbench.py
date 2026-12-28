@@ -177,8 +177,7 @@ class EWMBench(ScoredBenchmark):
             raise ValueError(
                 f"expected {expected} EWMBench episodes, found {len(episodes)}"
             )
-        limit = self.options.get("limit")
-        return episodes[: int(limit)] if limit is not None else episodes
+        return self.apply_limit(episodes)
 
     def cases(self, context):
         del context

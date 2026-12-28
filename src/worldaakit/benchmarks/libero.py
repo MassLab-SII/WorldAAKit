@@ -35,15 +35,6 @@ class Libero(LiberoBase):
     id = "libero"
     name = "LIBERO"
     protocols = (ROBOT_LIBERO_OSC_POSE, ROBOT_LIBERO_OSC_POSE_JOINTS, CHAT_CONTRACT)
-    aliases = {
-        "libero-unified": None,
-        "libero-unified-rot6d": ROBOT_LIBERO_OSC_POSE.name,
-        "libero-unified-rot6d-step": ROBOT_LIBERO_OSC_POSE.name,
-    }
-    alias_options = {
-        "libero-unified-rot6d": {"replan_steps": 16},
-        "libero-unified-rot6d-step": {"replan_steps": 1},
-    }
     options: ClassVar = {**LiberoBase.options, **FEEDBACK_OPTIONS}
     profile = Profile("libero-v2")
     interface = "osc"

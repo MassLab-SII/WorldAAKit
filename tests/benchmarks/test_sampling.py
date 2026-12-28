@@ -46,6 +46,8 @@ def test_common_options_and_mode_conflicts(id):
         cls.test_options({"sample_ratio": 0.1})
     with pytest.raises(ValueError):
         cls({"selection": "unknown"})
+    with pytest.raises(ValueError, match="limit"):
+        cls({"limit": 0})
 
 
 def test_reproducibility_and_original_physbench_sample_algorithm():
@@ -81,8 +83,6 @@ def test_whole_groups_rounding_and_limit():
     assert len(limited) == 4 and info["selected_units"] == 1
     with pytest.raises(ValueError):
         select_rows([], [], {})
-    with pytest.raises(ValueError):
-        validate_options({"limit": 0})
 
 
 def test_sampling_result_is_marked_and_membership_saved(tmp_path):

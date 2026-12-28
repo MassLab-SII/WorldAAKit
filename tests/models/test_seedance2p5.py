@@ -980,12 +980,8 @@ class Seedance2p5Test(unittest.TestCase):
         for filename in ("worldmodelbench/worldmodelbench_wan2.2-5b.yaml", "phyground/phyground_wan2.2-5b.yaml", "vbench2/vbench2_wan2.2-5b.yaml"):
             for run in load_suite(examples / filename).runs:
                 runs.append({
-                    "model": Seedance2p5.id,
-                    "endpoint": run.model.endpoint,
-                    "model_options": {},
-                    "parameters": {},
-                    "benchmark": run.benchmark.id,
-                    "benchmark_options": dict(run.benchmark.options),
+                    "model": {"id": Seedance2p5.id, "endpoint": run.model.endpoint},
+                    "benchmark": {"id": run.benchmark.id, "options": dict(run.benchmark.options)},
                 })
         config = self.root / "seedance-suite.json"
         write_json(config, {"runs": runs})

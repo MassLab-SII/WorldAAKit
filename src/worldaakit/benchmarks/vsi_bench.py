@@ -2,6 +2,7 @@ from worldaakit.protocols import CHAT
 from worldaakit.options import Option
 from ._shared.manifest import ManifestBenchmark
 from ._shared.prompts import option_text
+from ._backends.vsi_bench.vsi_scoring import SCORE_PROTOCOLS
 
 
 class VsiBench(ManifestBenchmark):
@@ -14,7 +15,9 @@ class VsiBench(ManifestBenchmark):
     test_group = "question_type"
     options = {
         "data": Option(path=True, default="$WORLDAAKIT_DATA/vsi-bench"),
-        "vsi_score_protocol": Option(str, default="nvidia_source_10pt_le", scope="evaluate"),
+        "vsi_score_protocol": Option(
+            str, default="nvidia_source_10pt_le", choices=tuple(SCORE_PROTOCOLS), scope="evaluate"
+        ),
     }
 
     def benchmark_prompt(self, question):

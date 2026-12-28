@@ -8,7 +8,6 @@ from ._shared.hosted_chat import HostedChat
 
 class _Qwen(HostedChat):
     endpoints = {"chat": CHAT.flags("image", "multi_image", "video", "interleaved", "frame_labels")}
-    endpoint_aliases = {"default": "chat", "interleaved": "chat"}
     tags = ("vision-language", "api", "vllm")
     key_env = "QWEN_API_KEY"
     backends = ("vllm", "api")

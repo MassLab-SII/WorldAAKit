@@ -174,8 +174,7 @@ class WorldOlympiad(ScoredBenchmark):
             raise ValueError(
                 f"expected {expected} WorldOlympiad cases, found {len(records)}"
             )
-        limit = self.options.get("limit")
-        return records[: int(limit)] if limit is not None else records
+        return self.apply_limit(records)
 
     @staticmethod
     def _chunks(prompts: Path) -> list[dict]:
