@@ -316,12 +316,7 @@ class EWMBench(ScoredBenchmark):
             )
             # The official CSV merge keys logic constraints with a stale trial id,
             # so read the evaluator's raw per-sample verdicts instead.
-            logics = raw.get("logics")
-            if not isinstance(logics, dict) or not logics:
-                raise RuntimeError("official EWMBench logics output is missing")
-            metrics["semantics.logic_constraints"] = mean(
-                bool(value) for value in logics.values()
-            )
+            metrics["semantics.logic_constraints"] = self._logic_score(raw, len(trials))
         if "diversity" in dimensions:
             diversity = raw.get("diversity")
             if not isinstance(diversity, dict) or not diversity:
@@ -332,6 +327,38 @@ class EWMBench(ScoredBenchmark):
                 for value in episodes.values()
             )
         return metrics
+
+    @staticmethod
+    def _logic_score(raw: dict, expected: int) -> float:
+        # Upstream copies Overall_Constraints verbatim and skips missing verdicts.
+        logics = raw.get("logics")
+        if not isinstance(logics, dict) or not logics:
+            raise RuntimeError("official EWMBench logics output is missing")
+        if len(logics) != expected:
+            raise RuntimeError(f"EWMBench expected {expected} logic verdicts, got {len(logics)}")
+        passed = 0
+        for sample_id, verdict in logics.items():
+            if isinstance(verdict, str):
+                verdict = verdict.strip().lower()
+            if verdict in (True, "true", "1"):
+                passed += 1
+            elif verdict not in (False, "false", "0"):
+                raise RuntimeError(f"EWMBench invalid logic verdict for {sample_id}: {verdict!r}")
+        return passed / expected
+
+    def finalize_result(self, result: EvaluationResult) -> EvaluationResult:
+        """Recompute legacy cached scores that treated all nonempty strings as true."""
+        key = "semantics.logic_constraints"
+        raw = result.artifacts.get("raw")
+        if key not in result.metrics or raw is None or raw.uri is None:
+            return result
+        scores = read_json(Path(raw.uri))
+        expected = (
+            round(result.metrics["coverage"] * self.metadata["official_samples"])
+            if "coverage" in result.metrics
+            else len(self._trial_records(scores, "semantics"))
+        )
+        return replace(result, metrics={**result.metrics, key: self._logic_score(scores, expected)})
 
     @staticmethod
     def _trial_records(raw: dict, dimension: str) -> list[dict]:

@@ -9,6 +9,7 @@ import yaml
 from repo_paths import EXAMPLES
 from registry_fixture import builtin_registry
 from worldaakit._engine.planner import bind
+from worldaakit.contracts import Artifact, EvaluationResult
 from worldaakit.io import write_json
 
 import evaluation_fixtures as fixtures
@@ -166,6 +167,57 @@ class EWMBenchTest(NativeFixtureTest):
 
 
 class OfficialSemanticsTest(unittest.TestCase):
+    @staticmethod
+    def _captions(verdicts):
+        trials = {str(i): {"BLEUScore": 0.25, "CLIPScore": 60.0} for i in (1, 2)}
+        return {
+            "semantics": {"367": {"649524": trials}},
+            "logics": {
+                f"worldaakit_dataset_367_649524_{i}": value
+                for i, value in enumerate(verdicts, 1)
+            },
+        }
+
+    def test_logic_scores_do_not_treat_negative_strings_as_true(self):
+        benchmark = EWMBench()
+        for values in ((True, False), ("true", "False"), (" 0 ", "1"), (0, 1)):
+            with self.subTest(values=values):
+                scores = benchmark._summarize(self._captions(values), ("semantics",))
+                self.assertEqual(scores["semantics.logic_constraints"], 0.5)
+
+    def test_logic_scores_require_one_valid_verdict_per_trial(self):
+        for values in ((), (True,), (True, False, True), (True, None), (2, True), ("unknown", True)):
+            with self.subTest(values=values), self.assertRaisesRegex(RuntimeError, "logic"):
+                EWMBench()._summarize(self._captions(values), ("semantics",))
+
+    def test_cached_logic_scores_reuse_raw_verdicts_without_overwriting_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "raw.json"
+            write_json(path, self._captions(["false", "0"]))
+            before = path.read_bytes()
+            metric = "semantics.logic_constraints"
+            cached = EvaluationResult(
+                metrics={metric: 1.0, "coverage": 2 / 63, "semantics.bleu": 0.25},
+                artifacts={"raw": Artifact.file("core.json", path)},
+            )
+            benchmark = EWMBench()
+            corrected = benchmark.finalize_result(cached)
+            self.assertEqual(corrected.metrics, {**cached.metrics, metric: 0.0})
+            self.assertEqual(cached.metrics[metric], 1.0)
+            self.assertEqual(benchmark.finalize_result(corrected), corrected)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_cached_logic_scores_require_full_trial_coverage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "raw.json"
+            write_json(path, self._captions([True]))
+            cached = EvaluationResult(
+                metrics={"semantics.logic_constraints": 1.0, "coverage": 2 / 63},
+                artifacts={"raw": Artifact.file("core.json", path)},
+            )
+            with self.assertRaisesRegex(RuntimeError, "expected 2 logic verdicts, got 1"):
+                EWMBench().finalize_result(cached)
+
     def test_ewm_scene_uses_frame_denominator_and_preserves_episode_metrics(self):
         raw = merge([
             ({"scene_consistency": [0.2, [{"video_path": "short"}]],
