@@ -17,6 +17,25 @@
 
 **WorldAAKit** is the open-source evaluation toolkit implementing [**WorldAA** (World Artificial Analysis)](https://worldaa.sii.sh.cn/) — a unified framework characterizing world modeling capabilities across **four task categories (T1–T4)**, **eight capability dimensions (C1–C8)**, and **five model paradigms** (`VLM`, `Video`, `GWM`, `WAM`, and `VLA`). Models and benchmarks each declare the protocols they support, while the framework verifies compatibility before execution, orchestrates isolated runtimes, supports per-sample resume, and records hash-verified, traceable evidence.
 
+<table>
+  <tr>
+    <th width="50%">WorldAAKit architecture (5:39)</th>
+    <th width="50%">Model integration and evaluation (6:30)</th>
+  </tr>
+  <tr>
+  <td>
+
+https://github.com/user-attachments/assets/2f9cc0a7-8685-43c8-92af-4fe62b871e78
+
+  </td>
+  <td>
+
+https://github.com/user-attachments/assets/d695a89c-c5c3-48f8-a258-288bd8bd0404
+
+  </td>
+  </tr>
+</table>
+
 <p align="center">
   <img src="assets/worldaa-overview.png" alt="Overview of the WorldAA cross-paradigm evaluation framework and WorldAAKit" width="100%" />
   <br />

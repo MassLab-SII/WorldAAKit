@@ -17,6 +17,25 @@
 
 **WorldAAKit** 是 [**WorldAA**（World Artificial Analysis）](https://worldaa.sii.sh.cn/)的开源评测工具包，面向**四大任务类别（T1–T4）**、**八个能力维度（C1–C8）**与**五类模型范式**（`VLM`、`Video`、`GWM`、`WAM`、`VLA`）提供统一评测框架。模型和 Benchmark 各自声明支持的契约，框架在运行前自动判定兼容性，并完成隔离环境调度、按样本续跑与基于哈希校验的可追溯结果记录。
 
+<table>
+  <tr>
+    <th width="50%">WorldAAKit 核心架构（6:19）</th>
+    <th width="50%">模型接入与评测实战（5:56）</th>
+  </tr>
+  <tr>
+  <td>
+
+https://github.com/user-attachments/assets/f3f5cb9d-9dd9-4d4e-bf8e-7d0a556c65cf
+
+  </td>
+  <td>
+
+https://github.com/user-attachments/assets/171447ad-fc94-44d2-8735-cda4ed1e8eb9
+
+  </td>
+  </tr>
+</table>
+
 <p align="center">
   <img src="assets/worldaa-overview.png" alt="WorldAA 跨范式评测框架与 WorldAAKit 架构总览" width="100%" />
   <br />
