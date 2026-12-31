@@ -178,6 +178,9 @@ def test_bbox_and_reasoning():
         declared_bbox_answer("[1,2,3,4]", "normalized", 640, 480)
     assert final_answer("<think>Maybe A") == ""
     assert final_answer("<think>A</think>B") == "B"
+    assert final_answer("<think>A</think><think>B") == ""
+    assert final_answer("<think>A</think><think>B</think> C") == "C"
+    assert final_answer("A</think>B") == "B"
 
 
 def test_cv_scoring_membership():
@@ -203,6 +206,8 @@ def test_cv_scoring_membership():
         CvBench.score(qs, ans, pred + [pred[0]], {})
     with pytest.raises(ValueError):
         CvBench.score(qs, ans, pred[:1], {})
+    unfinished = [{"id": q["id"], "prediction": "<think>B</think><think>\nA"} for q in qs]
+    assert CvBench.score(qs, ans, unfinished, {})["official_combined_accuracy"] == 0
 
 
 @pytest.mark.parametrize(("name", "key"), PROTOCOL_OPTIONS.items())

@@ -4,9 +4,7 @@ import re
 
 
 def final_answer(raw):
-    text = str(raw).strip()
-    if "</think>" in text:
-        return text.rsplit("</think>", 1)[1].strip()
+    text = str(raw).rsplit("</think>", 1)[-1].strip()
     if "<think>" in text:
         return ""
     return text

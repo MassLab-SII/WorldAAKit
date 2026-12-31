@@ -59,6 +59,33 @@ def test_local_chat_records_generation_end(adapter, generated, eos, forced_eos, 
     assert prediction.provenance["finish_reason"] == reason
 
 
+@pytest.mark.parametrize(("thinking", "suffix", "expected"), [
+    (True, [], ""),
+    (False, [], ""),
+    (True, [3, 5], "B"),
+])
+def test_local_chat_only_answers_after_the_last_thinking_block(thinking, suffix, expected):
+    torch = pytest.importorskip("torch")
+    chat = HFChat({"checkpoint": ".", "enable_thinking": thinking})
+    chat.processor = Mock(return_value={"input_ids": torch.tensor([[1]])})
+    chat.processor.apply_chat_template.return_value = "prompt"
+    chat.processor.tokenizer.convert_tokens_to_ids.return_value = 3
+
+    def decode(tokens, *, skip_special_tokens, **kwargs):
+        pieces = {2: "<think>", 3: "</think>", 5: "B", 6: "A"}
+        return "".join(pieces[t] for t in tokens.tolist() if not skip_special_tokens or t not in (2, 3))
+
+    chat.processor.decode.side_effect = decode
+    chat.model = Mock(device="cpu")
+    chat.model.named_modules.return_value = []
+    chat.model.generate.return_value = torch.tensor([[1, 2, 5, 3, 2, 6, *suffix]])
+    messages = Artifact.value("core.json", [{"role": "user", "content": "question"}])
+    request = Request("case", "default", {"messages": messages}, ("message",), {})
+    result = chat.invoke(request)
+    assert result.provenance["raw_text"] == "<think>B</think><think>A" + ("</think>B" if suffix else "")
+    assert result.outputs["message"].data["content"] == expected
+
+
 def test_hf_chat_registry_and_checkpoint_identity(tmp_path, registry):
     assert "hf-chat" in registry.model_ids()
     assert registry.model("hf-chat") is HFChat
