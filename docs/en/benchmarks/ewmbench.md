@@ -28,3 +28,5 @@ worldaakit suite run --config examples/ewmbench/wan2.2-5b.yaml --preflight
 ```
 
 The example generates with Wan2.2-TI2V-5B and runs scoring and the caption judge in isolated environments. Results report all four metric categories separately.
+
+`semantics.logic_constraints` is the fraction of evaluated trials whose caption judge reports that the logical constraints were satisfied. Each trial needs one `Overall_Constraints` verdict. The scorer accepts booleans, 0 or 1, and their string forms. Missing or unrecognized verdicts stop scoring. Cached runs recompute this metric from the saved raw verdicts without calling the judge again.

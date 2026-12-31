@@ -30,3 +30,5 @@ worldaakit suite run --config examples/ewmbench/wan2.2-5b.yaml --preflight
 ```
 
 生成模型为 Wan2.2-TI2V-5B，评分与 caption 裁判使用独立环境。结果分别报告四类指标。
+
+`semantics.logic_constraints` 表示裁判判定满足逻辑约束的试验占比。每次参与评分的试验都需要一个 `Overall_Constraints` 判定。评分器接受布尔值、0 或 1 及对应的字符串。判定缺失或无法识别时，评分会停止。复用缓存时，评分器会根据保存的原始判定重新计算该指标，无需再次调用裁判模型。
