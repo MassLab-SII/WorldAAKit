@@ -57,6 +57,14 @@ class IncompatibleBenchmark(PrivateBenchmark):
     protocol = "other.protocol"
 
 
+class BooleanMetricBenchmark(PrivateBenchmark):
+    id = "boolean-metric"
+
+    def evaluate(self, cases, predictions, context):
+        del cases, predictions, context
+        return {"accuracy": True}
+
+
 class CommandModel(TrackingModel):
     id = "command-model"
 
@@ -77,6 +85,7 @@ def make_runner(tmp_path, isolated_registry):
     isolated_registry.register_model(CommandModel, source="test")
     isolated_registry.register_benchmark(PrivateBenchmark, source="test")
     isolated_registry.register_benchmark(IncompatibleBenchmark, source="test")
+    isolated_registry.register_benchmark(BooleanMetricBenchmark, source="test")
 
     def create(*, model="tracking", benchmark="private"):
         return EvaluationRunner(model=model, benchmark=benchmark, output_dir=tmp_path, registry=isolated_registry)
@@ -107,6 +116,18 @@ def test_end_to_end_keeps_targets_private_and_records_evidence(make_runner):
     assert TrackingModel.starts == TrackingModel.closes == 1
     for path in ("artifacts/cases.jsonl", "artifacts/predictions.jsonl", "evidence/provenance.json", "scorecard.json"):
         assert (runner.run_dir / path).is_file()
+
+
+def test_evaluation_rejects_boolean_metrics_instead_of_counting_them_as_one(
+    make_runner,
+):
+    result = make_runner(benchmark="boolean-metric").run()
+
+    assert not result["success"]
+    assert (
+        "metric names must be non-empty and values numeric"
+        in result["stages"]["evaluate"]["error"]
+    )
 
 
 def test_resume_reuses_stage_results(make_runner):
