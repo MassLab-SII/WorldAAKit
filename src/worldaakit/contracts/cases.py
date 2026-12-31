@@ -227,10 +227,15 @@ class EvaluationResult:
             return value
         data = dict(value)
         if "metrics" not in data:
-            return cls(metrics={str(name): float(item) for name, item in data.items()})
+            return cls(
+                metrics={
+                    str(name): item if isinstance(item, bool) else float(item)
+                    for name, item in data.items()
+                }
+            )
         return cls(
             metrics={
-                str(name): float(item)
+                str(name): item if isinstance(item, bool) else float(item)
                 for name, item in dict(data.get("metrics", {})).items()
             },
             samples=tuple(dict(item) for item in data.get("samples", ())),

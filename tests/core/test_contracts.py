@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from worldaakit import Artifact, Case, ModelAdapter, Port, Request
-from worldaakit.contracts import Input, Plan, Stage
+from worldaakit.contracts import EvaluationResult, Input, Plan, Stage
 from worldaakit.contracts import artifact_value_from_dict, artifact_value_to_dict
 
 
@@ -109,6 +109,23 @@ class ContractsTest(unittest.TestCase):
                     Stage("b", "noop", needs=("a",)),
                 ),
             )
+
+    def test_evaluation_result_from_value_rejects_boolean_metrics(self):
+        for payload in (
+            {"accuracy": True},
+            {"metrics": {"accuracy": False}},
+        ):
+            with self.subTest(payload=payload), self.assertRaisesRegex(
+                ValueError, "metric names must be non-empty and values numeric"
+            ):
+                EvaluationResult.from_value(payload)
+        self.assertEqual(
+            EvaluationResult.from_value({"accuracy": 1}).metrics, {"accuracy": 1.0}
+        )
+        self.assertEqual(
+            EvaluationResult.from_value({"metrics": {"accuracy": 0}}).metrics,
+            {"accuracy": 0.0},
+        )
 
 
 if __name__ == "__main__":
